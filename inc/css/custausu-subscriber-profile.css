@@ -1,0 +1,15 @@
+.show-admin-bar.user-admin-bar-front-wrap,
+#wp-admin-bar-menu-toggle,
+#wpadminbar > #wp-toolbar > #wp-admin-bar-root-default .ab-icon,
+#adminmenu #menu-dashboard,
+body.wp-admin #message.wpmm_notices.notice-success[data-key="rebrand"],
+body.wp-admin #wpb-notice-25.wpb-notice,
+body.wp-admin .themeisle-sale.notice.notice-info[data-event-slug="black_friday"],
+#wpfooter {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}

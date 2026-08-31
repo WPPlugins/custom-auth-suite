@@ -1,0 +1,63 @@
+.custausu-review-notice {
+  border-left-color: #662d91;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.custausu-review-notice__content {
+  max-width: 980px;
+}
+
+.custausu-review-notice h3 {
+  margin: 0 0 6px;
+  color: #251a32;
+  font-size: 16px;
+}
+
+.custausu-review-notice p {
+  margin: 6px 0;
+}
+
+.custausu-review-notice__actions,
+.custausu-review-notice__support {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.custausu-review-notice__support {
+  align-items: flex-start;
+  border-top: 1px solid #e7dcef;
+  padding-top: 10px;
+}
+
+.custausu-review-notice__support p {
+  flex: 1 1 440px;
+  margin: 0;
+}
+
+.custausu-review-notice__secondary {
+  color: #646970;
+  font-size: 12px;
+}
+
+.custausu-review-notice__secondary a {
+  color: inherit;
+}
+
+@media (max-width: 782px) {
+  .custausu-review-notice__actions,
+  .custausu-review-notice__support {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .custausu-review-notice__actions .button,
+  .custausu-review-notice__support .button {
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+  }
+}

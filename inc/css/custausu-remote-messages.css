@@ -1,0 +1,12 @@
+/*
+ * Custom Auth Suite — Remote Messages admin UI.
+ * Loaded through custausu_rm_client_enqueue_admin_assets().
+ */
+
+.custausu-rm-placement__debug-layout {
+  opacity: .65;
+}
+
+.custausu-rm-placement__debug-count {
+  opacity: .55;
+}

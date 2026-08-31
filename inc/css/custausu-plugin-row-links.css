@@ -1,0 +1,26 @@
+/*
+ * Custom Auth Suite™ — Plugins list package-aware upgrade action.
+ * Local external stylesheet by design: no inline admin CSS.
+ */
+
+.plugins .row-actions a.custausu-plugin-row-upsell {
+  font-weight: 600;
+}
+
+.plugins .row-actions a.custausu-plugin-row-upsell--free {
+  color: #662d91;
+}
+
+.plugins .row-actions a.custausu-plugin-row-upsell--free:hover,
+.plugins .row-actions a.custausu-plugin-row-upsell--free:focus {
+  color: #4f2170;
+}
+
+.plugins .row-actions a.custausu-plugin-row-upsell--advanced {
+  color: #8D7032;
+}
+
+.plugins .row-actions a.custausu-plugin-row-upsell--advanced:hover,
+.plugins .row-actions a.custausu-plugin-row-upsell--advanced:focus {
+  color: #6F5727;
+}

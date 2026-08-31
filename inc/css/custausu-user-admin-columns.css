@@ -1,0 +1,25 @@
+/*
+ * Custom Auth Suite — Users list email-verification column.
+ * Loaded only on wp-admin/users.php.
+ */
+
+.custausu-email-verification-status {
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 12px;
+}
+
+.custausu-email-verification-status--verified {
+  background: #27ae60;
+}
+
+.custausu-email-verification-status--unverified {
+  background: #e74c3c;
+}
+
+.custausu-email-verification-resend {
+  color: #0073aa;
+  font-size: 12px;
+  text-decoration: none;
+}

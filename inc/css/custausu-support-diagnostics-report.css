@@ -1,0 +1,82 @@
+body {
+  margin: 0;
+  padding: 32px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f7f4fa;
+  color: #222;
+}
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+header {
+  padding: 24px 28px;
+  border: 1px solid #d9cdea;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(64,33,92,.08);
+  margin-bottom: 22px;
+}
+h1 {
+  margin: 0 0 8px;
+  color: #662d91;
+  letter-spacing: -.03em;
+}
+h2 {
+  margin: 0 0 14px;
+  color: #662d91;
+}
+section {
+  padding: 22px;
+  border: 1px solid #d9cdea;
+  border-radius: 18px;
+  background: #fff;
+  margin: 18px 0;
+  box-shadow: 0 8px 24px rgba(64,33,92,.05);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+th,
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #eee7f4;
+  vertical-align: top;
+  text-align: left;
+}
+th {
+  width: 260px;
+  background: #fbf8ff;
+  color: #3f3150;
+}
+pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+  padding: 10px;
+  border-radius: 10px;
+  background: #f6f2fa;
+  color: #27212f;
+  font-size: 12px;
+}
+.muted {
+  color: #777;
+}
+.log-table th {
+  width: auto;
+}
+.log-table td,
+.log-table th {
+  font-size: 13px;
+}
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #e8f6ee;
+  color: #146c35;
+  font-weight: 700;
+  font-size: 12px;
+}
