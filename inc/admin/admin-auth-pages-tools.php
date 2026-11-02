@@ -10,22 +10,13 @@ if (!defined('ABSPATH')) exit;
 
 if (!function_exists('custausu_admin_auth_pages_primary_lang')) {
   function custausu_admin_auth_pages_primary_lang(array $settings = []): string {
-    $lang = '';
+    $site_lang = function_exists('custausu_wordpress_site_language_slug')
+      ? custausu_wordpress_site_language_slug()
+      : 'en';
 
-    if (!empty($settings['routes_default_lang']) && is_scalar($settings['routes_default_lang'])) {
-      $lang = sanitize_key((string) $settings['routes_default_lang']);
-    }
-
-    if ($lang === '') {
-      $site_locale = (string) get_option('WPLANG');
-      if ($site_locale === '') {
-        $site_locale = (string) get_locale();
-      }
-
-      $lang = sanitize_key(strtolower((string) strtok($site_locale, '_')));
-    }
-
-    return $lang !== '' ? $lang : 'en';
+    return function_exists('custausu_route_storage_language')
+      ? custausu_route_storage_language($settings, $site_lang)
+      : $site_lang;
   }
 }
 
@@ -123,18 +114,16 @@ if (!function_exists('custausu_admin_auth_pages_create_primary_action')) {
     $settings = get_option('custausu_global_settings', []);
     $settings = is_array($settings) ? $settings : [];
 
-    $locale = (string) get_locale();
-    $lang = sanitize_key((string)($settings['routes_default_lang'] ?? ''));
+    $site_lang = function_exists('custausu_wordpress_site_language_slug')
+      ? custausu_wordpress_site_language_slug()
+      : 'en';
 
-    if ($lang === '') {
-      $lang = strtolower(substr($locale, 0, 2));
-    }
+    $lang = function_exists('custausu_route_storage_language')
+      ? custausu_route_storage_language($settings, $site_lang)
+      : $site_lang;
 
-    if ($lang === '') {
-      $lang = 'en';
-    }
-
-    $is_it = ($lang === 'it' || strpos($locale, 'it_') === 0);
+    $locale = function_exists('get_locale') ? (string)get_locale() : '';
+    $is_it = ($site_lang === 'it');
 
     $routes = function_exists('custausu_auth_page_route_keys')
       ? custausu_auth_page_route_keys()
@@ -346,18 +335,16 @@ if (!function_exists('custausu_admin_render_auth_pages_wizard_card')) {
 
     $settings = is_array($settings) ? $settings : [];
 
-    $locale = (string) get_locale();
-    $lang = sanitize_key((string)($settings['routes_default_lang'] ?? ''));
+    $site_lang = function_exists('custausu_wordpress_site_language_slug')
+      ? custausu_wordpress_site_language_slug()
+      : 'en';
 
-    if ($lang === '') {
-      $lang = strtolower(substr($locale, 0, 2));
-    }
+    $lang = function_exists('custausu_route_storage_language')
+      ? custausu_route_storage_language($settings, $site_lang)
+      : $site_lang;
 
-    if ($lang === '') {
-      $lang = 'en';
-    }
-
-    $is_it = ($lang === 'it' || strpos($locale, 'it_') === 0);
+    $locale = function_exists('get_locale') ? (string)get_locale() : '';
+    $is_it = ($site_lang === 'it');
 
     $routes = function_exists('custausu_auth_page_route_keys')
       ? custausu_auth_page_route_keys()
@@ -418,28 +405,20 @@ if (!function_exists('custausu_admin_render_auth_pages_wizard_card')) {
     $settings_url = admin_url('options-general.php');
 
     echo '<div class="' . esc_attr( 'custausu-auth-pages-tool' . ($has_issues ? ' custausu-auth-pages-tool--needs-fix' : '') ) . '">';
-    echo '<h3>' . esc_html($T('Create CAS Auth Pages', 'Crea pagine Auth CAS')) . '</h3>';
+    echo '<h3>' . esc_html(__('Create CAS Auth Pages', 'custom-auth-suite')) . '</h3>';
 
-    echo '<p>' . esc_html($T(
-      'Create or update the four WordPress pages required by Custom Auth Suite™, assign the correct CAS templates and connect them automatically to Routes & Templates.',
-      'Crea o aggiorna le quattro pagine WordPress richieste da Custom Auth Suite™, assegna i template CAS corretti e collegale automaticamente a Percorsi e Template.'
-    )) . '</p>';
+    echo '<p>' . esc_html(__('Create or update the four WordPress pages required by Custom Auth Suite™, assign the correct CAS templates and connect them automatically to Routes & Templates.', 'custom-auth-suite')) . '</p>';
 
     echo '<p class="custausu-auth-pages-tool__lang-note">';
     echo esc_html(sprintf(
-      $T(
-        'Site language, set in WordPress General Settings: %s.',
-        'Lingua del sito, impostata nei settings generali WordPress: %s.'
-      ),
-      strtoupper($lang)
+      /* translators: %s: WordPress site language code. */
+      __('Site language, set in WordPress General Settings: %s.', 'custom-auth-suite'),
+      strtoupper($site_lang)
     ));
     echo ' <a href="' . esc_url($settings_url) . '" target="_blank" rel="noopener noreferrer">';
-    echo esc_html($T('Open Settings > General', 'Apri Impostazioni > Generali'));
+    echo esc_html(__('Open Settings > General', 'custom-auth-suite'));
     echo '</a><br>';
-    echo esc_html($T(
-      'CAS creates and connects Auth pages for the language currently used by CAS routes. If you use Polylang, the separately distributed Advanced and Premium packages can map translated Auth pages manually in Routes & Templates after creating their translations in WordPress/Polylang.',
-      'CAS crea e collega le pagine Auth per la lingua attualmente usata dalle route CAS. Se usi Polylang, i pacchetti Advanced e Premium distribuiti separatamente consentono di mapparle manualmente in Percorsi e Template dopo aver creato le traduzioni per ogni pagina Auth impostata qui.'
-    ));
+    echo esc_html(__('CAS creates and connects Auth pages for the language currently used by CAS routes. If you use Polylang, the separately distributed Advanced and Premium packages can map translated Auth pages manually in Routes & Templates after creating their translations in WordPress/Polylang.', 'custom-auth-suite'));
     echo '</p>';
 
     if (custausu_admin_auth_pages_get_query_arg('custausu_auth_pages_done') !== '') {
@@ -449,10 +428,8 @@ if (!function_exists('custausu_admin_render_auth_pages_wizard_card')) {
 
       echo '<div class="custausu-auth-pages-tool__notice custausu-auth-pages-tool__notice--ok">';
       echo esc_html(sprintf(
-        $T(
-          'Auth pages action completed. Created: %d. Updated: %d. Failed: %d.',
-          'Azione pagine Auth completata. Create: %d. Aggiornate: %d. Fallite: %d.'
-        ),
+        /* translators: %1$d: created Auth pages, %2$d: updated Auth pages, %3$d: failed Auth page operations. */
+        __('Auth pages action completed. Created: %1$d. Updated: %2$d. Failed: %3$d.', 'custom-auth-suite'),
         $created,
         $updated,
         $failed
@@ -462,10 +439,7 @@ if (!function_exists('custausu_admin_render_auth_pages_wizard_card')) {
 
     if ($has_issues) {
       echo '<div class="custausu-auth-pages-tool__notice custausu-auth-pages-tool__notice--error">';
-      echo esc_html($T(
-        'One or more primary-language Auth pages changed public URL or template.',
-        'Una o più pagine Auth della lingua primaria hanno cambiato URL pubblico o template.'
-      ));
+      echo esc_html(__('One or more primary-language Auth pages changed public URL or template.', 'custom-auth-suite'));
       echo '</div>';
     }
 
@@ -477,10 +451,8 @@ if (!function_exists('custausu_admin_render_auth_pages_wizard_card')) {
 
       echo '<div class="custausu-auth-pages-tool__notice custausu-auth-pages-tool__notice--error">';
       echo esc_html(sprintf(
-        $T(
-          'Translated Auth mappings need review in Routes & Templates (%s). The automatic Fix action manages only %s.',
-          'Le mappature Auth tradotte richiedono una verifica in Percorsi e Template (%s). La riparazione automatica gestisce soltanto %s.'
-        ),
+        /* translators: %1$s: comma-separated language codes needing review, %2$s: site language code managed by the automatic Fix action. */
+        __('Translated Auth mappings need review in Routes & Templates (%1$s). The automatic Fix action manages only %2$s.', 'custom-auth-suite'),
         implode(', ', $translated_languages),
         strtoupper($lang)
       ));
@@ -531,35 +503,43 @@ if (!function_exists('custausu_admin_render_auth_pages_wizard_card')) {
       if ($route_has_issue) {
         $card_class .= ' custausu-auth-pages-card--error';
         $badge_class = 'custausu-badge custausu-badge--error';
-        $badge_label = $T('Fix Required', 'Riparazione richiesta');
+        $badge_label = __('Fix Required', 'custom-auth-suite');
       } elseif ($ready) {
         $card_class .= ' custausu-auth-pages-card--ready';
         $badge_class = 'custausu-badge custausu-badge--ok';
-        $badge_label = $T('Ready', 'Pronta');
+        $badge_label = _x('Ready', 'auth page status', 'custom-auth-suite');
       } else {
         $card_class .= ' custausu-auth-pages-card--missing';
         $badge_class = 'custausu-badge custausu-badge--error';
-        $badge_label = $T('Missing', 'Mancante');
+        $badge_label = __('Missing', 'custom-auth-suite');
       }
 
+      $route_card_label = match ($route) {
+        'login'                => __('Login', 'custom-auth-suite'),
+        'register'             => __('Register', 'custom-auth-suite'),
+        'lostpassword'         => __('Lost password', 'custom-auth-suite'),
+        'lostpassword_confirm' => __('Password reset confirmation', 'custom-auth-suite'),
+        default                => ucfirst(str_replace('_', ' ', $route)),
+      };
+
       echo '<div class="' . esc_attr($card_class) . '">';
-      echo '<h4>' . esc_html(ucfirst(str_replace('_', ' ', $route))) . '</h4>';
+      echo '<h4>' . esc_html($route_card_label) . '</h4>';
       echo '<span class="' . esc_attr($badge_class) . '">' . esc_html($badge_label) . '</span>';
 
       echo '<label class="custausu-auth-pages-card__label">';
-      echo '<span>' . esc_html($T('Page title', 'Titolo pagina')) . '</span>';
+      echo '<span>' . esc_html(__('Page title', 'custom-auth-suite')) . '</span>';
       echo '<input type="text" name="custausu_auth_pages_titles[' . esc_attr($route) . ']" value="' . esc_attr($title) . '">';
       echo '</label>';
 
       echo '<p class="custausu-auth-pages-card__meta">';
-      echo esc_html($T('Template:', 'Template:')) . ' <code>' . esc_html($template) . '</code>';
+      echo esc_html(__('Template:', 'custom-auth-suite')) . ' <code>' . esc_html($template) . '</code>';
 
       if ($pid > 0) {
-        echo '<br>' . esc_html($T('Page ID:', 'ID pagina:')) . ' ' . esc_html((string) $pid);
+        echo '<br>' . esc_html(__('Page ID:', 'custom-auth-suite')) . ' ' . esc_html((string) $pid);
       }
 
       if ($path !== '') {
-        echo '<br>' . esc_html($T('Path:', 'Percorso:')) . ' <code>' . esc_html($path) . '</code>';
+        echo '<br>' . esc_html(__('Path:', 'custom-auth-suite')) . ' <code>' . esc_html($path) . '</code>';
       }
 
       echo '</p>';
@@ -571,9 +551,9 @@ if (!function_exists('custausu_admin_render_auth_pages_wizard_card')) {
 
           if ($stored !== '' || $current !== '') {
             echo '<p class="custausu-auth-pages-card__fix-note">';
-            echo esc_html($T('Saved route:', 'Route salvata:')) . ' <code>' . esc_html($stored) . '</code>';
+            echo esc_html(__('Saved route:', 'custom-auth-suite')) . ' <code>' . esc_html($stored) . '</code>';
             echo '<br>';
-            echo esc_html($T('Current page path:', 'Percorso pagina attuale:')) . ' <code>' . esc_html($current) . '</code>';
+            echo esc_html(__('Current page path:', 'custom-auth-suite')) . ' <code>' . esc_html($current) . '</code>';
             echo '</p>';
           }
         }
@@ -586,21 +566,18 @@ if (!function_exists('custausu_admin_render_auth_pages_wizard_card')) {
 
     if ($has_issues) {
       echo '<p class="custausu-auth-pages-tool__disclaimer">';
-      echo esc_html($T(
-        'Fix Now will realign CAS Auth pages using the default CAS slugs for the current site language. If you want to keep custom slugs, update the affected paths manually in Routes & Templates instead.',
-        'Ripara subito riallineerà le pagine Auth usando gli slug predefiniti CAS per la lingua attuale del sito. Se vuoi mantenere slug personalizzati, aggiorna manualmente i percorsi interessati in Percorsi e Template.'
-      ));
+      echo esc_html(__('Fix Now will realign CAS Auth pages using the default CAS slugs for the current site language. If you want to keep custom slugs, update the affected paths manually in Routes & Templates instead.', 'custom-auth-suite'));
       echo '</p>';
     }
 
     echo '<div class="custausu-auth-pages-actions">';
     echo '<button type="submit" class="button button-primary">';
-    echo esc_html($has_issues ? $T('Fix Now', 'Ripara subito') : $T('Create/update CAS Auth Pages', 'Crea/aggiorna pagine Auth CAS'));
+    echo esc_html($has_issues ? __('Fix Now', 'custom-auth-suite') : __('Create/update CAS Auth Pages', 'custom-auth-suite'));
     echo '</button>';
 
     if ($has_issues || $has_translated_issues) {
       echo '<a href="#custausu-section-routes-templates" class="button custausu-scrollto" data-custausu-scroll-target="custausu-section-routes-templates">';
-      echo esc_html($T('Go to Routes & Templates', 'Vai a Percorsi e Template'));
+      echo esc_html(__('Go to Routes & Templates', 'custom-auth-suite'));
       echo ' <span class="custausu-scrollto__arrow">↓</span>';
       echo '</a>';
     }
@@ -665,23 +642,11 @@ if (!function_exists('custausu_admin_auth_pages_route_consistency_enqueue')) {
       'CUSTAUSU_ADMIN_AUTH_PAGES_CONSISTENCY',
       [
         'issues' => $payload,
-        'noteText' => $T(
-          'Review this Auth mapping in Routes & Templates.',
-          'Controlla questa mappatura Auth in Percorsi e Template.'
-        ),
+        'noteText' => __('Review this Auth mapping in Routes & Templates.', 'custom-auth-suite'),
         'noteTexts' => [
-          'auth_route_stale_path' => $T(
-            'This saved fallback Path does not match the selected page public URL. Update it to the value shown, or leave Path empty to use the selected page permalink.',
-            'Questo Percorso di fallback salvato non coincide con l’URL pubblico della pagina selezionata. Aggiornalo al valore mostrato oppure lascia vuoto Percorso per usare il permalink della pagina.'
-          ),
-          'auth_route_template_mismatch' => $T(
-            'The selected page no longer uses the expected CAS template. Review the Page mapping or repair the primary-language Auth pages.',
-            'La pagina selezionata non usa più il template CAS previsto. Controlla la mappatura Pagina oppure ripara le pagine Auth della lingua primaria.'
-          ),
-          'auth_route_page_missing' => $T(
-            'The selected Auth page no longer exists. Select another page or configure a valid public Path.',
-            'La pagina Auth selezionata non esiste più. Seleziona un’altra pagina oppure configura un Percorso pubblico valido.'
-          ),
+          'auth_route_stale_path' => __('This saved fallback Path does not match the selected page public URL. Update it to the value shown, or leave Path empty to use the selected page permalink.', 'custom-auth-suite'),
+          'auth_route_template_mismatch' => __('The selected page no longer uses the expected CAS template. Review the Page mapping or repair the primary-language Auth pages.', 'custom-auth-suite'),
+          'auth_route_page_missing' => __('The selected Auth page no longer exists. Select another page or configure a valid public Path.', 'custom-auth-suite'),
         ],
       ]
     );

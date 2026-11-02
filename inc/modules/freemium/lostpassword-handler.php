@@ -74,6 +74,102 @@ if (!function_exists('custausu_lostpassword_current_lang')) {
   }
 }
 
+/**
+ * Sign the originating Multisite site for a WordPress-native
+ * password-reset request.
+ *
+ * WordPress remains the sole owner of the reset key.
+ */
+if (!function_exists('custausu_lostpassword_reset_origin_signature')) {
+  function custausu_lostpassword_reset_origin_signature(
+    int $site_id,
+    string $user_login,
+    string $key
+  ): string {
+    if ($site_id <= 0 || $user_login === '' || $key === '') {
+      return '';
+    }
+
+    return hash_hmac(
+      'sha256',
+      'custausu-reset-origin|'
+        . $site_id
+        . '|'
+        . $user_login
+        . '|'
+        . $key,
+      wp_salt('auth')
+    );
+  }
+}
+
+if (!function_exists('custausu_lostpassword_attach_reset_origin_site')) {
+  function custausu_lostpassword_attach_reset_origin_site(
+    string $message,
+    string $key,
+    string $user_login,
+    $user_data
+  ): string {
+    unset($user_data);
+
+    if (!is_multisite()) {
+      return $message;
+    }
+
+    $site_id = function_exists('get_current_blog_id')
+      ? (int) get_current_blog_id()
+      : 0;
+
+    if ($site_id <= 0 || $key === '' || $user_login === '') {
+      return $message;
+    }
+
+    $signature =
+      custausu_lostpassword_reset_origin_signature(
+        $site_id,
+        $user_login,
+        $key
+      );
+
+    if ($signature === '') {
+      return $message;
+    }
+
+    /*
+     * Preserve WordPress' network-native reset endpoint.
+     */
+    $core_url = network_site_url(
+      'wp-login.php?login='
+        . rawurlencode($user_login)
+        . '&key='
+        . $key
+        . '&action=rp',
+      'login'
+    );
+
+    if (
+      $core_url === ''
+      || strpos($message, $core_url) === false
+    ) {
+      return $message;
+    }
+
+    $bound_url = add_query_arg(
+      [
+        'custausu_reset_site' => $site_id,
+        'custausu_reset_sig'  => $signature,
+      ],
+      $core_url
+    );
+
+    return str_replace(
+      $core_url,
+      $bound_url,
+      $message
+    );
+  }
+}
+
 if (!function_exists('custausu_handle_lostpassword')) {
   function custausu_handle_lostpassword(): void {
     $current_lang = custausu_lostpassword_current_lang();
@@ -125,7 +221,32 @@ if (!function_exists('custausu_handle_lostpassword')) {
       $fail('notfound');
     }
 
+    /*
+     * Temporarily enrich only this CAS-generated reset email with
+     * originating Multisite site identity.
+     */
+    $custausu_reset_origin_filter_added = false;
+
+    if (is_multisite()) {
+      add_filter(
+        'retrieve_password_message',
+        'custausu_lostpassword_attach_reset_origin_site',
+        20,
+        4
+      );
+
+      $custausu_reset_origin_filter_added = true;
+    }
+
     $reset = retrieve_password($user->user_login);
+
+    if ($custausu_reset_origin_filter_added) {
+      remove_filter(
+        'retrieve_password_message',
+        'custausu_lostpassword_attach_reset_origin_site',
+        20
+      );
+    }
 
     if (is_wp_error($reset)) {
       custausu_lostpassword_log('retrieve_password failed', $reset->get_error_codes(), 'error');

@@ -13,10 +13,10 @@ if (!function_exists('custausu_admin_gate_plan_label')) {
     }
 
     return match ($plan) {
-      'freemium' => $T('Free', 'Free'),
-      'advanced' => $T('Advanced', 'Advanced'),
-      'premium'  => $T('Premium', 'Premium'),
-      default    => $plan !== '' ? ucfirst($plan) : $T('Unknown', 'Sconosciuto'),
+      'freemium' => __('Free', 'custom-auth-suite'),
+      'advanced' => __('Advanced', 'custom-auth-suite'),
+      'premium'  => __('Premium', 'custom-auth-suite'),
+      default    => $plan !== '' ? ucfirst($plan) : _x('Unknown', 'masculine generic value', 'custom-auth-suite'),
     };
   }
 }
@@ -67,16 +67,14 @@ if (!function_exists('custausu_admin_gate_data')) {
       'reason' => 'separate_package_required',
       'show_note' => true,
       'message' => sprintf(
-        $T(
-          '%1$s is available in the %2$s package. This preview lets you explore the settings in advance; the controls remain inactive in the package currently installed.',
-          '%1$s è disponibile nel pacchetto %2$s. Questa anteprima ti permette di conoscere le impostazioni in anticipo; i controlli restano inattivi nel pacchetto attualmente installato.'
-        ),
+        /* translators: %1$s: feature label, %2$s: package or plan label. */
+        __('%1$s is available in the %2$s package. This preview lets you explore the settings in advance; the controls remain inactive in the package currently installed.', 'custom-auth-suite'),
         $label,
         custausu_admin_gate_plan_label($availability, $T)
       ),
       'badges' => [
         custausu_admin_gate_badge_html(
-          $T('Informational preview', 'Anteprima informativa'),
+          __('Informational preview', 'custom-auth-suite'),
           'preview'
         ),
         custausu_admin_gate_badge_html(
@@ -97,10 +95,7 @@ if (!function_exists('custausu_admin_render_plan_banner')) {
         'free'
       ),
     ];
-    $message = $T(
-      'Free package active. You can explore the Advanced and Premium options in the previews below.',
-      'Pacchetto Free attivo. Nelle anteprime qui sotto puoi esplorare le opzioni disponibili con Advanced e Premium.'
-    );
+    $message = __('Free package active. You can explore the Advanced and Premium options in the previews below.', 'custom-auth-suite');
 
     $html  = '<div class="' . esc_attr(implode(' ', $classes)) . '">';
     $html .= '<div class="custausu-license-rosette custausu-license-rosette--freemium">'

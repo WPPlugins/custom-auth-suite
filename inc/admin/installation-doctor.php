@@ -8,11 +8,11 @@ if (!defined('ABSPATH')) exit;
 if (!function_exists('custausu_admin_doctor_severity_label')) {
   function custausu_admin_doctor_severity_label(string $severity, callable $T): string {
     return match ($severity) {
-      'critical'  => $T('Critical', 'Critico'),
-      'warning'   => $T('Warning', 'Warning'),
-      'attention' => $T('Attention', 'Attenzione'),
-      'info'      => $T('Info', 'Info'),
-      'ok'        => $T('Ready', 'Pronto'),
+      'critical'  => _x('Critical', 'singular severity label', 'custom-auth-suite'),
+      'warning'   => __('Warning', 'custom-auth-suite'),
+      'attention' => __('Attention', 'custom-auth-suite'),
+      'info'      => __('Info', 'custom-auth-suite'),
+      'ok'        => _x('Ready', 'doctor status', 'custom-auth-suite'),
       default     => ucfirst($severity),
     };
   }
@@ -21,53 +21,233 @@ if (!function_exists('custausu_admin_doctor_severity_label')) {
 if (!function_exists('custausu_admin_doctor_phase_label')) {
   function custausu_admin_doctor_phase_label(string $phase, callable $T): string {
     return match ($phase) {
-      'first_install' => $T('First install', 'Prima installazione'),
-      'setup_in_progress' => $T('Setup in progress', 'Setup in corso'),
-      'configured' => $T('Setup configured', 'Setup configurato'),
-      default => $T('Site check', 'Controllo sito'),
+      'first_install' => __('First install', 'custom-auth-suite'),
+      'setup_in_progress' => __('Setup in progress', 'custom-auth-suite'),
+      'configured' => __('Setup configured', 'custom-auth-suite'),
+      default => __('Site check', 'custom-auth-suite'),
     };
+  }
+}
+
+if (!function_exists('custausu_doctor_translate_legacy_string')) {
+  function custausu_doctor_translate_legacy_string(string $english): string {
+    switch ($english) {
+      case 'Caching/optimization plugin detected.':
+        return __('Caching/optimization plugin detected.', 'custom-auth-suite');
+      case 'Exclude CAS auth pages, protected paths, REST endpoints and critical CAS scripts from aggressive caching/optimization.':
+        return __('Exclude CAS auth pages, protected paths, REST endpoints and critical CAS scripts from aggressive caching/optimization.', 'custom-auth-suite');
+      case 'CDN helper detected.':
+        return __('CDN helper detected.', 'custom-auth-suite');
+      case 'Ensure CAS auth routes and REST endpoints bypass CDN cache and aggressive optimization.':
+        return __('Ensure CAS auth routes and REST endpoints bypass CDN cache and aggressive optimization.', 'custom-auth-suite');
+      case 'Security/login protection plugin detected.':
+        return __('Security/login protection plugin detected.', 'custom-auth-suite');
+      case 'Whitelist CAS auth pages, admin-ajax, REST requests and WebAuthn flows where applicable.':
+        return __('Whitelist CAS auth pages, admin-ajax, REST requests and WebAuthn flows where applicable.', 'custom-auth-suite');
+      case 'Redirect/permalink plugin detected.':
+        return __('Redirect/permalink plugin detected.', 'custom-auth-suite');
+      case 'Verify CAS route paths after any permalink or redirect rule change.':
+        return __('Verify CAS route paths after any permalink or redirect rule change.', 'custom-auth-suite');
+      case 'SMTP/email delivery plugin detected.':
+        return __('SMTP/email delivery plugin detected.', 'custom-auth-suite');
+      case 'Useful for CAS email verification and password recovery. Keep mail provider logs available when debugging delivery.':
+        return __('Useful for CAS email verification and password recovery. Keep mail provider logs available when debugging delivery.', 'custom-auth-suite');
+      case 'Multilingual plugin detected.':
+        return __('Multilingual plugin detected.', 'custom-auth-suite');
+      case 'Confirm CAS login/register/lost-password routes for every active language.':
+        return __('Confirm CAS login/register/lost-password routes for every active language.', 'custom-auth-suite');
+      case 'Membership/user-role plugin detected.':
+        return __('Membership/user-role plugin detected.', 'custom-auth-suite');
+      case 'Test protected paths and role-based redirects carefully before launch.':
+        return __('Test protected paths and role-based redirects carefully before launch.', 'custom-auth-suite');
+      case 'Page builder detected.':
+        return __('Page builder detected.', 'custom-auth-suite');
+      case 'Verify that CAS templates are assigned correctly and not overridden by builder layouts.':
+        return __('Verify that CAS templates are assigned correctly and not overridden by builder layouts.', 'custom-auth-suite');
+      case 'Possible backup/copy plugin folder detected.':
+        return __('Possible backup/copy plugin folder detected.', 'custom-auth-suite');
+      case 'Remove unused backup/copy plugin folders from production. Keep backups outside wp-content/plugins.':
+        return __('Remove unused backup/copy plugin folders from production. Keep backups outside wp-content/plugins.', 'custom-auth-suite');
+      case 'Multiple plugin folders with the same plugin name were detected.':
+        return __('Multiple plugin folders with the same plugin name were detected.', 'custom-auth-suite');
+      case 'Keep only the intended plugin copy active/installed to avoid confusion during support and updates.':
+        return __('Keep only the intended plugin copy active/installed to avoid confusion during support and updates.', 'custom-auth-suite');
+      case 'Multiple form plugins detected.':
+        return __('Multiple form plugins detected.', 'custom-auth-suite');
+      case 'Verify which forms should use CAS/CF7 Math Check/reCAPTCHA and avoid duplicate anti-spam UX.':
+        return __('Verify which forms should use CAS/CF7 Math Check/reCAPTCHA and avoid duplicate anti-spam UX.', 'custom-auth-suite');
+      case 'CAS asset/support URL uses a different host than the current site.':
+        return __('CAS asset/support URL uses a different host than the current site.', 'custom-auth-suite');
+      case 'This can be intentional on staging/local sites. For production, verify availability, SSL and cache behavior.':
+        return __('This can be intentional on staging/local sites. For production, verify availability, SSL and cache behavior.', 'custom-auth-suite');
+      case 'Plain permalinks detected.':
+        return __('Plain permalinks detected.', 'custom-auth-suite');
+      case 'Use Post name permalinks when possible, then re-run CAS checks. If unsure, follow your hosting/provider WordPress permalink guide.':
+        return __('Use Post name permalinks when possible, then re-run CAS checks. If unsure, follow your hosting/provider WordPress permalink guide.', 'custom-auth-suite');
+      case 'The site does not appear to be using HTTPS.':
+        return __('The site does not appear to be using HTTPS.', 'custom-auth-suite');
+      case 'Enable HTTPS before using authentication flows in production. Ask your hosting/provider if needed.':
+        return __('Enable HTTPS before using authentication flows in production. Ask your hosting/provider if needed.', 'custom-auth-suite');
+      case 'The effective PHP/WordPress memory limit appears low.':
+        return __('The effective PHP/WordPress memory limit appears low.', 'custom-auth-suite');
+      case 'Recommended: 128M minimum, 256M preferred for admin/support operations. Increase PHP memory_limit or WordPress memory constants if your hosting allows it.':
+        return __('Recommended: 128M minimum, 256M preferred for admin/support operations. Increase PHP memory_limit or WordPress memory constants if your hosting allows it.', 'custom-auth-suite');
+      case 'This package includes Premium code, but WebAuthn dependencies require PHP 8.2+.':
+        return __('This package includes Premium code, but WebAuthn dependencies require PHP 8.2+.', 'custom-auth-suite');
+      case 'Free and Advanced can still run. Upgrade PHP to enable Passkeys/WebAuthn. Follow your hosting/provider PHP version guide.':
+        return __('Free and Advanced can still run. Upgrade PHP to enable Passkeys/WebAuthn. Follow your hosting/provider PHP version guide.', 'custom-auth-suite');
+      case 'WP_DEBUG is enabled.':
+        return __('WP_DEBUG is enabled.', 'custom-auth-suite');
+      case 'CAS debug is enabled.':
+        return __('CAS debug is enabled.', 'custom-auth-suite');
+      case 'External object cache appears active.':
+        return __('External object cache appears active.', 'custom-auth-suite');
+      case 'Usually fine. Clear object cache after major CAS setting or plugin updates if behavior looks stale.':
+        return __('Usually fine. Clear object cache after major CAS setting or plugin updates if behavior looks stale.', 'custom-auth-suite');
+      case 'CAS Safe Mode is active.':
+        return __('CAS Safe Mode is active.', 'custom-auth-suite');
+      case 'CAS auth routes':
+        return __('CAS auth routes', 'custom-auth-suite');
+      case 'CAS setup has not started yet. Configure the core routes before evaluating production readiness.':
+        return __('CAS setup has not started yet. Configure the core routes before evaluating production readiness.', 'custom-auth-suite');
+      case 'CAS setup is in progress. Complete the missing routes/settings, then re-run the Doctor.':
+        return __('CAS setup is in progress. Complete the missing routes/settings, then re-run the Doctor.', 'custom-auth-suite');
+      case 'CAS environment looks ready from the Installation Doctor perspective.':
+        return __('CAS environment looks ready from the Installation Doctor perspective.', 'custom-auth-suite');
+      case 'CAS setup phase changed':
+        return __('CAS setup phase changed', 'custom-auth-suite');
+      case 'The CAS setup state changed since the last Doctor scan.':
+        return __('The CAS setup state changed since the last Doctor scan.', 'custom-auth-suite');
+      case 'Configured routes changed':
+        return __('Configured routes changed', 'custom-auth-suite');
+      case 'The number of configured CAS routes changed. Review auth routes and cache exclusions.':
+        return __('The number of configured CAS routes changed. Review auth routes and cache exclusions.', 'custom-auth-suite');
+      case 'Protected paths changed':
+        return __('Protected paths changed', 'custom-auth-suite');
+      case 'Protected paths changed. Review page-cache exclusions for protected content.':
+        return __('Protected paths changed. Review page-cache exclusions for protected content.', 'custom-auth-suite');
+      case 'Effective CAS plan changed':
+        return __('Effective CAS plan changed', 'custom-auth-suite');
+      case 'The effective CAS plan changed. Available features and cache guidance may change.':
+        return __('The effective CAS plan changed. Available features and cache guidance may change.', 'custom-auth-suite');
+      case 'License status changed':
+        return __('License status changed', 'custom-auth-suite');
+      case 'The license status changed since the last Doctor scan.':
+        return __('The license status changed since the last Doctor scan.', 'custom-auth-suite');
+      case 'Installed package changed':
+        return __('Installed package changed', 'custom-auth-suite');
+      case 'The installed CAS package changed.':
+        return __('The installed CAS package changed.', 'custom-auth-suite');
+      case 'Polylang integration changed':
+        return __('Polylang integration changed', 'custom-auth-suite');
+      case 'CAS multilingual behavior may have changed. Review language routes.':
+        return __('CAS multilingual behavior may have changed. Review language routes.', 'custom-auth-suite');
+      case 'CAS Debug changed':
+        return __('CAS Debug changed', 'custom-auth-suite');
+      case 'CAS Debug status changed.':
+        return __('CAS Debug status changed.', 'custom-auth-suite');
+      case 'CAS Safe Mode changed':
+        return __('CAS Safe Mode changed', 'custom-auth-suite');
+      case 'CAS Safe Mode status changed. Re-check login, protected paths and recovery behavior.':
+        return __('CAS Safe Mode status changed. Re-check login, protected paths and recovery behavior.', 'custom-auth-suite');
+      case 'Logout redirect settings changed':
+        return __('Logout redirect settings changed', 'custom-auth-suite');
+      case 'Logout redirect destinations changed. Re-check language-aware logout behavior.':
+        return __('Logout redirect destinations changed. Re-check language-aware logout behavior.', 'custom-auth-suite');
+      case 'reCAPTCHA setting changed':
+        return __('reCAPTCHA setting changed', 'custom-auth-suite');
+      case 'reCAPTCHA behavior changed. Review auth and form anti-spam flows.':
+        return __('reCAPTCHA behavior changed. Review auth and form anti-spam flows.', 'custom-auth-suite');
+      case 'CF7 Math Check changed':
+        return __('CF7 Math Check changed', 'custom-auth-suite');
+      case 'CF7 Math Check changed. Review forms and possible duplicate anti-spam layers.':
+        return __('CF7 Math Check changed. Review forms and possible duplicate anti-spam layers.', 'custom-auth-suite');
+      case 'WebAuthn configuration changed':
+        return __('WebAuthn configuration changed', 'custom-auth-suite');
+      case 'WebAuthn/Passkeys configuration changed. Review enrollment and passkey login.':
+        return __('WebAuthn/Passkeys configuration changed. Review enrollment and passkey login.', 'custom-auth-suite');
+      case 'CAS detected that a saved Auth route no longer matches the current page configuration.':
+        return __('CAS detected that a saved Auth route no longer matches the current page configuration.', 'custom-auth-suite');
+      case 'The saved CAS path no longer matches the current page URL/slug. Update Routes & Templates or use Fix Now in the Wizard.':
+        return __('The saved CAS path no longer matches the current page URL/slug. Update Routes & Templates or use Fix Now in the Wizard.', 'custom-auth-suite');
+      case 'The selected Auth page no longer uses the expected CAS template. Reassign the correct page template.':
+        return __('The selected Auth page no longer uses the expected CAS template. Reassign the correct page template.', 'custom-auth-suite');
+      case 'The selected Auth page is missing, trashed or no longer available.':
+        return __('The selected Auth page is missing, trashed or no longer available.', 'custom-auth-suite');
+      case 'Auth routes restored':
+        return __('Auth routes restored', 'custom-auth-suite');
+      case 'CAS Auth routes are aligned again after a previous URL/slug or template mismatch.':
+        return __('CAS Auth routes are aligned again after a previous URL/slug or template mismatch.', 'custom-auth-suite');
+      case 'Login, registration and password recovery pages must stay dynamic.':
+        return __('Login, registration and password recovery pages must stay dynamic.', 'custom-auth-suite');
+      case 'Protected paths':
+        return __('Protected paths', 'custom-auth-suite');
+      case 'Protected content should not be cached publicly after authentication checks.':
+        return __('Protected content should not be cached publicly after authentication checks.', 'custom-auth-suite');
+      case 'Dynamic WordPress endpoints':
+        return __('Dynamic WordPress endpoints', 'custom-auth-suite');
+      case 'AJAX and REST endpoints are used by dynamic auth, diagnostics and licensing flows.':
+        return __('AJAX and REST endpoints are used by dynamic auth, diagnostics and licensing flows.', 'custom-auth-suite');
+      case 'CAS frontend assets':
+        return __('CAS frontend assets', 'custom-auth-suite');
+      case 'Avoid aggressive JS optimization/defer rules that break active CAS frontend flows.':
+        return __('Avoid aggressive JS optimization/defer rules that break active CAS frontend flows.', 'custom-auth-suite');
+      default:
+        if (strpos($english, 'Auth route changed: ') === 0) {
+          $tail = substr($english, strlen('Auth route changed: '));
+          /* translators: %s: localized authentication route identifier. */
+          $custausu_route_changed_format = __('Auth route changed: %s', 'custom-auth-suite');
+          return sprintf($custausu_route_changed_format, $tail);
+        }
+        return $english;
+    }
+  }
+}
+
+if (!function_exists('custausu_doctor_legacy_gettext_value')) {
+  function custausu_doctor_legacy_gettext_value(array $item, string $field): string {
+    $english = trim((string) ($item[$field . '_en'] ?? ''));
+    $italian = trim((string) ($item[$field . '_it'] ?? ''));
+
+    if ($english !== '') {
+      $translated = custausu_doctor_translate_legacy_string($english);
+      if ($translated !== $english) {
+        return $translated;
+      }
+
+      $locale = function_exists('get_user_locale') ? (string) get_user_locale() : (string) get_locale();
+      if (strpos(strtolower($locale), 'it') === 0 && $italian !== '') {
+        return $italian;
+      }
+
+      return $english;
+    }
+
+    return $italian;
   }
 }
 
 if (!function_exists('custausu_admin_doctor_item_message')) {
   function custausu_admin_doctor_item_message(array $item, callable $T): string {
-    $is_it = function_exists('custausu_admin_is_it') && custausu_admin_is_it();
-
-    if ($is_it && !empty($item['message_it'])) return (string)$item['message_it'];
-    if (!$is_it && !empty($item['message_en'])) return (string)$item['message_en'];
-
-    return (string)($item['message_en'] ?? $item['message_it'] ?? '');
+    return custausu_doctor_legacy_gettext_value($item, 'message');
   }
 }
 
 if (!function_exists('custausu_admin_doctor_item_recommendation')) {
   function custausu_admin_doctor_item_recommendation(array $item, callable $T): string {
-    $is_it = function_exists('custausu_admin_is_it') && custausu_admin_is_it();
-
-    if ($is_it && !empty($item['recommendation_it'])) return (string)$item['recommendation_it'];
-    if (!$is_it && !empty($item['recommendation_en'])) return (string)$item['recommendation_en'];
-
-    return (string)($item['recommendation_en'] ?? $item['recommendation_it'] ?? '');
+    return custausu_doctor_legacy_gettext_value($item, 'recommendation');
   }
 }
 
 if (!function_exists('custausu_admin_doctor_cache_section_label')) {
   function custausu_admin_doctor_cache_section_label(array $section, callable $T): string {
-    $is_it = function_exists('custausu_admin_is_it') && custausu_admin_is_it();
-
-    return $is_it
-      ? (string)($section['label_it'] ?? $section['label_en'] ?? '')
-      : (string)($section['label_en'] ?? $section['label_it'] ?? '');
+    return custausu_doctor_legacy_gettext_value($section, 'label');
   }
 }
 
 if (!function_exists('custausu_admin_doctor_cache_section_reason')) {
   function custausu_admin_doctor_cache_section_reason(array $section, callable $T): string {
-    $is_it = function_exists('custausu_admin_is_it') && custausu_admin_is_it();
-
-    return $is_it
-      ? (string)($section['reason_it'] ?? $section['reason_en'] ?? '')
-      : (string)($section['reason_en'] ?? $section['reason_it'] ?? '');
+    return custausu_doctor_legacy_gettext_value($section, 'reason');
   }
 }
 
@@ -628,10 +808,7 @@ if (!function_exists('custausu_admin_doctor_support_ticket_image_html')) {
       $mobile_url = add_query_arg('v', (string) filemtime($mobile_path), $mobile_url);
     }
 
-    $alt = $T(
-      'CAS support request workflow preview',
-      'Anteprima del processo richiesta supporto CAS'
-    );
+    $alt = __('CAS support request workflow preview', 'custom-auth-suite');
 
     $video_id = 'custausu-doctor-support-video-' . wp_generate_uuid4();
     $card_id  = 'custausu-doctor-support-fallback-card-' . wp_generate_uuid4();
@@ -997,15 +1174,13 @@ if (!function_exists('custausu_admin_doctor_render_plugin_warning_acknowledgemen
     if ($acknowledged) {
       $html .= '<span class="custausu-doctor-warning-ack__status">'
         . '<span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>'
-        . esc_html($T(
-          'Compatibility measures marked as verified. The warning remains visible for reference.',
-          'Misure di compatibilità dichiarate come verificate. Il warning resta visibile come riferimento.'
-        ));
+        . esc_html(__('Compatibility measures marked as verified. The warning remains visible for reference.', 'custom-auth-suite'));
 
       if ($acknowledged_label !== '') {
         $html .= '<span class="custausu-doctor-warning-ack__date">'
           . esc_html(sprintf(
-            $T('Verified on %s.', 'Verificato il %s.'),
+            /* translators: %s: formatted date and time when the warning was verified. */
+            __('Verified on %s.', 'custom-auth-suite'),
             $acknowledged_label
           ))
           . '</span>';
@@ -1013,20 +1188,18 @@ if (!function_exists('custausu_admin_doctor_render_plugin_warning_acknowledgemen
 
       $html .= '</span>';
       $html .= '<a class="button button-small custausu-doctor-warning-ack__action" href="' . esc_url($url) . '">'
-        . esc_html($T('Review again', 'Verifica nuovamente'))
+        . esc_html(__('Review again', 'custom-auth-suite'))
         . '</a>';
     } else {
       $html .= '<p class="custausu-doctor-warning-ack__help">'
-        . esc_html($T(
-          'After applying the recommendation, confirm that you reviewed this plugin warning.',
-          'Dopo aver applicato la raccomandazione, conferma di aver verificato questo warning del plugin.'
-        ))
+        . esc_html(__('After applying the recommendation, confirm that you reviewed this plugin warning.', 'custom-auth-suite'))
         . '</p>';
       $html .= '<a class="button button-small custausu-doctor-warning-ack__action" href="' . esc_url($url) . '" data-custausu-doctor-warning-confirm="1" aria-label="' . esc_attr(sprintf(
-        $T('Confirm the compatibility warning for %s', 'Conferma il warning di compatibilità per %s'),
+        /* translators: %s: compatibility warning source or plugin name. */
+        __('Confirm the compatibility warning for %s', 'custom-auth-suite'),
         $source
       )) . '">'
-        . esc_html($T('I verified this warning', 'Ho verificato questo warning'))
+        . esc_html(__('I verified this warning', 'custom-auth-suite'))
         . '</a>';
     }
 
@@ -1139,10 +1312,10 @@ if (!function_exists('custausu_admin_doctor_item_group')) {
 if (!function_exists('custausu_admin_doctor_group_label')) {
   function custausu_admin_doctor_group_label(string $group, callable $T): string {
     return match ($group) {
-      'server'  => $T('Site / Server', 'Sito / Server'),
-      'plugins' => $T('Plugins & integrations', 'Plugin e integrazioni'),
-      'assets'  => $T('Assets & URLs', 'Asset e URL'),
-      default   => $T('Other checks', 'Altri controlli'),
+      'server'  => __('Site / Server', 'custom-auth-suite'),
+      'plugins' => __('Plugins & integrations', 'custom-auth-suite'),
+      'assets'  => __('Assets & URLs', 'custom-auth-suite'),
+      default   => __('Other checks', 'custom-auth-suite'),
     };
   }
 }
@@ -1175,10 +1348,10 @@ if (!function_exists('custausu_admin_doctor_counts_badges_html')) {
     $html = '';
 
     $map = [
-      'critical'  => ['label' => $T('Critical', 'Critici'),  'class' => 'error'],
-      'warning'   => ['label' => $T('Warning', 'Warning'),   'class' => 'warn'],
-      'attention' => ['label' => $T('Attention', 'Attenzione'), 'class' => 'info'],
-      'info'      => ['label' => $T('Info', 'Info'),         'class' => 'muted'],
+      'critical'  => ['label' => _x('Critical', 'plural issue group label', 'custom-auth-suite'),  'class' => 'error'],
+      'warning'   => ['label' => __('Warning', 'custom-auth-suite'),   'class' => 'warn'],
+      'attention' => ['label' => __('Attention', 'custom-auth-suite'), 'class' => 'info'],
+      'info'      => ['label' => __('Info', 'custom-auth-suite'),         'class' => 'muted'],
     ];
 
     $has_any = false;
@@ -1198,7 +1371,7 @@ if (!function_exists('custausu_admin_doctor_counts_badges_html')) {
 
     if (!$has_any) {
       $html .= '<span class="custausu-badge custausu-badge--ok">'
-        . esc_html($T('No issues', 'Nessun problema'))
+        . esc_html(__('No issues', 'custom-auth-suite'))
         . '</span>';
     }
 
@@ -1223,61 +1396,38 @@ if (!function_exists('custausu_admin_doctor_health_profile')) {
     if ($critical > 0) {
       return [
         'grade' => 'weak',
-        'label' => $T('Needs care', 'Da curare'),
-        'title' => $T(
-          'The Doctor found issues that should be fixed first.',
-          'Il Doctor ha trovato problemi da correggere prima di proseguire.'
-        ),
-        'message' => $T(
-          'CAS can help you, but the environment needs attention before relying on authentication flows.',
-          'CAS può aiutarti, ma l’ambiente deve essere sistemato prima di fare affidamento sui flussi di autenticazione.'
-        ),
+        'label' => __('Needs care', 'custom-auth-suite'),
+        'title' => __('The Doctor found issues that should be fixed first.', 'custom-auth-suite'),
+        'message' => __('CAS can help you, but the environment needs attention before relying on authentication flows.', 'custom-auth-suite'),
       ];
     }
 
     if ($phase === 'first_install') {
       return [
         'grade' => 'good',
-        'label' => $T('Setup required', 'Setup richiesto'),
-        'title' => $T(
-          'CAS is not configured yet.',
-          'CAS non è ancora configurato.'
-        ),
-        'message' => $T(
-          'Start from the Wizard and configure the core authentication routes. The Doctor will keep checking the environment while you prepare the site.',
-          'Parti dal Wizard e configura le route principali di autenticazione. Il Doctor continuerà a controllare l’ambiente mentre prepari il sito.'
-        ),
+        'label' => __('Setup required', 'custom-auth-suite'),
+        'title' => __('CAS is not configured yet.', 'custom-auth-suite'),
+        'message' => __('Start from the Wizard and configure the core authentication routes. The Doctor will keep checking the environment while you prepare the site.', 'custom-auth-suite'),
       ];
     }
 
     if ($phase === 'setup_in_progress') {
       return [
         'grade' => 'fair',
-        'label' => $T('Setup in progress', 'Setup in corso'),
-        'title' => $T(
-          'CAS setup is in progress.',
-          'Il setup CAS è in corso.'
-        ),
-        'message' => $T(
-          'Some core routes or settings are still missing. Complete the Wizard steps, then re-run the Doctor before production.',
-          'Alcune route o impostazioni principali sono ancora mancanti. Completa gli step del Wizard, poi riesegui il Doctor prima della produzione.'
-        ),
+        'label' => __('Setup in progress', 'custom-auth-suite'),
+        'title' => __('CAS setup is in progress.', 'custom-auth-suite'),
+        'message' => __('Some core routes or settings are still missing. Complete the Wizard steps, then re-run the Doctor before production.', 'custom-auth-suite'),
       ];
     }
 
     if ($warning_unresolved > 0) {
       return [
         'grade' => 'fair',
-        'label' => $T('Fair', 'Discreto'),
-        'title' => $T(
-          'The Doctor says the environment is usable, but a few things should be improved.',
-          'Il Doctor dice che l’ambiente è utilizzabile, ma alcune cose andrebbero migliorate.'
-        ),
+        'label' => __('Fair', 'custom-auth-suite'),
+        'title' => __('The Doctor says the environment is usable, but a few things should be improved.', 'custom-auth-suite'),
         'message' => sprintf(
-          $T(
-            'CAS setup can continue, but review %d warning item(s) before production.',
-            'Il setup CAS può continuare, ma controlla %d warning prima della produzione.'
-          ),
+          /* translators: %d: number of unresolved warning items. */
+          __('CAS setup can continue, but review %d warning item(s) before production.', 'custom-auth-suite'),
           $warning_unresolved
         ),
       ];
@@ -1286,16 +1436,11 @@ if (!function_exists('custausu_admin_doctor_health_profile')) {
     if ($warning > 0 && $warning_acknowledged === $warning) {
       return [
         'grade' => 'good',
-        'label' => $T('Verified', 'Verificato'),
-        'title' => $T(
-          'The Doctor says the environment is usable and the plugin warnings were verified.',
-          'Il Doctor dice che l’ambiente è utilizzabile e i warning dei plugin sono stati verificati.'
-        ),
+        'label' => _x('Verified', 'doctor verification status', 'custom-auth-suite'),
+        'title' => __('The Doctor says the environment is usable and the plugin warnings were verified.', 'custom-auth-suite'),
         'message' => sprintf(
-          $T(
-            '%d plugin warning(s) remain visible for reference. CAS will ask for a new review when the plugin, CAS version or relevant guidance changes.',
-            '%d warning dei plugin restano visibili come riferimento. CAS richiederà una nuova verifica quando cambiano il plugin, la versione CAS o le indicazioni pertinenti.'
-          ),
+          /* translators: %d: number of acknowledged plugin warnings. */
+          __('%d plugin warning(s) remain visible for reference. CAS will ask for a new review when the plugin, CAS version or relevant guidance changes.', 'custom-auth-suite'),
           $warning_acknowledged
         ),
       ];
@@ -1304,16 +1449,11 @@ if (!function_exists('custausu_admin_doctor_health_profile')) {
     if ($attention > 0) {
       return [
         'grade' => 'good',
-        'label' => $T('Good', 'Buono'),
-        'title' => $T(
-          'The Doctor says your configured CAS environment looks good.',
-          'Il Doctor dice che l’ambiente CAS configurato è buono.'
-        ),
+        'label' => __('Good', 'custom-auth-suite'),
+        'title' => __('The Doctor says your configured CAS environment looks good.', 'custom-auth-suite'),
         'message' => sprintf(
-          $T(
-            'CAS is configured and no blocking issues were found. Review %d improvement item(s) when you can.',
-            'CAS è configurato e non ci sono errori bloccanti. Controlla %d aspetto/i migliorabile/i quando puoi.'
-          ),
+          /* translators: %d: number of non-blocking improvement items. */
+          __('CAS is configured and no blocking issues were found. Review %d improvement item(s) when you can.', 'custom-auth-suite'),
           $attention
         ),
       ];
@@ -1321,15 +1461,9 @@ if (!function_exists('custausu_admin_doctor_health_profile')) {
 
     return [
       'grade' => 'excellent',
-      'label' => $T('Excellent', 'Ottimo'),
-      'title' => $T(
-        'The Doctor says your configured CAS environment looks excellent.',
-        'Il Doctor dice che l’ambiente CAS configurato è ottimo.'
-      ),
-      'message' => $T(
-        'CAS is configured and no relevant compatibility issue was detected. Keep going.',
-        'CAS è configurato e non sono stati rilevati problemi di compatibilità rilevanti. Continua così.'
-      ),
+      'label' => __('Excellent', 'custom-auth-suite'),
+      'title' => __('The Doctor says your configured CAS environment looks excellent.', 'custom-auth-suite'),
+      'message' => __('CAS is configured and no relevant compatibility issue was detected. Keep going.', 'custom-auth-suite'),
     ];
   }
 }
@@ -1337,10 +1471,7 @@ if (!function_exists('custausu_admin_doctor_health_profile')) {
 if (!function_exists('custausu_admin_doctor_render_items_table')) {
   function custausu_admin_doctor_render_items_table(array $items, callable $T, array $scan = []): string {
     if (empty($items)) {
-      return '<p class="custausu-doctor-empty">' . esc_html($T(
-        'No relevant items in this area.',
-        'Nessun elemento rilevante in quest’area.'
-      )) . '</p>';
+      return '<p class="custausu-doctor-empty">' . esc_html(__('No relevant items in this area.', 'custom-auth-suite')) . '</p>';
     }
 
     ob_start();
@@ -1348,9 +1479,9 @@ if (!function_exists('custausu_admin_doctor_render_items_table')) {
     echo '<div class="custausu-table-wrap">';
     echo '<table class="widefat striped custausu-doctor-table">';
     echo '<thead><tr>';
-    echo '<th>' . esc_html($T('Severity', 'Severità')) . '</th>';
-    echo '<th>' . esc_html($T('Source', 'Sorgente')) . '</th>';
-    echo '<th>' . esc_html($T('What to do', 'Cosa fare')) . '</th>';
+    echo '<th>' . esc_html(__('Severity', 'custom-auth-suite')) . '</th>';
+    echo '<th>' . esc_html(__('Source', 'custom-auth-suite')) . '</th>';
+    echo '<th>' . esc_html(__('What to do', 'custom-auth-suite')) . '</th>';
     echo '</tr></thead>';
     echo '<tbody>';
 
@@ -1445,7 +1576,7 @@ if (!function_exists('custausu_admin_doctor_render_group_cards')) {
 
       if ((int)$warning_state['acknowledged'] > 0) {
         echo '<span class="custausu-badge custausu-badge--ok">'
-          . esc_html($T('Verified', 'Verificati') . ': ' . (int)$warning_state['acknowledged'])
+          . esc_html(_x('Verified', 'verified warnings count label', 'custom-auth-suite') . ': ' . (int)$warning_state['acknowledged'])
           . '</span>';
       }
       echo '</span>';
@@ -1470,30 +1601,15 @@ if (!function_exists('custausu_admin_doctor_cache_section_howto')) {
     $key = sanitize_key($key);
 
     return match ($key) {
-      'auth_routes' => $T(
-        'In your cache/CDN plugin, look for options such as “Never cache URLs”, “Page cache exclusions”, “Rejected URLs” or “Bypass cache”. Add these paths one per line. Login, registration and password recovery pages should remain dynamic.',
-        'Nel plugin cache/CDN cerca opzioni come “Never cache URLs”, “Page cache exclusions”, “Rejected URLs”, “Escludi URL” o “Bypass cache”. Aggiungi questi path uno per riga. Le pagine login, registrazione e recupero password devono restare dinamiche.'
-      ),
+      'auth_routes' => __('In your cache/CDN plugin, look for options such as “Never cache URLs”, “Page cache exclusions”, “Rejected URLs” or “Bypass cache”. Add these paths one per line. Login, registration and password recovery pages should remain dynamic.', 'custom-auth-suite'),
 
-      'protected_paths' => $T(
-        'Add these paths to the page-cache exclusion list. Protected content should not be served from public cache after CAS checks whether a visitor is logged in.',
-        'Aggiungi questi path alla lista di esclusione della cache pagina. I contenuti protetti non devono essere serviti da cache pubblica dopo che CAS ha controllato se il visitatore è autenticato.'
-      ),
+      'protected_paths' => __('Add these paths to the page-cache exclusion list. Protected content should not be served from public cache after CAS checks whether a visitor is logged in.', 'custom-auth-suite'),
 
-      'dynamic_endpoints' => $T(
-        'These endpoints should not be blocked, cached aggressively, or redirected by security/cache rules. If your hosting panel, cache/CDN layer, firewall or security plugin lets you configure REST API, AJAX or bot-protection rules, make sure these endpoints remain reachable.',
-        'Questi endpoint non devono essere bloccati, messi in cache aggressiva o rediretti da regole security/cache. Se il tuo hosting, il pannello cache/CDN, il firewall o un plugin di sicurezza permettono di configurare regole per REST API, AJAX o protezione bot, assicurati che questi endpoint restino raggiungibili.'
-      ),
+      'dynamic_endpoints' => __('These endpoints should not be blocked, cached aggressively, or redirected by security/cache rules. If your hosting panel, cache/CDN layer, firewall or security plugin lets you configure REST API, AJAX or bot-protection rules, make sure these endpoints remain reachable.', 'custom-auth-suite'),
 
-      'custausu_assets' => $T(
-        'For these files, page cache is usually fine, but aggressive JS optimization can create problems. In optimization plugins, add these files to “Exclude from delay/defer/minify/combine JavaScript” when Passkeys, reCAPTCHA or CAS popups do not behave correctly.',
-        'Per questi file la cache statica di solito va bene, ma ottimizzazioni JS aggressive possono creare problemi. Nei plugin di ottimizzazione aggiungi questi file a “Escludi da delay/defer/minify/combine JavaScript” quando Passkey, reCAPTCHA o popup CAS non si comportano correttamente.'
-      ),
+      'custausu_assets' => __('For these files, page cache is usually fine, but aggressive JS optimization can create problems. In optimization plugins, add these files to “Exclude from delay/defer/minify/combine JavaScript” when Passkeys, reCAPTCHA or CAS popups do not behave correctly.', 'custom-auth-suite'),
 
-      default => $T(
-        'Use the list below as a starting point. Cache and security plugins use different names for the same idea: exclude, bypass, never cache, rejected URLs, or optimization exclusions.',
-        'Usa la lista qui sotto come punto di partenza. Plugin cache e security usano nomi diversi per la stessa idea: exclude, bypass, never cache, rejected URLs o esclusioni ottimizzazione.'
-      ),
+      default => __('Use the list below as a starting point. Cache and security plugins use different names for the same idea: exclude, bypass, never cache, rejected URLs, or optimization exclusions.', 'custom-auth-suite'),
     };
   }
 }
@@ -1501,10 +1617,7 @@ if (!function_exists('custausu_admin_doctor_cache_section_howto')) {
 if (!function_exists('custausu_admin_doctor_render_cache_guidance_cards')) {
   function custausu_admin_doctor_render_cache_guidance_cards(array $cache_guidance, callable $T): string {
     if (empty($cache_guidance)) {
-      return '<p class="custausu-doctor-empty">' . esc_html($T(
-        'No cache guidance available yet.',
-        'Nessuna guida cache disponibile per ora.'
-      )) . '</p>';
+      return '<p class="custausu-doctor-empty">' . esc_html(__('No cache guidance available yet.', 'custom-auth-suite')) . '</p>';
     }
 
     ob_start();
@@ -1526,9 +1639,11 @@ echo '<details class="custausu-doctor-cache-card">';
       echo '<summary class="custausu-doctor-cache-card__summary">';
       echo '<span class="custausu-doctor-cache-card__title">' . esc_html($label) . '</span>';
       $path_count = count($paths);
-      $path_label = $path_count === 1 ? 'path' : 'paths';
+      /* translators: %d: number of paths in this cache-guidance section. */
+      $custausu_path_count_format = _n('%d path', '%d paths', $path_count, 'custom-auth-suite');
+      $path_label = sprintf($custausu_path_count_format, $path_count);
 
-      echo '<span class="custausu-badge custausu-badge--muted">' . esc_html($path_count . ' ' . $path_label) . '</span>';
+      echo '<span class="custausu-badge custausu-badge--muted">' . esc_html($path_label) . '</span>';
       echo '</summary>';
 
       echo '<div class="custausu-doctor-cache-card__body">';
@@ -1541,14 +1656,14 @@ echo '<details class="custausu-doctor-cache-card">';
 
       if ($howto !== '') {
       echo '<p class="custausu-doctor-cache-card__howto">';
-      echo '<strong>' . esc_html($T('How to use this:', 'Come usarlo:')) . '</strong> ';
+      echo '<strong>' . esc_html(__('How to use this:', 'custom-auth-suite')) . '</strong> ';
       echo esc_html($howto);
       echo '</p>';
       }
 
       if (empty($paths)) {
         echo '<code class="custausu-doctor-code custausu-doctor-code--muted">'
-          . esc_html($T('No paths detected yet.', 'Nessun path rilevato per ora.'))
+          . esc_html(__('No paths detected yet.', 'custom-auth-suite'))
           . '</code>';
       } else {
         echo '<div class="custausu-doctor-code-list">';
@@ -1570,17 +1685,7 @@ echo '<details class="custausu-doctor-cache-card">';
 
 if (!function_exists('custausu_admin_doctor_change_text')) {
   function custausu_admin_doctor_change_text(array $change, string $field): string {
-    $is_it = function_exists('custausu_admin_is_it') && custausu_admin_is_it();
-
-    if ($is_it && !empty($change[$field . '_it'])) {
-      return (string) $change[$field . '_it'];
-    }
-
-    if (!$is_it && !empty($change[$field . '_en'])) {
-      return (string) $change[$field . '_en'];
-    }
-
-    return (string)($change[$field . '_en'] ?? $change[$field . '_it'] ?? '');
+    return custausu_doctor_legacy_gettext_value($change, $field);
   }
 }
 
@@ -1602,13 +1707,11 @@ if (!function_exists('custausu_admin_doctor_render_change_tracking_card')) {
     echo '<div class="custausu-doctor-change-card">';
     echo '<div class="custausu-doctor-change-card__head">';
     echo '<div>';
-    echo '<h3>' . esc_html($T('Recent CAS/site changes detected', 'Modifiche recenti CAS/sito rilevate')) . '</h3>';
-    echo '<p>' . esc_html($T(
-      'The Doctor noticed that something relevant changed since the previous scan. Review these notes before production checks or support escalation.',
-      'Il Doctor ha notato che qualcosa di rilevante è cambiato dall’ultimo scan. Controlla queste note prima dei test di produzione o di aprire supporto.'
-    )) . '</p>';
+    echo '<h3>' . esc_html(__('Recent CAS/site changes detected', 'custom-auth-suite')) . '</h3>';
+    echo '<p>' . esc_html(__('The Doctor noticed that something relevant changed since the previous scan. Review these notes before production checks or support escalation.', 'custom-auth-suite')) . '</p>';
     echo '</div>';
-    echo '<span class="custausu-badge custausu-badge--warn">' . esc_html(sprintf($T('%d change(s)', '%d modifica/e'), $count)) . '</span>';
+    /* translators: %d: number of recent CAS or site changes. */
+    echo '<span class="custausu-badge custausu-badge--warn">' . esc_html(sprintf(__('%d change(s)', 'custom-auth-suite'), $count)) . '</span>';
     echo '</div>';
 
     echo '<ul class="custausu-doctor-change-list">';
@@ -1633,7 +1736,7 @@ if (!function_exists('custausu_admin_doctor_render_change_tracking_card')) {
         . esc_html(custausu_admin_doctor_severity_label($severity, $T))
         . '</span>';
       echo '<span class="custausu-doctor-change-list__content">';
-      echo '<strong>' . esc_html($label !== '' ? $label : $T('Change detected', 'Modifica rilevata')) . '</strong>';
+      echo '<strong>' . esc_html($label !== '' ? $label : __('Change detected', 'custom-auth-suite')) . '</strong>';
 
       if ($from !== '' || $to !== '') {
         echo '<span class="custausu-doctor-change-list__delta">';
@@ -1654,7 +1757,8 @@ if (!function_exists('custausu_admin_doctor_render_change_tracking_card')) {
     if ($count > 10) {
       echo '<li class="custausu-doctor-change-list__more">';
       echo esc_html(sprintf(
-        $T('And %d more change(s) in the exported report.', 'E altre %d modifica/e nel report esportato.'),
+        /* translators: %d: number of additional changes included only in the exported report. */
+        __('And %d more change(s) in the exported report.', 'custom-auth-suite'),
         $count - 10
       ));
       echo '</li>';
@@ -1670,10 +1774,10 @@ if (!function_exists('custausu_admin_doctor_render_change_tracking_card')) {
 if (!function_exists('custausu_admin_doctor_setup_card_title')) {
   function custausu_admin_doctor_setup_card_title(string $phase, callable $T): string {
     return match ($phase) {
-      'first_install' => $T('First install', 'Prima installazione'),
-      'setup_in_progress' => $T('Setup in progress', 'Setup in corso'),
-      'configured' => $T('CAS setup configured', 'Setup CAS configurato'),
-      default => $T('CAS setup status', 'Stato setup CAS'),
+      'first_install' => __('First install', 'custom-auth-suite'),
+      'setup_in_progress' => __('Setup in progress', 'custom-auth-suite'),
+      'configured' => __('CAS setup configured', 'custom-auth-suite'),
+      default => __('CAS setup status', 'custom-auth-suite'),
     };
   }
 }
@@ -1681,34 +1785,17 @@ if (!function_exists('custausu_admin_doctor_setup_card_title')) {
 if (!function_exists('custausu_admin_doctor_setup_card_message')) {
   function custausu_admin_doctor_setup_card_message(string $phase, callable $T): string {
     return match ($phase) {
-      'first_install' => $T(
-        'Before setup, use the Doctor to understand whether the site/server is ready. If something is required, fix it first; if it is only recommended, you can continue with awareness.',
-        'Prima del setup, usa il Doctor per capire se sito/server sono pronti. Se qualcosa è obbligatorio, correggilo prima; se è solo consigliato, puoi proseguire con consapevolezza.'
-      ),
-      'setup_in_progress' => $T(
-        'CAS setup has started but is not complete yet. Complete the core routes and protected paths, then re-run the Doctor before production.',
-        'Il setup CAS è iniziato ma non è ancora completo. Completa route core e percorsi protetti, poi ricontrolla il Doctor prima della produzione.'
-      ),
-      'configured' => $T(
-        'CAS appears configured. Re-check the Doctor after license changes, route changes, cache changes, plugin updates or before opening a technical support request.',
-        'CAS risulta configurato. Ricontrolla il Doctor dopo modifiche a licenza, route, cache, aggiornamenti plugin o prima di aprire una richiesta tecnica di supporto.'
-      ),
-      default => $T(
-        'Use this area to understand the current CAS setup state before production or support.',
-        'Usa quest’area per capire lo stato attuale del setup CAS prima della produzione o del supporto.'
-      ),
+      'first_install' => __('Before setup, use the Doctor to understand whether the site/server is ready. If something is required, fix it first; if it is only recommended, you can continue with awareness.', 'custom-auth-suite'),
+      'setup_in_progress' => __('CAS setup has started but is not complete yet. Complete the core routes and protected paths, then re-run the Doctor before production.', 'custom-auth-suite'),
+      'configured' => __('CAS appears configured. Re-check the Doctor after license changes, route changes, cache changes, plugin updates or before opening a technical support request.', 'custom-auth-suite'),
+      default => __('Use this area to understand the current CAS setup state before production or support.', 'custom-auth-suite'),
     };
   }
 }
 
 if (!function_exists('custausu_admin_doctor_history_text')) {
   function custausu_admin_doctor_history_text(array $event, string $key, callable $T): string {
-    $is_it = function_exists('custausu_admin_is_it') && custausu_admin_is_it();
-
-    if ($is_it && !empty($event[$key . '_it'])) return (string)$event[$key . '_it'];
-    if (!$is_it && !empty($event[$key . '_en'])) return (string)$event[$key . '_en'];
-
-    return (string)($event[$key . '_en'] ?? $event[$key . '_it'] ?? '');
+    return custausu_doctor_legacy_gettext_value($event, $key);
   }
 }
 
@@ -1787,7 +1874,7 @@ if (!function_exists('custausu_admin_doctor_render_change_history')) {
 
     echo '<div class="custausu-doctor-history">';
     echo '<div class="custausu-doctor-history__head">';
-    echo '<strong>' . esc_html($T('Recent Doctor memory', 'Memoria recente del Doctor')) . '</strong>';
+    echo '<strong>' . esc_html(__('Recent Doctor memory', 'custom-auth-suite')) . '</strong>';
 
     $history_count = count($history);
     $history_limit = function_exists('custausu_compatibility_doctor_history_limit')
@@ -1800,9 +1887,9 @@ if (!function_exists('custausu_admin_doctor_render_change_history')) {
 
     $history_limit_reached = ($history_count >= $history_limit);
 
-    $history_badge = (function_exists('custausu_admin_is_it') && custausu_admin_is_it())
-      ? sprintf('%d eventi', $history_count)
-      : sprintf('%d events', $history_count);
+    /* translators: %d: number of Doctor history events. */
+    $custausu_history_count_format = _n('%d event', '%d events', $history_count, 'custom-auth-suite');
+    $history_badge = sprintf($custausu_history_count_format, $history_count);
 
     echo '<span class="custausu-doctor-history__head-actions">';
     echo '<span class="custausu-badge custausu-badge--muted">' . esc_html($history_badge) . '</span>';
@@ -1810,7 +1897,8 @@ if (!function_exists('custausu_admin_doctor_render_change_history')) {
     if ($history_limit_reached) {
       echo '<span class="custausu-badge custausu-badge--warn">'
         . esc_html(sprintf(
-          $T('Max %d reached', 'Max %d raggiunto'),
+          /* translators: %d: maximum number of Doctor history entries. */
+          __('Max %d reached', 'custom-auth-suite'),
           $history_limit
         ))
         . '</span>';
@@ -1820,10 +1908,7 @@ if (!function_exists('custausu_admin_doctor_render_change_history')) {
     echo '</div>';
 
     if (empty($latest)) {
-      echo '<p class="custausu-doctor-history__empty">' . esc_html($T(
-        'No relevant change has been recorded yet.',
-        'Nessuna modifica rilevante registrata per ora.'
-      )) . '</p>';
+      echo '<p class="custausu-doctor-history__empty">' . esc_html(__('No relevant change has been recorded yet.', 'custom-auth-suite')) . '</p>';
       echo '</div>';
 
       return (string) ob_get_clean();
@@ -1844,7 +1929,7 @@ if (!function_exists('custausu_admin_doctor_render_change_history')) {
       $date = trim((string)($event['detected_at_utc'] ?? ''));
 
       echo '<div class="custausu-doctor-history__item custausu-doctor-history__item--' . esc_attr($severity) . '">';
-      echo '<span class="custausu-doctor-history__severity">' . esc_html($severity === 'attention' ? $T('Attention', 'Attenzione') : strtoupper($severity)) . '</span>';
+      echo '<span class="custausu-doctor-history__severity">' . esc_html(custausu_admin_doctor_severity_label($severity, $T)) . '</span>';
       echo '<span class="custausu-doctor-history__content">';
       echo '<strong class="custausu-doctor-history__title">' . esc_html($title) . '</strong>';
 
@@ -1878,14 +1963,11 @@ if (!function_exists('custausu_admin_doctor_render_change_history')) {
 
       echo '<div class="custausu-doctor-history__limit-box">';
       echo '<p>';
-      echo '<strong>' . esc_html($T('Memory limit reached.', 'Limite memoria raggiunto.')) . '</strong> ';
-      echo esc_html($T(
-        'Reset the Doctor memory only if you want to record new events and you believe they will be useful for the report to submit to the Support Desk.',
-        'Azzera la memoria solo se vuoi registrare nuovi eventi e pensi siano utili per il report da presentare al Support Desk.'
-      ));
+      echo '<strong>' . esc_html(__('Memory limit reached.', 'custom-auth-suite')) . '</strong> ';
+      echo esc_html(__('Reset the Doctor memory only if you want to record new events and you believe they will be useful for the report to submit to the Support Desk.', 'custom-auth-suite'));
       echo '</p>';
       echo '<a class="button button-small custausu-doctor-history__reset" href="' . esc_url($reset_url) . '">'
-        . esc_html($T('Reset Doctor memory', 'Azzera memoria Doctor'))
+        . esc_html(__('Reset Doctor memory', 'custom-auth-suite'))
         . '</a>';
       echo '</div>';
     }
@@ -1920,10 +2002,10 @@ if (!function_exists('custausu_admin_doctor_safe_mode_source_label')) {
     $source = sanitize_key($source);
 
     return match ($source) {
-      'off' => $T('Off', 'Disattivato'),
-      'option' => $T('Backend / database option', 'Opzione backend / database'),
+      'off' => __('Off', 'custom-auth-suite'),
+      'option' => __('Backend / database option', 'custom-auth-suite'),
       'wp-config' => 'wp-config.php',
-      default => $source !== '' ? str_replace('_', ' ', $source) : $T('Unknown', 'Sconosciuta'),
+      default => $source !== '' ? str_replace('_', ' ', $source) : _x('Unknown', 'configuration source value', 'custom-auth-suite'),
     };
   }
 }
@@ -1933,12 +2015,12 @@ if (!function_exists('custausu_admin_doctor_safe_mode_reason_label')) {
     $reason = sanitize_key($reason);
 
     return match ($reason) {
-      'admin' => $T('Enabled from the CAS admin panel', 'Attivato dal pannello admin CAS'),
-      'manual' => $T('Manual activation', 'Attivazione manuale'),
+      'admin' => __('Enabled from the CAS admin panel', 'custom-auth-suite'),
+      'manual' => __('Manual activation', 'custom-auth-suite'),
       'wp_cli' => 'WP-CLI',
-      'wp_cli_test' => $T('WP-CLI test activation', 'Attivazione test da WP-CLI'),
-      'forced_by_wp_config' => $T('Forced by wp-config.php', 'Forzato da wp-config.php'),
-      default => $reason !== '' ? str_replace('_', ' ', $reason) : $T('Not available', 'Non disponibile'),
+      'wp_cli_test' => __('WP-CLI test activation', 'custom-auth-suite'),
+      'forced_by_wp_config' => __('Forced by wp-config.php', 'custom-auth-suite'),
+      default => $reason !== '' ? str_replace('_', ' ', $reason) : __('Not available', 'custom-auth-suite'),
     };
   }
 }
@@ -1948,11 +2030,11 @@ if (!function_exists('custausu_admin_doctor_recovery_status_label')) {
     $status = sanitize_key($status);
 
     return match ($status) {
-      'ready' => $T('Ready', 'Pronto'),
-      'limited' => $T('Limited', 'Limitato'),
-      'safe_mode_active' => $T('Safe Mode active', 'Safe Mode attivo'),
-      'recovery_active' => $T('Recovery active', 'Recupero attivo'),
-      default => $status !== '' ? str_replace('_', ' ', $status) : $T('Unknown', 'Sconosciuto'),
+      'ready' => _x('Ready', 'doctor status', 'custom-auth-suite'),
+      'limited' => __('Limited', 'custom-auth-suite'),
+      'safe_mode_active' => __('Safe Mode active', 'custom-auth-suite'),
+      'recovery_active' => __('Recovery active', 'custom-auth-suite'),
+      default => $status !== '' ? str_replace('_', ' ', $status) : _x('Unknown', 'masculine generic value', 'custom-auth-suite'),
     };
   }
 }
@@ -1972,100 +2054,83 @@ if (!function_exists('custausu_admin_doctor_render_recovery_readiness_block')) {
     $rollback = is_array($recovery['rollback']['wp_rollback_plugin'] ?? null) ? $recovery['rollback']['wp_rollback_plugin'] : [];
     $wp_cli = is_array($recovery['wp_cli'] ?? null) ? $recovery['wp_cli'] : [];
 
-    $rollback_label = $T('Not detected', 'Non rilevato');
+    $rollback_label = __('Not detected', 'custom-auth-suite');
     if (!empty($rollback['active'])) {
-      $rollback_label = $T('Active', 'Attivo');
+      $rollback_label = _x('Active', 'singular status label', 'custom-auth-suite');
     } elseif (!empty($rollback['installed'])) {
-      $rollback_label = $T('Installed, not active', 'Installato, non attivo');
+      $rollback_label = __('Installed, not active', 'custom-auth-suite');
     }
 
     ob_start();
 
     echo '<div class="custausu-doctor-recovery-readiness">';
-    echo '<h4>' . esc_html($T('Recovery readiness', 'Prontezza recupero')) . '</h4>';
+    echo '<h4>' . esc_html(__('Recovery readiness', 'custom-auth-suite')) . '</h4>';
 
     echo '<ul>';
     echo '<li>' . esc_html(sprintf(
-      $T('Status: %s', 'Stato: %s'),
+      /* translators: %s: recovery readiness status label. */
+      __('Status: %s', 'custom-auth-suite'),
       custausu_admin_doctor_recovery_status_label($status, $T)
     )) . '</li>';
 
     echo '<li>' . esc_html(sprintf(
-      $T('Safe Mode force constant: %s', 'Costante force Safe Mode: %s'),
+      /* translators: %s: wp-config.php constant used to force CAS Safe Mode. */
+      __('Safe Mode force constant: %s', 'custom-auth-suite'),
       (string)($safe['wp_config_constant'] ?? 'CUSTAUSU_SAFE_MODE_FORCE')
     )) . '</li>';
 
     echo '<li>' . esc_html(sprintf(
-      $T('WP Rollback plugin: %s', 'Plugin WP Rollback: %s'),
+      /* translators: %s: WP Rollback availability/status label. */
+      __('WP Rollback plugin: %s', 'custom-auth-suite'),
       $rollback_label
     )) . '</li>';
 
     echo '<li>' . esc_html(sprintf(
-      $T('WP-CLI report callable: %s', 'Report WP-CLI disponibile: %s'),
+      /* translators: %s: YES or NO indicating whether the WP-CLI support report is callable. */
+      __('WP-CLI report callable: %s', 'custom-auth-suite'),
       !empty($wp_cli['support_report_callable']) ? 'YES' : 'NO'
     )) . '</li>';
 
     echo '</ul>';
 
     echo '<div class="custausu-doctor-recovery-rollback-note">';
-    echo '<strong>' . esc_html($T('Rollback and backups', 'Rollback e backup')) . '</strong>';
-    echo '<p>' . esc_html($T(
-      'Rollback is not automatic. If a recovery is needed, use a tested hosting backup, a tested backup/restore flow such as UpdraftPlus or Duplicator, or a rollback plugin such as WP Rollback when appropriate. Export the Doctor report before any recovery action.',
-      'Il rollback non è automatico. Se serve un recupero, usa un backup hosting testato, un flusso backup/ripristino già testato come UpdraftPlus o Duplicator, oppure un plugin rollback come WP Rollback quando appropriato. Esporta il report Doctor prima di qualsiasi azione di recupero.'
-    )) . '</p>';
+    echo '<strong>' . esc_html(__('Rollback and backups', 'custom-auth-suite')) . '</strong>';
+    echo '<p>' . esc_html(__('Rollback is not automatic. If a recovery is needed, use a tested hosting backup, a tested backup/restore flow such as UpdraftPlus or Duplicator, or a rollback plugin such as WP Rollback when appropriate. Export the Doctor report before any recovery action.', 'custom-auth-suite')) . '</p>';
     echo '</div>';
 
 
     echo '<details class="custausu-doctor-recovery-details">';
-    echo '<summary>' . esc_html($T('Recovery commands and instructions', 'Comandi recupero ed istruzioni')) . '</summary>';
+    echo '<summary>' . esc_html(__('Recovery commands and instructions', 'custom-auth-suite')) . '</summary>';
 
     echo '<div class="custausu-doctor-recovery-guide-card">';
-    echo '<h4>' . esc_html($T('How to use these recovery commands', 'Come usare questi comandi di recupero')) . '</h4>';
-    echo '<p>' . esc_html($T(
-      'These commands are not normal settings. Use them only when CAS routes, redirects, cache or login conflicts make the site difficult to access.',
-      'Questi comandi non sono impostazioni normali. Usali solo quando conflitti su route, redirect, cache o login rendono difficile accedere al sito.'
-    )) . '</p>';
+    echo '<h4>' . esc_html(__('How to use these recovery commands', 'custom-auth-suite')) . '</h4>';
+    echo '<p>' . esc_html(__('These commands are not normal settings. Use them only when CAS routes, redirects, cache or login conflicts make the site difficult to access.', 'custom-auth-suite')) . '</p>';
 
     echo '<ol class="custausu-doctor-recovery-guide-list">';
 
     echo '<li>';
-    echo '<strong>' . esc_html($T('Force Safe Mode from wp-config.php', 'Forzare Safe Mode da wp-config.php')) . '</strong>';
-    echo '<br><span>' . wp_kses_post($T(
-      'Use this when you cannot reliably enter the WordPress admin area. Add the <code>CUSTAUSU_SAFE_MODE_FORCE</code> line inside <code>wp-config.php</code>, preferably before the “That’s all, stop editing” comment. Remove it again after recovery.',
-      'Usalo quando non riesci ad accedere in modo affidabile all’area admin WordPress. Inserisci la riga <code>CUSTAUSU_SAFE_MODE_FORCE</code> dentro <code>wp-config.php</code>, preferibilmente prima del commento “That’s all, stop editing”. Rimuovila di nuovo dopo il recupero.'
-    )) . '</span>';
+    echo '<strong>' . esc_html(__('Force Safe Mode from wp-config.php', 'custom-auth-suite')) . '</strong>';
+    echo '<br><span>' . wp_kses_post(__('Use this when you cannot reliably enter the WordPress admin area. Add the <code>CUSTAUSU_SAFE_MODE_FORCE</code> line inside <code>wp-config.php</code>, preferably before the “That’s all, stop editing” comment. Remove it again after recovery.', 'custom-auth-suite')) . '</span>';
     echo '</li>';
 
     echo '<li>';
-    echo '<strong>' . esc_html($T('Enable Safe Mode from WP-CLI', 'Attivare Safe Mode da WP-CLI')) . '</strong>';
-    echo '<br><span>' . wp_kses_post($T(
-      'Use this from a terminal, SSH session or Local shell, while you are inside the WordPress root folder. It enables CAS Safe Mode without editing files.',
-      'Usalo da terminale, sessione SSH o shell di Local, mentre ti trovi nella cartella principale di WordPress. Attiva CAS Safe Mode senza modificare file.'
-    )) . '</span>';
+    echo '<strong>' . esc_html(__('Enable Safe Mode from WP-CLI', 'custom-auth-suite')) . '</strong>';
+    echo '<br><span>' . wp_kses_post(__('Use this from a terminal, SSH session or Local shell, while you are inside the WordPress root folder. It enables CAS Safe Mode without editing files.', 'custom-auth-suite')) . '</span>';
     echo '</li>';
 
     echo '<li>';
-    echo '<strong>' . esc_html($T('Disable Safe Mode after the fix', 'Disattivare Safe Mode dopo la correzione')) . '</strong>';
-    echo '<br><span>' . esc_html($T(
-      'Run the disable command only after login, routes and cache exclusions are working again.',
-      'Esegui il comando di disattivazione solo dopo aver verificato che login, route ed esclusioni cache funzionino di nuovo.'
-    )) . '</span>';
+    echo '<strong>' . esc_html(__('Disable Safe Mode after the fix', 'custom-auth-suite')) . '</strong>';
+    echo '<br><span>' . esc_html(__('Run the disable command only after login, routes and cache exclusions are working again.', 'custom-auth-suite')) . '</span>';
     echo '</li>';
 
     echo '<li>';
-    echo '<strong>' . esc_html($T('Generate a Doctor Report for support', 'Generare un Doctor Report per il supporto')) . '</strong>';
-    echo '<br><span>' . esc_html($T(
-      'Use the report command when support asks for a diagnostic snapshot. It prints a redacted JSON report that can be copied or attached to a ticket.',
-      'Usa il comando report quando il supporto richiede uno snapshot diagnostico. Stampa un report JSON redatto che può essere copiato o allegato a un ticket.'
-    )) . '</span>';
+    echo '<strong>' . esc_html(__('Generate a Doctor Report for support', 'custom-auth-suite')) . '</strong>';
+    echo '<br><span>' . esc_html(__('Use the report command when support asks for a diagnostic snapshot. It prints a redacted JSON report that can be copied or attached to a ticket.', 'custom-auth-suite')) . '</span>';
     echo '</li>';
 
     echo '</ol>';
 
-    echo '<p class="custausu-doctor-recovery-guide-note">' . esc_html($T(
-      'If you are not comfortable with wp-config.php, SSH or WP-CLI, send this section to your hosting provider, developer or CAS Support Desk instead of trying commands blindly.',
-      'Se non ti senti sicuro con wp-config.php, SSH o WP-CLI, invia questa sezione al tuo hosting, sviluppatore o al CAS Support Desk invece di eseguire comandi alla cieca.'
-    )) . '</p>';
+    echo '<p class="custausu-doctor-recovery-guide-note">' . esc_html(__('If you are not comfortable with wp-config.php, SSH or WP-CLI, send this section to your hosting provider, developer or CAS Support Desk instead of trying commands blindly.', 'custom-auth-suite')) . '</p>';
 
     echo '</div>';
 
@@ -2165,13 +2230,10 @@ if (!function_exists('custausu_admin_doctor_render_safety_card')) {
     ob_start();
 
     echo '<div class="' . esc_attr(implode(' ', $classes)) . '">';
-    echo '<h3>' . esc_html($T('Safety & Recovery', 'Sicurezza e recupero')) . '</h3>';
+    echo '<h3>' . esc_html(__('Safety & Recovery', 'custom-auth-suite')) . '</h3>';
 
     if (!$safe_available) {
-      echo '<p>' . esc_html($T(
-        'CAS Safe Mode is not available in this build.',
-        'CAS Safe Mode non è disponibile in questa build.'
-      )) . '</p>';
+      echo '<p>' . esc_html(__('CAS Safe Mode is not available in this build.', 'custom-auth-suite')) . '</p>';
       echo '</div>';
 
       return (string) ob_get_clean();
@@ -2179,31 +2241,27 @@ if (!function_exists('custausu_admin_doctor_render_safety_card')) {
 
     if ($safe_enabled) {
       echo '<p>';
-      echo '<strong>' . esc_html($T('Safe Mode is active.', 'Safe Mode è attivo.')) . '</strong> ';
-      echo esc_html($T(
-        'CAS custom redirects are bypassed and protected paths fall back to the native WordPress login.',
-        'I redirect custom CAS sono bypassati e i percorsi protetti usano il login WordPress nativo.'
-      ));
+      echo '<strong>' . esc_html(__('Safe Mode is active.', 'custom-auth-suite')) . '</strong> ';
+      echo esc_html(__('CAS custom redirects are bypassed and protected paths fall back to the native WordPress login.', 'custom-auth-suite'));
       echo '</p>';
     } else {
       echo '<p>';
-      echo '<strong>' . esc_html($T('Safe Mode is off.', 'Safe Mode è disattivato.')) . '</strong> ';
-      echo esc_html($T(
-        'Use it only when you need to recover from route, redirect, cache or login conflicts.',
-        'Usalo solo quando devi recuperare da conflitti su route, redirect, cache o login.'
-      ));
+      echo '<strong>' . esc_html(__('Safe Mode is off.', 'custom-auth-suite')) . '</strong> ';
+      echo esc_html(__('Use it only when you need to recover from route, redirect, cache or login conflicts.', 'custom-auth-suite'));
       echo '</p>';
     }
 
     echo '<p class="custausu-doctor-card__intro">';
     echo esc_html(sprintf(
-      $T('Source: %s', 'Origine: %s'),
+      /* translators: %s: source that triggered the current Safe Mode state. */
+      __('Source: %s', 'custom-auth-suite'),
       $safe_source
     ));
 
     if ($safe_reason !== '') {
       echo '<br>' . esc_html(sprintf(
-        $T('Reason: %s', 'Motivo: %s'),
+        /* translators: %s: reason associated with the current Safe Mode state. */
+        __('Reason: %s', 'custom-auth-suite'),
         $safe_reason
       ));
     }
@@ -2215,19 +2273,16 @@ if (!function_exists('custausu_admin_doctor_render_safety_card')) {
     if ($safe_enabled) {
       if ($safe_forced) {
         echo '<span class="custausu-badge custausu-badge--warn">';
-        echo esc_html($T(
-          'Forced by wp-config.php',
-          'Forzato da wp-config.php'
-        ));
+        echo esc_html(__('Forced by wp-config.php', 'custom-auth-suite'));
         echo '</span>';
       } else {
         echo '<a class="button button-secondary" href="' . esc_url($disable_url) . '">';
-        echo esc_html($T('Disable Safe Mode', 'Disattiva Safe Mode'));
+        echo esc_html(__('Disable Safe Mode', 'custom-auth-suite'));
         echo '</a>';
       }
     } else {
     echo '<a class="button button-secondary custausu-doctor-safe-mode-enable" href="' . esc_url($enable_url) . '">';
-    echo esc_html($T('Enable Safe Mode', 'Attiva Safe Mode'));
+    echo esc_html(__('Enable Safe Mode', 'custom-auth-suite'));
     echo '</a>';
     }
 
@@ -2237,10 +2292,7 @@ if (!function_exists('custausu_admin_doctor_render_safety_card')) {
 
     if ($safe_forced) {
       echo '<p class="custausu-doctor-card__intro">';
-      echo esc_html($T(
-        'To disable it, remove CUSTAUSU_SAFE_MODE_FORCE from wp-config.php or set it to false.',
-        'Per disattivarlo, rimuovi CUSTAUSU_SAFE_MODE_FORCE da wp-config.php oppure impostalo a false.'
-      ));
+      echo esc_html(__('To disable it, remove CUSTAUSU_SAFE_MODE_FORCE from wp-config.php or set it to false.', 'custom-auth-suite'));
       echo '</p>';
     }
 
@@ -2267,6 +2319,7 @@ if (!function_exists('custausu_admin_doctor_report_is_assoc')) {
 if (!function_exists('custausu_admin_doctor_report_label')) {
   function custausu_admin_doctor_report_label($key): string {
     $key = (string) $key;
+    if ($key === 'cas_configuration_093') { return 'CAS Configuration (0.9.3) — Privacy-safe summary'; }
     $key = preg_replace('/[_\-]+/', ' ', $key);
     $key = trim((string) $key);
 
@@ -2570,29 +2623,25 @@ if (!function_exists('custausu_admin_doctor_report_to_readable_html')) {
     $site_name = get_bloginfo('name');
     $generated = gmdate('Y-m-d H:i:s') . ' UTC';
 
-    $is_it = function_exists('custausu_admin_is_it') && custausu_admin_is_it();
+    $custausu_report_locale = function_exists('get_user_locale')
+      ? (string) get_user_locale()
+      : (string) get_locale();
+    $custausu_report_lang = strtolower(substr($custausu_report_locale, 0, 2));
+    if (!in_array($custausu_report_lang, ['en', 'it', 'fr', 'es', 'de'], true)) {
+      $custausu_report_lang = 'en';
+    }
 
     $txt = [
-      'html_lang' => $is_it ? 'it' : 'en',
-      'title' => $is_it
-        ? 'Custom Auth Suite™ - Report Doctor per il supporto'
-        : 'Custom Auth Suite™ - Doctor Support Report',
-      'hero_title' => $is_it
-        ? 'Custom Auth Suite™ - Report Doctor per il supporto'
-        : 'Custom Auth Suite™ - Doctor Support Report',
-      'hero_desc' => $is_it
-        ? 'Report leggibile generato dal CAS Installation Doctor. Pensato per assistenza, support readiness, cache guidance e troubleshooting senza esporre segreti completi.'
-        : 'Readable report generated by the CAS Installation Doctor. Designed for support, support readiness, cache guidance and troubleshooting without exposing complete secrets.',
-      'hero_note' => $is_it
-        ? 'Verifica sempre che il report non contenga dati non necessari prima di condividerlo fuori dal tuo team/supporto.'
-        : 'Always verify that the report does not contain unnecessary data before sharing it outside your team/support channel.',
-      'site' => $is_it ? 'Sito' : 'Site',
-      'generated' => $is_it ? 'Generato il' : 'Generated at',
-      'doctor_status' => $is_it ? 'Stato Doctor' : 'Doctor status',
-      'technical_json' => $is_it ? 'JSON tecnico redatto' : 'Redacted technical JSON',
-      'footer' => $is_it
-        ? 'Generato da Custom Auth Suite™ Installation Doctor'
-        : 'Generated by Custom Auth Suite™ Installation Doctor',
+      'html_lang' => $custausu_report_lang,
+      'title' => __('Custom Auth Suite™ - Doctor Support Report', 'custom-auth-suite'),
+      'hero_title' => __('Custom Auth Suite™ - Doctor Support Report', 'custom-auth-suite'),
+      'hero_desc' => __('Readable report generated by the CAS Installation Doctor. Designed for support, support readiness, cache guidance and troubleshooting without exposing complete secrets.', 'custom-auth-suite'),
+      'hero_note' => __('Always verify that the report does not contain unnecessary data before sharing it outside your team/support channel.', 'custom-auth-suite'),
+      'site' => __('Site', 'custom-auth-suite'),
+      'generated' => __('Generated at', 'custom-auth-suite'),
+      'doctor_status' => __('Doctor status', 'custom-auth-suite'),
+      'technical_json' => __('Redacted technical JSON', 'custom-auth-suite'),
+      'footer' => __('Generated by Custom Auth Suite™ Installation Doctor', 'custom-auth-suite'),
     ];
 
     $status = custausu_admin_doctor_report_pick_first($report, [
@@ -2843,12 +2892,81 @@ if (!function_exists('custausu_admin_doctor_generate_support_report_safe')) {
       }
     }
 
+    $custausu_configured_route_paths = isset($settings['routes_paths']) && is_array($settings['routes_paths'])
+      ? $settings['routes_paths']
+      : [];
+    $custausu_route_page_ids = isset($settings['routes_page_ids']) && is_array($settings['routes_page_ids'])
+      ? $settings['routes_page_ids']
+      : [];
+    $custausu_effective_route_paths = [];
+    $custausu_effective_route_urls = [];
+    $custausu_route_languages = array_values(array_unique(array_merge(
+      array_keys($custausu_configured_route_paths),
+      array_keys($custausu_route_page_ids)
+    )));
+
+    foreach ($custausu_route_languages as $custausu_route_lang) {
+      $custausu_route_lang = sanitize_key((string) $custausu_route_lang);
+      if ($custausu_route_lang === '') {
+        continue;
+      }
+
+      $custausu_effective_route_paths[$custausu_route_lang] = [];
+      $custausu_effective_route_urls[$custausu_route_lang] = [];
+      $custausu_route_names = array_values(array_unique(array_merge(
+        array_keys((array) ($custausu_configured_route_paths[$custausu_route_lang] ?? [])),
+        array_keys((array) ($custausu_route_page_ids[$custausu_route_lang] ?? []))
+      )));
+
+      foreach ($custausu_route_names as $custausu_route_name) {
+        $custausu_route_name = sanitize_key((string) $custausu_route_name);
+        $custausu_saved_path = trim((string) ($custausu_configured_route_paths[$custausu_route_lang][$custausu_route_name] ?? ''));
+        $custausu_page_id = absint($custausu_route_page_ids[$custausu_route_lang][$custausu_route_name] ?? 0);
+        $custausu_effective_path = '';
+
+        if ($custausu_page_id > 0 && function_exists('custausu_auth_page_route_path_from_id')) {
+          $custausu_effective_path = (string) custausu_auth_page_route_path_from_id($custausu_page_id);
+        }
+
+        if ($custausu_effective_path === '' && $custausu_saved_path !== '') {
+          $custausu_effective_path = $custausu_saved_path;
+        }
+
+        $custausu_effective_url = function_exists('custausu_route_url')
+          ? (string) custausu_route_url($custausu_route_name, $custausu_route_lang)
+          : ($custausu_page_id > 0 ? (string) get_permalink($custausu_page_id) : '');
+
+        $custausu_effective_route_paths[$custausu_route_lang][$custausu_route_name] = $custausu_effective_path;
+        $custausu_effective_route_urls[$custausu_route_lang][$custausu_route_name] = $custausu_effective_url;
+      }
+    }
+
+    $compatibility = function_exists('custausu_compatibility_scan')
+      ? custausu_compatibility_scan()
+      : [];
+    $cache_guidance_export = is_array($compatibility['cache_guidance'] ?? null)
+      ? $compatibility['cache_guidance']
+      : [];
+
+    $multisite_context = function_exists('custausu_multisite_context')
+      ? custausu_multisite_context()
+      : [];
+
+    if (
+      !empty($multisite_context['enabled'])
+      && function_exists('custausu_multisite_network_instance_id')
+    ) {
+      $multisite_context['network_instance_id'] = custausu_multisite_network_instance_id();
+    }
+
     $report = [
       'meta' => [
         'report_type'      => 'custom-auth-suite-doctor-support-report',
         'generated_at_utc' => gmdate('c'),
         'generated_by'     => 'Custom Auth Suite Doctor',
       ],
+      'multisite_context' => $multisite_context,
+      'cache_guidance' => $cache_guidance_export,
       'site' => [
         'home_url'         => home_url('/'),
         'site_url'         => site_url('/'),
@@ -2905,17 +3023,22 @@ if (!function_exists('custausu_admin_doctor_generate_support_report_safe')) {
         'basedir_writable' => !empty($upload_dir['basedir']) ? wp_is_writable($upload_dir['basedir']) : false,
         'baseurl_present'  => !empty($upload_dir['baseurl']),
       ],
+      'cas_configuration_093' => function_exists('custausu_support_report_configuration_093_summary')
+        ? custausu_support_report_configuration_093_summary($settings)
+        : ['available' => false, 'reason' => 'summary_helper_unavailable'],
       'custausu_settings_summary' => custausu_admin_doctor_export_safe_settings_summary($settings),
       'routes' => [
+        'schema_version' => 2,
         'default_lang' => isset($settings['routes_default_lang'])
           ? custausu_admin_doctor_export_safe_scalar($settings['routes_default_lang'])
           : '',
-        'paths' => isset($settings['routes_paths']) && is_array($settings['routes_paths'])
-          ? $settings['routes_paths']
-          : [],
-        'page_ids' => isset($settings['routes_page_ids']) && is_array($settings['routes_page_ids'])
-          ? $settings['routes_page_ids']
-          : [],
+        // "paths" now represents operational/effective routes. Preserve raw
+        // saved values separately for diagnostics/backward investigation.
+        'paths' => $custausu_effective_route_paths,
+        'configured_paths' => $custausu_configured_route_paths,
+        'effective_paths' => $custausu_effective_route_paths,
+        'effective_urls' => $custausu_effective_route_urls,
+        'page_ids' => $custausu_route_page_ids,
       ],
       'protected_paths' => $protected_paths_export,
     ];
@@ -3006,38 +3129,23 @@ if (!function_exists('custausu_admin_doctor_render_plugin_inventory_card')) {
     callable $T
   ): string {
     $bucket_labels = [
-      'known_cas_relevant' => $T(
-        'Plugins recognized as CAS-relevant',
-        'Plugin riconosciuti come rilevanti per CAS'
-      ),
-      'other' => $T(
-        'Other unclassified plugins',
-        'Altri plugin non classificati'
-      ),
+      'known_cas_relevant' => __('Plugins recognized as CAS-relevant', 'custom-auth-suite'),
+      'other' => __('Other unclassified plugins', 'custom-auth-suite'),
     ];
 
     $group_labels = [
-      'active' => $T('Active', 'Attivi'),
-      'inactive' => $T('Inactive', 'Inattivi'),
-      'network_active' => $T(
-        'Network active',
-        'Attivi sul network'
-      ),
-      'must_use' => $T('Must-use', 'Must-use'),
-      'drop_ins' => $T('Drop-ins', 'Drop-in'),
+      'active' => _x('Active', 'plural plugin group label', 'custom-auth-suite'),
+      'inactive' => __('Inactive', 'custom-auth-suite'),
+      'network_active' => __('Network active', 'custom-auth-suite'),
+      'must_use' => __('Must-use', 'custom-auth-suite'),
+      'drop_ins' => __('Drop-ins', 'custom-auth-suite'),
     ];
 
     ob_start();
 
     echo '<div class="custausu-doctor-card custausu-doctor-card--full custausu-doctor-plugin-inventory">';
-    echo '<h3>' . esc_html($T(
-      'Installed plugin inventory',
-      'Inventario plugin installati'
-    )) . '</h3>';
-    echo '<p class="custausu-doctor-card__intro">' . esc_html($T(
-      'Neutral inventory of installed plugins. Compatibility warnings and recommendations remain in the separate Compatibility Scan.',
-      'Inventario neutro dei plugin installati. Warning e raccomandazioni restano nello Scan compatibilità separato.'
-    )) . '</p>';
+    echo '<h3>' . esc_html(__('Installed plugin inventory', 'custom-auth-suite')) . '</h3>';
+    echo '<p class="custausu-doctor-card__intro">' . esc_html(__('Neutral inventory of installed plugins. Compatibility warnings and recommendations remain in the separate Compatibility Scan.', 'custom-auth-suite')) . '</p>';
 
     foreach ($bucket_labels as $bucket => $bucket_label) {
       echo '<details class="custausu-doctor-category-card">';
@@ -3062,16 +3170,16 @@ if (!function_exists('custausu_admin_doctor_render_plugin_inventory_card')) {
 
         if ($items === []) {
           echo '<p class="custausu-doctor-empty">'
-            . esc_html($T('No plugins.', 'Nessun plugin.'))
+            . esc_html(__('No plugins.', 'custom-auth-suite'))
             . '</p>';
         } else {
           echo '<div class="custausu-table-wrap">';
           echo '<table class="widefat striped custausu-doctor-table">';
           echo '<thead><tr>';
-          echo '<th>' . esc_html($T('Name', 'Nome')) . '</th>';
+          echo '<th>' . esc_html(__('Name', 'custom-auth-suite')) . '</th>';
           echo '<th>Slug</th>';
-          echo '<th>' . esc_html($T('Version', 'Versione')) . '</th>';
-          echo '<th>' . esc_html($T('Status', 'Stato')) . '</th>';
+          echo '<th>' . esc_html(__('Version', 'custom-auth-suite')) . '</th>';
+          echo '<th>' . esc_html(__('Status', 'custom-auth-suite')) . '</th>';
           echo '</tr></thead><tbody>';
 
           foreach ($items as $item) {
@@ -3097,13 +3205,61 @@ if (!function_exists('custausu_admin_doctor_render_plugin_inventory_card')) {
       echo '</details>';
     }
 
-    echo '<p class="description">' . esc_html($T(
-      'Only name, slug, version and status are shown. Settings, paths, keys and tokens are never included.',
-      'Sono mostrati soltanto nome, slug, versione e stato. Impostazioni, percorsi, chiavi e token non vengono mai inclusi.'
-    )) . '</p>';
+    echo '<p class="description">' . esc_html(__('Only name, slug, version and status are shown. Settings, paths, keys and tokens are never included.', 'custom-auth-suite')) . '</p>';
     echo '</div>';
 
     return (string)ob_get_clean();
+  }
+}
+
+
+if (!function_exists('custausu_admin_doctor_render_multisite_context_card')) {
+  function custausu_admin_doctor_render_multisite_context_card(array $context): string {
+    if (empty($context['enabled'])) {
+      return '';
+    }
+
+    $keys = [
+      'topology',
+      'blog_id',
+      'network_id',
+      'main_site_id',
+      'is_main_site',
+      'activation_mode',
+      'table_prefix',
+      'base_prefix',
+      'prefix_scope_status',
+      'mapped_domain_advisory',
+      'route_namespace',
+      'locale',
+    ];
+
+    ob_start();
+
+    echo '<div class="custausu-doctor-card custausu-doctor-card--multisite">';
+    echo '<p><strong>' . esc_html(__('WordPress Multisite', 'custom-auth-suite')) . '</strong></p>';
+
+    foreach ($keys as $key) {
+      if (!array_key_exists($key, $context)) {
+        continue;
+      }
+
+      $value = $context[$key];
+
+      if (is_bool($value)) {
+        $value = $value ? 'true' : 'false';
+      } elseif (!is_scalar($value) && $value !== null) {
+        continue;
+      }
+
+      echo '<p><code>' . esc_html($key) . '</code>: <code>'
+        . esc_html((string) $value)
+        . '</code></p>';
+    }
+
+    echo '</div>';
+
+    return (string) ob_get_clean();
   }
 }
 
@@ -3136,6 +3292,10 @@ if (!function_exists('custausu_admin_render_installation_doctor_section')) {
     $change_tracking = is_array($scan['change_tracking'] ?? null) ? $scan['change_tracking'] : [];
     $plugin_inventory = function_exists('custausu_support_report_plugin_inventory')
       ? custausu_support_report_plugin_inventory()
+      : [];
+
+    $multisite_context = function_exists('custausu_multisite_context')
+      ? custausu_multisite_context()
       : [];
 
     $critical = (int)($counts['critical'] ?? 0);
@@ -3210,7 +3370,7 @@ if (!function_exists('custausu_admin_render_installation_doctor_section')) {
     echo '<details id="custausu-section-installation-doctor" class="' . esc_attr(implode(' ', $panel_classes)) . '"' . ($should_open ? ' open' : '') . '>';
 
     echo '<summary class="custausu-doctor-summary">';
-    $doctor_launcher_label = $T('Need Doctor?', 'Bisogno di Doctor?');
+    $doctor_launcher_label = __('Need Doctor?', 'custom-auth-suite');
     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Doctor icon renderer returns controlled escaped SVG/admin HTML.
     echo wp_kses( custausu_admin_doctor_icon_html($doctor_standby ? $doctor_launcher_label : ''), custausu_admin_allowed_output_html() );
     if ($doctor_standby) {
@@ -3218,7 +3378,7 @@ if (!function_exists('custausu_admin_render_installation_doctor_section')) {
     }
 
     echo '<span class="custausu-doctor-summary__main custausu-doctor-summary__main--welcome">';
-    $summary_title = $T('Welcome to CAS Installation Doctor', 'Benvenuto in CAS Installation Doctor');
+    $summary_title = __('Welcome to CAS Installation Doctor', 'custom-auth-suite');
     $summary_desc = $health_title . ' ' . $health_message;
     echo '<h1 class="custausu-doctor-summary__title custausu-doctor-summary__title--welcome">' . esc_html($summary_title) . '</h1>';
 
@@ -3229,7 +3389,8 @@ if (!function_exists('custausu_admin_render_installation_doctor_section')) {
     echo '</span>';
     echo '<span class="custausu-doctor-summary__badges">';
     echo '<span class="custausu-badge custausu-doctor-badge custausu-doctor-badge--health-' . esc_attr($health_grade) . '">'
-    . esc_html(sprintf($T('Environment: %s', 'Ambiente: %s'), $health_label))
+    /* translators: %s: Doctor environment health label. */
+    . esc_html(sprintf(__('Environment: %s', 'custom-auth-suite'), $health_label))
     . '</span>';
     echo '<span class="custausu-badge custausu-doctor-badge custausu-doctor-badge--phase-' . esc_attr($phase) . '">'
     . esc_html(custausu_admin_doctor_phase_label($phase, $T))
@@ -3264,23 +3425,21 @@ if (!function_exists('custausu_admin_render_installation_doctor_section')) {
     if (in_array($ack_notice, ['acknowledged', 'review', 'error'], true)) {
       $notice_class = $ack_notice === 'error' ? 'notice-error' : 'notice-success';
       $notice_text = match ($ack_notice) {
-        'acknowledged' => $T(
-          'Plugin warning marked as verified. It remains visible and will be reopened automatically when its context changes.',
-          'Warning del plugin dichiarato come verificato. Resta visibile e verrà riaperto automaticamente quando cambia il suo contesto.'
-        ),
-        'review' => $T(
-          'Plugin warning returned to review status.',
-          'Warning del plugin riportato allo stato da verificare.'
-        ),
-        default => $T(
-          'The plugin warning acknowledgement could not be updated.',
-          'Non è stato possibile aggiornare la presa di consapevolezza del warning del plugin.'
-        ),
+        'acknowledged' => __('Plugin warning marked as verified. It remains visible and will be reopened automatically when its context changes.', 'custom-auth-suite'),
+        'review' => __('Plugin warning returned to review status.', 'custom-auth-suite'),
+        default => __('The plugin warning acknowledgement could not be updated.', 'custom-auth-suite'),
       };
 
       echo '<div class="notice ' . esc_attr($notice_class) . ' inline custausu-doctor-warning-ack-notice"><p>'
         . esc_html($notice_text)
         . '</p></div>';
+    }
+
+    if (!empty($multisite_context['enabled'])) {
+      echo wp_kses(
+        custausu_admin_doctor_render_multisite_context_card($multisite_context),
+        custausu_admin_allowed_output_html()
+      );
     }
 
     echo '<div class="custausu-doctor-panel__head">';
@@ -3289,10 +3448,7 @@ if (!function_exists('custausu_admin_render_installation_doctor_section')) {
     echo esc_html($health_title);
     echo '</h2>';
     echo '<p class="custausu-doctor-panel__desc">';
-    echo esc_html($health_message . ' ' . $T(
-    'The Doctor does not change your site: it helps you prevent problems before they become support tickets.',
-    'Il Doctor non modifica il sito: ti aiuta a prevenire i problemi prima che diventino ticket di supporto.'
-    ));                 
+    echo esc_html($health_message . ' ' . __('The Doctor does not change your site: it helps you prevent problems before they become support tickets.', 'custom-auth-suite'));                 
     echo '</p>';
 
     if (function_exists('custausu_rm_render')) {
@@ -3308,29 +3464,29 @@ if (!function_exists('custausu_admin_render_installation_doctor_section')) {
 
     echo '<div class="custausu-doctor-panel__actions">';
     echo '<a class="button button-primary custausu-doctor-export-btn" href="' . esc_url($export_url) . '">';
-    echo esc_html($T('Export support report', 'Esporta report supporto'));
+    echo esc_html(__('Export support report', 'custom-auth-suite'));
     echo '</a>';
     echo '</div>';
     echo '</div>';
 
 
     $status_label = ($critical <= 0 && $warning > 0 && $warning_unresolved <= 0)
-      ? $T('Verified warnings', 'Warning verificati')
+      ? __('Verified warnings', 'custom-auth-suite')
       : custausu_admin_doctor_severity_label($overall, $T);
 
     echo '<div class="custausu-doctor-badges">';
     echo '<span class="custausu-badge custausu-doctor-badge custausu-doctor-badge--' . esc_attr($overall) . '">'
-      . esc_html($T('Status: ', 'Stato: ') . $status_label)
+      . esc_html(__('Status: ', 'custom-auth-suite') . $status_label)
       . '</span>';
-    echo '<span class="custausu-badge custausu-badge--error">' . esc_html('Critical: ' . $critical) . '</span>';
-    echo '<span class="custausu-badge custausu-badge--warn">' . esc_html('Warning: ' . $warning) . '</span>';
+    echo '<span class="custausu-badge custausu-badge--error">' . esc_html(custausu_admin_doctor_severity_label('critical', $T) . ': ' . $critical) . '</span>';
+    echo '<span class="custausu-badge custausu-badge--warn">' . esc_html(custausu_admin_doctor_severity_label('warning', $T) . ': ' . $warning) . '</span>';
     if ($warning_acknowledged > 0) {
       echo '<span class="custausu-badge custausu-badge--ok">'
-        . esc_html($T('Verified', 'Verificati') . ': ' . $warning_acknowledged)
+        . esc_html(_x('Verified', 'verified warnings count label', 'custom-auth-suite') . ': ' . $warning_acknowledged)
         . '</span>';
     }
-    echo '<span class="custausu-badge custausu-badge--info">' . esc_html('Attention: ' . $attention) . '</span>';
-    echo '<span class="custausu-badge custausu-badge--muted">' . esc_html('Info: ' . $info) . '</span>';
+    echo '<span class="custausu-badge custausu-badge--info">' . esc_html(custausu_admin_doctor_severity_label('attention', $T) . ': ' . $attention) . '</span>';
+    echo '<span class="custausu-badge custausu-badge--muted">' . esc_html(custausu_admin_doctor_severity_label('info', $T) . ': ' . $info) . '</span>';
     echo '</div>';
 
     if (function_exists('custausu_admin_render_community_feedback_panel')) {
@@ -3348,28 +3504,19 @@ if (!function_exists('custausu_admin_render_installation_doctor_section')) {
     echo wp_kses( custausu_admin_doctor_render_safety_card($T), custausu_admin_allowed_output_html() );
 
     echo '<div class="custausu-doctor-life-card custausu-doctor-life-card--support">';
-    echo '<h3>' . esc_html($T('Need support?', 'Hai bisogno di supporto?')) . '</h3>';
-    echo '<p>' . esc_html($T(
-    'If CAS is already configured but something is not working, open the support request from here: the Doctor Report can be attached automatically. If automatic attachment is not available, download the report and attach it manually.',
-    'Se CAS è già configurato ma qualcosa non funziona, apri la richiesta da qui: il Doctor Report può essere allegato automaticamente. Se l’allegato automatico non è disponibile, scarica il report e allegalo manualmente.'
-    )) . '</p>';
+    echo '<h3>' . esc_html(__('Need support?', 'custom-auth-suite')) . '</h3>';
+    echo '<p>' . esc_html(__('If CAS is already configured but something is not working, open the support request from here: the Doctor Report can be attached automatically. If automatic attachment is not available, download the report and attach it manually.', 'custom-auth-suite')) . '</p>';
 
     $assisted_support_status_class = $assisted_support_enabled
       ? 'is-enabled'
       : 'is-disabled';
 
     $assisted_support_status_text = $assisted_support_enabled
-      ? $T(
-          'Assisted Doctor Support is enabled. The redacted report handoff is prepared for the support action and is retrieved by customauthsuite.com only after you open the request.',
-          'Il Supporto Assistito Doctor è attivo. L’handoff oscurato del report viene preparato per l’azione di supporto ed è recuperato da customauthsuite.com solo dopo l’apertura della richiesta.'
-        )
-      : $T(
-          'Assisted Doctor Support is off by default. Enable it in “CAS communications and privacy” and save the settings. Local checks and JSON/HTML downloads remain available.',
-          'Il Supporto Assistito Doctor è disattivato di default. Abilitalo in “Comunicazioni CAS e privacy” e salva le impostazioni. I controlli locali e i download JSON/HTML restano disponibili.'
-        );
+      ? __('Assisted Doctor Support is enabled. The redacted report handoff is prepared for the support action and is retrieved by customauthsuite.com only after you open the request.', 'custom-auth-suite')
+      : __('Assisted Doctor Support is off by default. Enable it in “CAS communications and privacy” and save the settings. Local checks and JSON/HTML downloads remain available.', 'custom-auth-suite');
 
     echo '<p class="custausu-doctor-assisted-support-status ' . esc_attr($assisted_support_status_class) . '">'
-      . '<strong>' . esc_html($T('Assisted support:', 'Supporto assistito:')) . '</strong> '
+      . '<strong>' . esc_html(__('Assisted support:', 'custom-auth-suite')) . '</strong> '
       . esc_html($assisted_support_status_text)
       . '</p>';
 
@@ -3394,57 +3541,54 @@ if (!function_exists('custausu_admin_render_installation_doctor_section')) {
       ? (string) $support_reference_for_ui['support_reference']
       : '';
 
-    echo '<div class="custausu-doctor-support-reference-card" aria-label="' . esc_attr($T('Support references', 'Riferimenti supporto')) . '">';
-    echo '<strong>' . esc_html($T('Support references', 'Riferimenti supporto')) . '</strong>';
+    echo '<div class="custausu-doctor-support-reference-card" aria-label="' . esc_attr(__('Support references', 'custom-auth-suite')) . '">';
+    echo '<strong>' . esc_html(__('Support references', 'custom-auth-suite')) . '</strong>';
     echo '<ul class="custausu-doctor-support-reference-list">';
 
-    echo '<li><span>' . esc_html($T('License status', 'Stato licenza')) . ':</span> <code>' . esc_html($license_status_ui) . '</code></li>';
+    echo '<li><span>' . esc_html(__('License status', 'custom-auth-suite')) . ':</span> <code>' . esc_html($license_status_ui) . '</code></li>';
 
-    echo '<li><span>' . esc_html($T('License tail', 'Coda licenza')) . ':</span> ';
+    echo '<li><span>' . esc_html(__('License tail', 'custom-auth-suite')) . ':</span> ';
     echo $license_tail_ui !== ''
       ? '<code>' . esc_html('••••' . $license_tail_ui) . '</code>'
-      : '<em>' . esc_html($T('Not available from the local license state', 'Non disponibile dallo stato licenza locale')) . '</em>';
+      : '<em>' . esc_html(__('Not available from the local license state', 'custom-auth-suite')) . '</em>';
     echo '</li>';
 
-    echo '<li><span>' . esc_html($T('Order reference', 'Riferimento ordine')) . ':</span> ';
+    echo '<li><span>' . esc_html(__('Order reference', 'custom-auth-suite')) . ':</span> ';
     echo $order_reference_ui !== ''
       ? '<code>' . esc_html($order_reference_ui) . '</code>'
-      : '<em>' . esc_html($T('Not stored on this site; the Support Desk will match it server-side when possible.', 'Non salvato su questo sito; il Support Desk lo assocerà lato server quando possibile.')) . '</em>';
+      : '<em>' . esc_html(__('Not stored on this site; the Support Desk will match it server-side when possible.', 'custom-auth-suite')) . '</em>';
     echo '</li>';
 
-    echo '<li><span>' . esc_html($T('Support reference', 'Riferimento supporto')) . ':</span> ';
+    echo '<li><span>' . esc_html(__('Support reference', 'custom-auth-suite')) . ':</span> ';
     echo $support_reference_ui !== ''
       ? '<code>' . esc_html($support_reference_ui) . '</code>'
-      : '<em>' . esc_html($T('Not stored on this site; the Support Desk will match active support server-side when possible.', 'Non salvato su questo sito; il Support Desk assocerà il supporto attivo lato server quando possibile.')) . '</em>';
+      : '<em>' . esc_html(__('Not stored on this site; the Support Desk will match active support server-side when possible.', 'custom-auth-suite')) . '</em>';
     echo '</li>';
 
     echo '</ul>';
-    echo '<p class="description">' . esc_html($T(
-      'These references help the Support Desk match your request without exposing full keys or private tokens.',
-      'Questi riferimenti aiutano il Support Desk ad associare la richiesta senza esporre chiavi complete o token privati.'
-    )) . '</p>';
+    echo '<p class="description">' . esc_html(__('These references help the Support Desk match your request without exposing full keys or private tokens.', 'custom-auth-suite')) . '</p>';
     echo '</div>';
 
     if ($assisted_support_enabled && $support_url !== '') {
-      echo '<a class="custausu-doctor-support-request-btn" href="' . esc_url($support_url) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr($T('Open a CAS technical support request with safe prefilled site details', 'Apri una richiesta di supporto tecnico CAS con dati sito sicuri precompilati')) . '">'
+      echo '<a class="custausu-doctor-support-request-btn" href="' . esc_url($support_url) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr(__('Open a CAS technical support request with safe prefilled site details', 'custom-auth-suite')) . '">'
         . '<span class="dashicons dashicons-sos" aria-hidden="true"></span>'
-        . '<span>' . esc_html($T('Open support request', 'Apri richiesta supporto')) . '</span>'
+        . '<span>' . esc_html(__('Open support request', 'custom-auth-suite')) . '</span>'
         . '</a>';
     } else {
-      echo '<button type="button" class="custausu-doctor-support-request-btn is-disabled" disabled aria-disabled="true" title="' . esc_attr($T('Enable Assisted Doctor Support and save the CAS settings first.', 'Abilita il Supporto Assistito Doctor e salva prima le impostazioni CAS.')) . '">'
+      echo '<button type="button" class="custausu-doctor-support-request-btn is-disabled" disabled aria-disabled="true" title="' . esc_attr(__('Enable Assisted Doctor Support and save the CAS settings first.', 'custom-auth-suite')) . '">'
         . '<span class="dashicons dashicons-sos" aria-hidden="true"></span>'
-        . '<span>' . esc_html($T('Open support request', 'Apri richiesta supporto')) . '</span>'
+        . '<span>' . esc_html(__('Open support request', 'custom-auth-suite')) . '</span>'
         . '</button>';
     }
     echo '<a class="button custausu-doctor-report-action-btn custausu-doctor-report-action-btn--json" href="' . esc_url($export_url) . '">'
     . '<span class="dashicons dashicons-download" aria-hidden="true"></span>'
-    . '<span>' . esc_html($T('Download JSON report', 'Scarica report JSON')) . '</span>'
+    . '<span>' . esc_html(__('Download JSON report', 'custom-auth-suite')) . '</span>'
     . '</a>';
     $export_html_url = add_query_arg('format', 'html', $export_url);
 
     echo '<a class="button button-secondary custausu-doctor-report-action-btn custausu-doctor-report-action-btn--html custausu-doctor-export-btn custausu-doctor-export-btn--html" href="' . esc_url($export_html_url) . '">'
     . '<span class="dashicons dashicons-media-document" aria-hidden="true"></span>'
-    . '<span>' . esc_html($T('Download readable HTML report', 'Scarica report HTML leggibile')) . '</span>'
+    . '<span>' . esc_html(__('Download readable HTML report', 'custom-auth-suite')) . '</span>'
     . '</a>';
     echo '</div>';
 
@@ -3459,20 +3603,14 @@ if (!function_exists('custausu_admin_render_installation_doctor_section')) {
     echo '<div class="custausu-doctor-grid">';
 
     echo '<div class="custausu-doctor-card custausu-doctor-card--full">';
-    echo '<h3>' . esc_html($T('Compatibility scan', 'Scan compatibilità')) . '</h3>';
+    echo '<h3>' . esc_html(__('Compatibility scan', 'custom-auth-suite')) . '</h3>';
     echo '<p class="custausu-doctor-card__intro">';
-    echo esc_html($T(
-    'Grouped by area, so you can open only what matters. The Doctor is here to guide, not to alarm.',
-    'Raggruppato per area, così puoi aprire solo ciò che serve. Il Doctor è qui per guidare, non per allarmare.'
-    ));
+    echo esc_html(__('Grouped by area, so you can open only what matters. The Doctor is here to guide, not to alarm.', 'custom-auth-suite'));
     echo '</p>';
 
     if (empty($items)) {
     echo '<p class="custausu-doctor-empty">';
-    echo esc_html($T(
-        'No relevant compatibility warnings detected from the current active plugin/environment scan.',
-        'Nessun warning di compatibilità rilevante dallo scan attuale di plugin attivi/ambiente.'
-    ));
+    echo esc_html(__('No relevant compatibility warnings detected from the current active plugin/environment scan.', 'custom-auth-suite'));
     echo '</p>';
     } else {
     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Doctor grouped cards renderer returns controlled escaped admin HTML.
@@ -3488,12 +3626,9 @@ if (!function_exists('custausu_admin_render_installation_doctor_section')) {
     ), custausu_admin_allowed_output_html() );
 
     echo '<div class="custausu-doctor-card custausu-doctor-card--full">';
-    echo '<h3>' . esc_html($T('Cache / optimization guidance', 'Guida cache / ottimizzazione')) . '</h3>';
+    echo '<h3>' . esc_html(__('Cache / optimization guidance', 'custom-auth-suite')) . '</h3>';
     echo '<p class="custausu-doctor-card__intro">';
-    echo esc_html($T(
-    'Use these paths as a starting point for cache, CDN, minify and security exclusions. If your hosting has a cache panel, follow its documentation.',
-    'Usa questi path come punto di partenza per esclusioni cache, CDN, minify e security. Se il tuo hosting ha un pannello cache, segui la sua documentazione.'
-    ));
+    echo esc_html(__('Use these paths as a starting point for cache, CDN, minify and security exclusions. If your hosting has a cache panel, follow its documentation.', 'custom-auth-suite'));
     echo '</p>';
 
     echo wp_kses( custausu_admin_doctor_render_cache_guidance_cards($cache_guidance, $T), custausu_admin_allowed_output_html() );

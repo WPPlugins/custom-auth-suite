@@ -33,6 +33,16 @@ if (!function_exists('custausu_rm_client_enqueue_admin_assets')) {
       'CUSTAUSU_RM_EVENTS',
       custausu_rm_client_event_config()
     );
+
+    wp_localize_script(
+      'custausu-remote-messages',
+      'CUSTAUSU_RM_I18N',
+      [
+        'cancel'          => __('Cancel', 'custom-auth-suite'),
+        'hide_for_3_days' => __('Hide for 3 days', 'custom-auth-suite'),
+      ]
+    );
+
   }
 }
 
@@ -1300,7 +1310,7 @@ if (!function_exists('custausu_rm_client_render_admin_top')) {
         ? 'Messaggi, supporto, licenze e contenuti utili'
         : 'Messages, support, licenses and useful content';
     }
-    $dismiss_label = $locale_is_it ? 'Nascondi per 3 giorni' : 'Hide for 3 days';
+    $dismiss_label = __('Hide for 3 days', 'custom-auth-suite');
 
     ?>
     <div class="custausu-rm-admin-top-wrap">

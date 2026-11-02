@@ -9,7 +9,7 @@
     }
 
     var config = window.CUSTAUSU_DOCTOR_WARNING_ACK || {};
-    var message = config.confirm_text || 'Confirm this plugin warning acknowledgement?';
+    var message = config.confirm_text || '';
 
     if (!window.confirm(message)) {
       event.preventDefault();

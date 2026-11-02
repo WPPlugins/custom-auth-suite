@@ -36,6 +36,39 @@ function custausu_get_protected_paths(): array {
 }
 
 /**
+ * Typed Protected Paths rules. The legacy prefix contract is evaluated separately.
+ * Every comparison is current-blog, site-relative, and segment-boundary aware.
+ */
+function custausu_is_typed_protected_path(string $path): bool {
+    $normalized = '/' . trim((string) wp_parse_url($path, PHP_URL_PATH), '/');
+    if ($normalized !== '/') $normalized = rtrim($normalized, '/') . '/';
+    $pages = (array) custausu_config('protected.page_ids', []);
+    foreach ($pages as $ids) {
+        foreach ((array)$ids as $id) {
+            if (get_post_type((int)$id) !== 'page') continue;
+            $url_path = (string) wp_parse_url((string)get_permalink((int)$id), PHP_URL_PATH);
+            $home_path = (string) wp_parse_url(home_url('/'), PHP_URL_PATH);
+            $home_prefix = '/' . trim($home_path, '/');
+            if ($home_prefix !== '/' && strpos($url_path, $home_prefix . '/') === 0) {
+                $url_path = substr($url_path, strlen($home_prefix));
+            }
+            $exact = '/' . trim($url_path, '/');
+            if ($exact !== '/') $exact .= '/';
+            if ($normalized === $exact) return true;
+        }
+    }
+    $dirs = (array) custausu_config('protected.directory_paths', []);
+    foreach ($dirs as $raw) {
+        foreach (preg_split('/\R+/', (string)$raw) as $entry) {
+            $dir = '/' . trim((string)$entry, '/') . '/';
+            if ($dir === '//' || $dir === '/') continue;
+            if ($normalized === $dir || strpos($normalized, $dir) === 0) return true;
+        }
+    }
+    return false;
+}
+
+/**
  * Check whether a path is protected using exact or prefix matching.
  * $path may be absolute-style or relative-style, for example /it/page/ or it/page/.
  */
@@ -53,7 +86,7 @@ function custausu_is_protected_path(string $path, string $lang = ''): bool {
         if (strpos($path_trim, $p_trim . '/') === 0) return true;
     }
 
-    return false;
+    return custausu_is_typed_protected_path($path);
 }
 add_action('template_redirect', function () {
 
@@ -62,8 +95,7 @@ add_action('template_redirect', function () {
     if (
         is_admin() ||
         wp_doing_ajax() ||
-        wp_doing_cron() ||
-        is_user_logged_in()
+        wp_doing_cron()
     ) {
         return;
     }
@@ -78,13 +110,61 @@ add_action('template_redirect', function () {
             : '';
     if ($request_uri === '') return;
 
-    // Plain path without query string.
+    // Plain request path without query string.
     $path = (string) wp_parse_url($request_uri, PHP_URL_PATH);
     $path = $path !== '' ? $path : '/';
-    $uri  = trim($path, '/');
+
+    /*
+     * Protected paths are stored site-relative.
+     *
+     * On a Multisite subdirectory site, REQUEST_URI includes the current
+     * site's network prefix (for example /site2/private/), while the
+     * configured protected path is relative to that site's home URL
+     * (/private/). Remove only the current site's home-path prefix before
+     * matching.
+     *
+     * Root installations and subdomain Multisite naturally have no
+     * non-root home-path prefix, so their behavior remains unchanged.
+     */
+    $site_home_path = (string) wp_parse_url(home_url('/'), PHP_URL_PATH);
+    $site_home_path = '/' . trim($site_home_path, '/');
+
+    if ($site_home_path === '/') {
+        $site_home_path = '';
+    }
+
+    $site_path = $path;
+
+    if ($site_home_path !== '') {
+        if ($site_path === $site_home_path) {
+            $site_path = '/';
+        } elseif (strpos($site_path, $site_home_path . '/') === 0) {
+            $site_path = substr($site_path, strlen($site_home_path));
+        }
+    }
+
+    if ($site_path === '' || $site_path[0] !== '/') {
+        $site_path = '/' . ltrim($site_path, '/');
+    }
+
+    $uri = trim($site_path, '/');
+
+    /*
+     * Rebuild redirect_to from the site-relative request URI.
+     * Re-wrapping the original network-visible REQUEST_URI with home_url()
+     * would duplicate the subdirectory prefix on a subsite.
+     */
+    $site_request_uri = $site_path;
+
+    $request_query = (string) wp_parse_url($request_uri, PHP_URL_QUERY);
+
+    if ($request_query !== '') {
+        $site_request_uri .= '?' . $request_query;
+    }
 
     $protected = function_exists('custausu_get_protected_paths') ? custausu_get_protected_paths() : [];
-    if (empty($protected)) return;
+    $typed_match = custausu_is_typed_protected_path($site_path);
+    if (empty($protected) && !$typed_match) return;
 
     // Match against the normalized list using exact or prefix matching.
     $matched_root = '';
@@ -98,7 +178,56 @@ add_action('template_redirect', function () {
         }
     }
 
+    if ($matched_root === '' && $typed_match) $matched_root = 'typed';
     if ($matched_root === '') return;
+
+    /*
+     * WordPress Multisite authentication is network-wide, while
+     * membership remains site-scoped. A shared authentication cookie
+     * must not grant access to a protected path on another site.
+     *
+     * This gate intentionally runs only after the requested path has
+     * matched a configured protected path, so unrelated frontend
+     * requests remain unaffected.
+     */
+    if (is_user_logged_in()) {
+        if (
+            is_multisite()
+            && !is_user_member_of_blog(
+                get_current_user_id(),
+                get_current_blog_id()
+            )
+        ) {
+            if (function_exists('custausu_log')) {
+                custausu_log(
+                    'redirect',
+                    'protected path denied for non-member network user',
+                    [
+                        'user_id' => get_current_user_id(),
+                        'blog_id' => get_current_blog_id(),
+                        'path'    => $path,
+                    ],
+                    'warn'
+                );
+            }
+
+            wp_die(
+                esc_html__(
+                    'Permission denied',
+                    'custom-auth-suite'
+                ),
+                esc_html__(
+                    'Permission denied',
+                    'custom-auth-suite'
+                ),
+                [
+                    'response' => 403,
+                ]
+            );
+        }
+
+        return;
+    }
 
     if (function_exists('custausu_log')) {
         custausu_log('redirect', 'protected path matched', [
@@ -110,7 +239,7 @@ add_action('template_redirect', function () {
     }
 
     if (function_exists('custausu_safe_mode_is_enabled') && custausu_safe_mode_is_enabled()) {
-        $redirect_to_target = home_url($request_uri);
+        $redirect_to_target = home_url($site_request_uri);
         $dest = wp_login_url($redirect_to_target);
 
         if (function_exists('custausu_log')) {
@@ -163,7 +292,7 @@ add_action('template_redirect', function () {
     }
 
     /* ========= REDIRECT ========= */
-    $redirect_to_target = home_url($request_uri);
+    $redirect_to_target = home_url($site_request_uri);
 
     $dest = function_exists('custausu_login_url_with_redirect')
         ? custausu_login_url_with_redirect(

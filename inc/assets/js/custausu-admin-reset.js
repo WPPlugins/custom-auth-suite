@@ -13,8 +13,7 @@
       ev.preventDefault();
 
       var ok = window.confirm(
-        cfg.confirm_text ||
-        'Warning: this will delete all CAS settings currently saved in custausu_global_settings. Do you want to continue?'
+        cfg.confirm_text || ''
       );
 
       if (!ok) return;

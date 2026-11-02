@@ -54,6 +54,102 @@ if (!function_exists('custausu_email_verification_mark_current_user_email_verifi
   }
 }
 
+if (!function_exists('custausu_email_verification_mark_profile_email_change_verified')) {
+  /**
+   * Reconcile the WordPress-confirmed current email in every relevant CAS scope.
+   *
+   * WordPress user_email is network-global in Multisite, while CAS email
+   * verification storage is site-scoped. Keep the historical single-site
+   * behavior unchanged; in Multisite visit only blogs where the user is a
+   * member and CAS is active (or network-active).
+   */
+  function custausu_email_verification_mark_profile_email_change_verified(
+    int $user_id,
+    array $meta = []
+  ): bool {
+    if (
+      $user_id <= 0 ||
+      !function_exists('custausu_email_verification_mark_current_user_email_verified')
+    ) {
+      return false;
+    }
+
+    if (!is_multisite()) {
+      return custausu_email_verification_mark_current_user_email_verified(
+        $user_id,
+        'wp_email_change',
+        $meta
+      );
+    }
+
+    if (
+      !function_exists('get_blogs_of_user') ||
+      !function_exists('switch_to_blog') ||
+      !function_exists('restore_current_blog')
+    ) {
+      return custausu_email_verification_mark_current_user_email_verified(
+        $user_id,
+        'wp_email_change',
+        $meta
+      );
+    }
+
+    $plugin_basename = defined('CUSTAUSU_PLUGIN_BASENAME')
+      ? (string) CUSTAUSU_PLUGIN_BASENAME
+      : '';
+
+    if ($plugin_basename === '') {
+      return custausu_email_verification_mark_current_user_email_verified(
+        $user_id,
+        'wp_email_change',
+        $meta
+      );
+    }
+
+    $network_active = isset(
+      ((array) get_site_option('active_sitewide_plugins', []))[$plugin_basename]
+    );
+
+    $blogs = (array) get_blogs_of_user($user_id);
+    $marked = false;
+
+    foreach (array_keys($blogs) as $blog_id) {
+      $blog_id = (int) $blog_id;
+      if ($blog_id <= 0) {
+        continue;
+      }
+
+      switch_to_blog($blog_id);
+
+      try {
+        $site_active = $network_active || in_array(
+          $plugin_basename,
+          (array) get_option('active_plugins', []),
+          true
+        );
+
+        if (!$site_active) {
+          continue;
+        }
+
+        if (
+          custausu_email_verification_mark_current_user_email_verified(
+            $user_id,
+            'wp_email_change',
+            $meta
+          )
+        ) {
+          $marked = true;
+        }
+      } finally {
+        restore_current_blog();
+      }
+    }
+
+    return $marked;
+  }
+}
+
 add_action('profile_update', function ($user_id, $old_user_data) {
   $user_id = (int) $user_id;
   if ($user_id <= 0) return;
@@ -76,10 +172,9 @@ add_action('profile_update', function ($user_id, $old_user_data) {
    * WordPress applies profile email changes after its own confirmation flow.
    * At this point the new email can be considered verified by WP.
    */
-  if (function_exists('custausu_email_verification_mark_current_user_email_verified')) {
-    custausu_email_verification_mark_current_user_email_verified(
+  if (function_exists('custausu_email_verification_mark_profile_email_change_verified')) {
+    custausu_email_verification_mark_profile_email_change_verified(
       $user_id,
-      'wp_email_change',
       [
         'old_email_hash' => hash('sha256', $old_email),
         'new_email_hash' => hash('sha256', $new_email),
@@ -103,7 +198,7 @@ add_action('profile_update', function ($user_id, $old_user_data) {
 if (!function_exists('custausu_email_tpl_defaults')) {
   function custausu_email_tpl_defaults(): array {
     // Supported template types: verify_register, verify_resend, welcome.
-    // Supported languages: EN and IT.
+    // Supported languages: EN, IT, FR, ES and DE.
     // Template variables: {{site_name}} {{username}} {{first_name}} {{verify_link}} {{support_url}} {{profile_url}} {{year}}.
     // Palette variables: {{wrap_bg}} {{wrap_border}} {{wrap_text}} {{h2_color}} {{btn_bg}} {{btn_text}}.
     return [
@@ -180,6 +275,117 @@ if (!function_exists('custausu_email_tpl_defaults')) {
 ",
         ],
       ],
+      'fr' => [
+        'verify_register' => [
+          'subject' => 'Confirmez votre e-mail — {{site_name}}',
+          'body'    => "
+<h2 style=\"margin:0 0 12px 0; color:{{h2_color}};\">Confirmez votre e-mail</h2>
+<p style=\"margin:0 0 14px 0;\">Bonjour {{first_name}},</p>
+<p style=\"margin:0 0 18px 0;\">Cliquez sur le bouton ci-dessous pour vérifier votre adresse e-mail.</p>
+<p style=\"margin:0 0 22px 0;\">
+  <a href=\"{{verify_link}}\" style=\"display:inline-block;background:{{btn_bg}};color:{{btn_text}};padding:12px 22px;border-radius:6px;text-decoration:none;font-weight:bold;\">Vérifier l’e-mail</a>
+</p>
+<p style=\"margin:18px 0 0 0;font-size:13px;opacity:.9;\">Si vous n’êtes pas à l’origine de cette demande, vous pouvez ignorer cet e-mail.</p>
+",
+        ],
+        'verify_resend' => [
+          'subject' => 'Votre lien de vérification — {{site_name}}',
+          'body'    => "
+<h2 style=\"margin:0 0 12px 0; color:{{h2_color}};\">Vérifiez votre e-mail</h2>
+<p style=\"margin:0 0 14px 0;\">Bonjour {{first_name}},</p>
+<p style=\"margin:0 0 18px 0;\">Voici votre nouveau lien de vérification :</p>
+<p style=\"margin:0 0 22px 0;\">
+  <a href=\"{{verify_link}}\" style=\"display:inline-block;background:{{btn_bg}};color:{{btn_text}};padding:12px 22px;border-radius:6px;text-decoration:none;font-weight:bold;\">Vérifier l’e-mail</a>
+</p>
+",
+        ],
+        'welcome' => [
+          'subject' => 'Bienvenue sur {{site_name}} !',
+          'body'    => "
+<h2 style=\"margin:0 0 12px 0; color:{{h2_color}};\">Bienvenue !</h2>
+<p style=\"margin:0 0 14px 0;\">Bonjour {{first_name}},</p>
+<p style=\"margin:0 0 18px 0;\">Votre e-mail est vérifié. Vous pouvez maintenant accéder à votre compte.</p>
+<p style=\"margin:0 0 22px 0;\">
+  <a href=\"{{profile_url}}\" style=\"display:inline-block;background:{{btn_bg}};color:{{btn_text}};padding:12px 22px;border-radius:6px;text-decoration:none;font-weight:bold;\">Accéder au profil</a>
+</p>
+",
+        ],
+      ],
+
+      'es' => [
+        'verify_register' => [
+          'subject' => 'Confirma tu eMail — {{site_name}}',
+          'body'    => "
+<h2 style=\"margin:0 0 12px 0; color:{{h2_color}};\">Confirma tu eMail</h2>
+<p style=\"margin:0 0 14px 0;\">Hola {{first_name}},</p>
+<p style=\"margin:0 0 18px 0;\">Haz clic en el botón de abajo para verificar tu dirección de eMail.</p>
+<p style=\"margin:0 0 22px 0;\">
+  <a href=\"{{verify_link}}\" style=\"display:inline-block;background:{{btn_bg}};color:{{btn_text}};padding:12px 22px;border-radius:6px;text-decoration:none;font-weight:bold;\">Verificar eMail</a>
+</p>
+<p style=\"margin:18px 0 0 0;font-size:13px;opacity:.9;\">Si no solicitaste esta operación, puedes ignorar este eMail.</p>
+",
+        ],
+        'verify_resend' => [
+          'subject' => 'Tu enlace de verificación — {{site_name}}',
+          'body'    => "
+<h2 style=\"margin:0 0 12px 0; color:{{h2_color}};\">Verifica tu eMail</h2>
+<p style=\"margin:0 0 14px 0;\">Hola {{first_name}},</p>
+<p style=\"margin:0 0 18px 0;\">Aquí tienes tu nuevo enlace de verificación:</p>
+<p style=\"margin:0 0 22px 0;\">
+  <a href=\"{{verify_link}}\" style=\"display:inline-block;background:{{btn_bg}};color:{{btn_text}};padding:12px 22px;border-radius:6px;text-decoration:none;font-weight:bold;\">Verificar eMail</a>
+</p>
+",
+        ],
+        'welcome' => [
+          'subject' => '¡Bienvenido a {{site_name}}!',
+          'body'    => "
+<h2 style=\"margin:0 0 12px 0; color:{{h2_color}};\">¡Bienvenido!</h2>
+<p style=\"margin:0 0 14px 0;\">Hola {{first_name}},</p>
+<p style=\"margin:0 0 18px 0;\">Tu eMail está verificado. Ya puedes acceder a tu cuenta.</p>
+<p style=\"margin:0 0 22px 0;\">
+  <a href=\"{{profile_url}}\" style=\"display:inline-block;background:{{btn_bg}};color:{{btn_text}};padding:12px 22px;border-radius:6px;text-decoration:none;font-weight:bold;\">Ir al perfil</a>
+</p>
+",
+        ],
+      ],
+
+      'de' => [
+        'verify_register' => [
+          'subject' => 'Bestätigen Sie Ihre E-Mail — {{site_name}}',
+          'body'    => "
+<h2 style=\"margin:0 0 12px 0; color:{{h2_color}};\">Bestätigen Sie Ihre E-Mail</h2>
+<p style=\"margin:0 0 14px 0;\">Hallo {{first_name}},</p>
+<p style=\"margin:0 0 18px 0;\">Klicken Sie auf die Schaltfläche unten, um Ihre E-Mail-Adresse zu bestätigen.</p>
+<p style=\"margin:0 0 22px 0;\">
+  <a href=\"{{verify_link}}\" style=\"display:inline-block;background:{{btn_bg}};color:{{btn_text}};padding:12px 22px;border-radius:6px;text-decoration:none;font-weight:bold;\">E-Mail bestätigen</a>
+</p>
+<p style=\"margin:18px 0 0 0;font-size:13px;opacity:.9;\">Wenn Sie dies nicht angefordert haben, können Sie diese E-Mail ignorieren.</p>
+",
+        ],
+        'verify_resend' => [
+          'subject' => 'Ihr Bestätigungslink — {{site_name}}',
+          'body'    => "
+<h2 style=\"margin:0 0 12px 0; color:{{h2_color}};\">Bestätigen Sie Ihre E-Mail</h2>
+<p style=\"margin:0 0 14px 0;\">Hallo {{first_name}},</p>
+<p style=\"margin:0 0 18px 0;\">Hier ist Ihr neuer Bestätigungslink:</p>
+<p style=\"margin:0 0 22px 0;\">
+  <a href=\"{{verify_link}}\" style=\"display:inline-block;background:{{btn_bg}};color:{{btn_text}};padding:12px 22px;border-radius:6px;text-decoration:none;font-weight:bold;\">E-Mail bestätigen</a>
+</p>
+",
+        ],
+        'welcome' => [
+          'subject' => 'Willkommen bei {{site_name}}!',
+          'body'    => "
+<h2 style=\"margin:0 0 12px 0; color:{{h2_color}};\">Willkommen!</h2>
+<p style=\"margin:0 0 14px 0;\">Hallo {{first_name}},</p>
+<p style=\"margin:0 0 18px 0;\">Ihre E-Mail ist bestätigt. Sie können jetzt auf Ihr Konto zugreifen.</p>
+<p style=\"margin:0 0 22px 0;\">
+  <a href=\"{{profile_url}}\" style=\"display:inline-block;background:{{btn_bg}};color:{{btn_text}};padding:12px 22px;border-radius:6px;text-decoration:none;font-weight:bold;\">Zum Profil</a>
+</p>
+",
+        ],
+      ],
+
     ];
   }
 }

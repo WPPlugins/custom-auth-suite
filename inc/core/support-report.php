@@ -497,13 +497,15 @@ if (!function_exists('custausu_support_report_routes_snapshot')) {
     $opt = get_option('custausu_global_settings', []);
     $opt = is_array($opt) ? $opt : [];
 
-    $lang = sanitize_key((string)($opt['routes_default_lang'] ?? ''));
-    if ($lang === '') {
-      $site_locale = (string)get_option('WPLANG');
-      if ($site_locale === '') $site_locale = 'en_US';
-      $lang = sanitize_key(strtolower(explode('_', $site_locale)[0] ?? 'en'));
-    }
-    $langs = [$lang ?: 'en'];
+    $site_lang = function_exists('custausu_wordpress_site_language_slug')
+      ? custausu_wordpress_site_language_slug()
+      : 'en';
+
+    $route_lang = function_exists('custausu_route_storage_language')
+      ? custausu_route_storage_language($opt, $site_lang)
+      : $site_lang;
+
+    $langs = [$route_lang !== '' ? $route_lang : 'en'];
 
     $routes_ids = is_array($opt['routes_page_ids'] ?? null) ? $opt['routes_page_ids'] : [];
     $routes_paths = is_array($opt['routes_paths'] ?? null) ? $opt['routes_paths'] : [];
@@ -617,6 +619,96 @@ if (!function_exists('custausu_support_report_email_template_summary')) {
   }
 }
 
+/* CAS 0.9.3: allowlisted diagnostic projection, never a Settings Transfer export. */
+if (!function_exists('custausu_support_report_configuration_093_summary')) {
+  function custausu_support_report_configuration_093_summary(array $settings): array {
+    $commercial = false; // Free: WordPress Site Language only.
+    $active_site_locale = function_exists('get_locale') ? strtolower((string) get_locale()) : '';
+    $active_site_lang = substr($active_site_locale, 0, 2);
+
+    $legacy_raw = $settings['protected_paths'] ?? '';
+    $legacy_list = is_array($legacy_raw)
+      ? $legacy_raw
+      : preg_split('/(?:\\r\\n|\\r|\\n|[\\t ,;]+)/', (string) $legacy_raw);
+    $legacy_count = count(array_unique(array_filter(array_map(
+      static function ($v): string { return is_scalar($v) ? trim((string) $v) : ''; },
+      (array) $legacy_list
+    ), 'strlen')));
+
+    $by_language = [];
+    $invalid_by_language = [];
+    $pages_total = 0;
+    $pages_invalid = 0;
+    $page_groups = is_array($settings['protected_page_ids'] ?? null)
+      ? $settings['protected_page_ids'] : [];
+    foreach ($page_groups as $language => $ids) {
+      $language = sanitize_key((string) $language);
+      if ($language === '' || !preg_match('/^[a-z]{2,12}(?:_[a-z0-9]{2,8})?$/', $language)) {
+        continue;
+      }
+      // Free exposes only the WordPress Site Language, not dormant Polylang languages.
+      if (!$commercial && !in_array($language, [$active_site_lang, $active_site_locale, 'default'], true)) {
+        continue;
+      }
+      $valid_ids = [];
+      foreach ((array) $ids as $id) {
+        $num = is_scalar($id) ? absint($id) : 0;
+        if ($num > 0) { $valid_ids[$num] = $num; }
+      }
+      $by_language[$language] = count($valid_ids);
+      $pages_total += count($valid_ids);
+      $invalid = 0;
+      foreach ($valid_ids as $id) {
+        if (function_exists('get_post_type') && get_post_type($id) !== 'page') { ++$invalid; }
+      }
+      $invalid_by_language[$language] = $invalid;
+      $pages_invalid += $invalid;
+    }
+    ksort($by_language); ksort($invalid_by_language);
+
+    $directory_groups = is_array($settings['protected_directory_paths'] ?? null)
+      ? $settings['protected_directory_paths'] : [];
+    $directories_by_language = [];
+    $directories_total = 0;
+    foreach ($directory_groups as $language => $paths) {
+      $language = sanitize_key((string) $language);
+      if ($language === '' || !preg_match('/^[a-z]{2,12}(?:_[a-z0-9]{2,8})?$/', $language)) { continue; }
+      if (!$commercial && !in_array($language, [$active_site_lang, $active_site_locale, 'default'], true)) { continue; }
+      $list = is_array($paths) ? $paths : preg_split('/(?:\\r\\n|\\r|\\n|[;,]+)/', (string) $paths);
+      $list = array_filter(array_map(
+        static function ($v): string { return is_scalar($v) ? trim((string) $v) : ''; },
+        (array) $list
+      ), 'strlen');
+      $directories_by_language[$language] = count(array_unique($list));
+      $directories_total += $directories_by_language[$language];
+    }
+    ksort($directories_by_language);
+
+    $out = [
+      'schema_version' => 1,
+      'registration_policy' => [
+        'require_15_characters' => !empty($settings['register_password_require_15']),
+        'allow_weak_with_acknowledgement' => !empty($settings['register_password_allow_weak']),
+      ],
+      'protected_resources' => [
+        'legacy_prefixes_count' => $legacy_count,
+        'page_ids_count' => $pages_total,
+        'page_ids_invalid_count' => $pages_invalid,
+        'page_ids_by_language' => $by_language,
+        'invalid_page_ids_by_language' => $invalid_by_language,
+        'directories_count' => $directories_total,
+        'directories_by_language' => $directories_by_language,
+      ],
+      'languages' => [
+        'wp_site_locale' => function_exists('get_locale') ? (string) get_locale() : '',
+        'legacy_routes_namespace' => sanitize_key((string) ($settings['routes_default_lang'] ?? '')),
+      ],
+    ];
+
+    return $out;
+  }
+}
+
 if (!function_exists('custausu_support_report_settings_summary')) {
   function custausu_support_report_settings_summary(array $settings): array {
     $protected_paths = function_exists('custausu_compatibility_collect_protected_paths')
@@ -624,6 +716,7 @@ if (!function_exists('custausu_support_report_settings_summary')) {
       : [];
 
     return [
+      'configuration_093' => custausu_support_report_configuration_093_summary($settings),
       'routes_default_lang' => sanitize_key(
         (string)($settings['routes_default_lang'] ?? '')
       ),
@@ -885,6 +978,9 @@ if (!function_exists('custausu_support_report_generate')) {
       'schema_version' => 3,
       'product' => 'Custom Auth Suite',
       'generated_at_utc' => gmdate('Y-m-d H:i:s'),
+      'multisite_context' => function_exists('custausu_multisite_context')
+        ? custausu_multisite_context()
+        : [],
       'support_readiness' => is_array($compatibility['support_readiness'] ?? null) ? $compatibility['support_readiness'] : [],
       'safety_recovery' => function_exists('custausu_support_report_safety_snapshot') ? custausu_support_report_safety_snapshot() : [],
       'recovery_readiness' => function_exists('custausu_support_report_recovery_snapshot') ? custausu_support_report_recovery_snapshot($compatibility) : [],

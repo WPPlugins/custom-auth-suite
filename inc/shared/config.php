@@ -13,25 +13,34 @@ function custausu_env() {
 }
 
 function custausu_config_all() {
-  static $cfg = null;
+  static $cfg_by_blog = [];
+
+  /*
+   * CAS config contains site-scoped values (routes, URLs,
+   * settings, WebAuthn defaults, etc.). A single process-wide
+   * cache is therefore unsafe across switch_to_blog().
+   */
+  $cache_blog_id = function_exists('get_current_blog_id')
+    ? (int) get_current_blog_id()
+    : 0;
+
+  $cache_key = $cache_blog_id > 0
+    ? $cache_blog_id
+    : 0;
 
   // Refresh cached config in non-production environments.
   $env = custausu_env();
   if ($env === 'local' || $env === 'development') {
-    $cfg = null;
+    unset($cfg_by_blog[$cache_key]);
   }
 
-  if ($cfg !== null) return $cfg;
-
-  $site_locale = function_exists('determine_locale')
-    ? determine_locale()
-    : get_locale();
-  $site_lang = strtolower(substr(str_replace('_', '-', (string) $site_locale), 0, 2));
-  if (!in_array($site_lang, ['en', 'it'], true)) {
-    $site_lang = 'en';
+  if (array_key_exists($cache_key, $cfg_by_blog)) {
+    return $cfg_by_blog[$cache_key];
   }
-
-  $cfg = [
+  $site_lang = function_exists('custausu_wordpress_site_language_slug')
+    ? custausu_wordpress_site_language_slug()
+    : 'en';
+$cfg = [
     // Debug
     'debug' => [
       'enabled' => false, // master
@@ -166,12 +175,9 @@ function custausu_config_all() {
 
       if (is_array($opt) && !empty($opt)) {
 
-        $default_lang = isset($opt['routes_default_lang']) && is_scalar($opt['routes_default_lang'])
-          ? sanitize_key((string) $opt['routes_default_lang'])
+        $default_lang = function_exists('custausu_route_storage_language')
+          ? custausu_route_storage_language($opt, $site_lang)
           : $site_lang;
-        if (!in_array($default_lang, ['en', 'it'], true)) {
-          $default_lang = $site_lang;
-        }
 
         $cfg['routes']['policy']['default_lang'] = $default_lang;
         $cfg['i18n']['enabled'] = false;
@@ -212,6 +218,14 @@ function custausu_config_all() {
           if ($pp) $cfg['protected']['paths'] = $pp;
         }
 
+        // Typed protected paths, additive to the legacy prefix list.
+        if (isset($opt['protected_page_ids']) && is_array($opt['protected_page_ids'])) {
+          $cfg['protected']['page_ids'] = $opt['protected_page_ids'];
+        }
+        if (isset($opt['protected_directory_paths']) && is_array($opt['protected_directory_paths'])) {
+          $cfg['protected']['directory_paths'] = $opt['protected_directory_paths'];
+        }
+
         // Load only the active Free language route map.
         if (!empty($opt['routes_paths'][$default_lang]) && is_array($opt['routes_paths'][$default_lang])) {
           foreach ($opt['routes_paths'][$default_lang] as $key => $value) {
@@ -232,7 +246,7 @@ function custausu_config_all() {
     $cfg = apply_filters('custausu_config', $cfg);
 
     $default_lang = sanitize_key((string)($cfg['routes']['policy']['default_lang'] ?? $site_lang));
-    if (!in_array($default_lang, ['en', 'it'], true)) {
+    if ($default_lang === '') {
       $default_lang = $site_lang;
     }
     $cfg['routes']['policy']['default_lang'] = $default_lang;
@@ -240,6 +254,8 @@ function custausu_config_all() {
       'enabled' => false,
       'langs' => [$default_lang],
     ];
+
+  $cfg_by_blog[$cache_key] = $cfg;
 
   return $cfg;
 }

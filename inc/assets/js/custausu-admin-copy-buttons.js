@@ -34,8 +34,8 @@
     ev.preventDefault();
 
     var text = btn.getAttribute('data-copy') || '';
-    var idleLabel = btn.getAttribute('data-copy-label') || 'Copy';
-    var copiedLabel = btn.getAttribute('data-copied-label') || 'Copied!';
+    var idleLabel = btn.getAttribute('data-copy-label') || '';
+    var copiedLabel = btn.getAttribute('data-copied-label') || ((window.CUSTAUSU_ADMIN_COPY_BUTTONS || {}).copied || '');
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text)

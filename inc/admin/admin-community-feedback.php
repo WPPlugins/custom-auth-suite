@@ -563,8 +563,8 @@ if (!function_exists('custausu_admin_render_community_feedback_panel')) {
     string $support_url = '',
     bool $assisted_support_enabled = false
   ): void {
-    $title = $T('Doctor always listens to you!', 'Doctor ti ascolta sempre!');
-    $subtitle = $T('Help shape Custom Auth Suite™', 'Aiuta a dare forma a Custom Auth Suite™');
+    $title = __('Doctor always listens to you!', 'custom-auth-suite');
+    $subtitle = __('Help shape Custom Auth Suite™', 'custom-auth-suite');
     $review_url = custausu_wporg_reviews_url();
     $feature_url = custausu_community_feedback_feature_url(custausu_community_feedback_is_it() ? 'it' : 'en');
 
@@ -592,11 +592,8 @@ if (!function_exists('custausu_admin_render_community_feedback_panel')) {
     echo '<div class="custausu-doctor-feedback__grid">';
 
     echo '<article class="custausu-doctor-feedback__item">';
-    echo '<h4>' . esc_html($T('Leave a review', 'Lascia una recensione')) . '</h4>';
-    echo '<p>' . esc_html($T(
-      'An honest review helps other users discover CAS and supports its continued development.',
-      'Una recensione onesta aiuta altri utenti a conoscere CAS e sostiene lo sviluppo del progetto.'
-    )) . '</p>';
+    echo '<h4>' . esc_html(__('Leave a review', 'custom-auth-suite')) . '</h4>';
+    echo '<p>' . esc_html(__('An honest review helps other users discover CAS and supports its continued development.', 'custom-auth-suite')) . '</p>';
     echo '<a class="button button-primary" href="' . esc_url($review_url) . '" target="_blank" rel="noopener noreferrer"';
 
     custausu_community_feedback_print_attrs(
@@ -604,17 +601,14 @@ if (!function_exists('custausu_admin_render_community_feedback_panel')) {
     );
 
     echo '>'
-      . esc_html($T('Leave a review', 'Lascia una recensione'))
+      . esc_html(__('Leave a review', 'custom-auth-suite'))
       . '</a>';
     echo '</article>';
 
     if (custausu_community_feedback_is_free()) {
       echo '<article class="custausu-doctor-feedback__item">';
-      echo '<h4>' . esc_html($T('Write in the support forum', 'Scrivi nel forum di supporto')) . '</h4>';
-      echo '<p>' . esc_html($T(
-        'Ask a question or report a Free-edition problem with the details needed to investigate it.',
-        'Fai una domanda o segnala un problema della versione Free con i dettagli utili a verificarlo.'
-      )) . '</p>';
+      echo '<h4>' . esc_html(__('Write in the support forum', 'custom-auth-suite')) . '</h4>';
+      echo '<p>' . esc_html(__('Ask a question or report a Free-edition problem with the details needed to investigate it.', 'custom-auth-suite')) . '</p>';
       echo '<a class="button" href="' . esc_url(custausu_wporg_support_url()) . '" target="_blank" rel="noopener noreferrer"';
 
       custausu_community_feedback_print_attrs(
@@ -622,17 +616,14 @@ if (!function_exists('custausu_admin_render_community_feedback_panel')) {
       );
 
       echo '>'
-        . esc_html($T('Write in the forum', 'Scrivi nel forum'))
+        . esc_html(__('Write in the forum', 'custom-auth-suite'))
         . '</a>';
       echo '</article>';
     }
 
     echo '<article class="custausu-doctor-feedback__item">';
-    echo '<h4>' . esc_html($T('Propose a feature', 'Proponi una funzionalità')) . '</h4>';
-    echo '<p>' . esc_html($T(
-      'Share a quick idea that could make Custom Auth Suite™ more useful.',
-      'Condividi rapidamente un’idea che potrebbe rendere Custom Auth Suite™ ancora più utile.'
-    )) . '</p>';
+    echo '<h4>' . esc_html(__('Propose a feature', 'custom-auth-suite')) . '</h4>';
+    echo '<p>' . esc_html(__('Share a quick idea that could make Custom Auth Suite™ more useful.', 'custom-auth-suite')) . '</p>';
     echo '<a class="button" href="' . esc_url($feature_url) . '" target="_blank" rel="noopener noreferrer"';
 
     custausu_community_feedback_print_attrs(
@@ -640,7 +631,7 @@ if (!function_exists('custausu_admin_render_community_feedback_panel')) {
     );
 
     echo '>'
-      . esc_html($T('Propose a feature', 'Proponi una funzionalità'))
+      . esc_html(__('Propose a feature', 'custom-auth-suite'))
       . '</a>';
     echo '</article>';
 
@@ -650,11 +641,8 @@ if (!function_exists('custausu_admin_render_community_feedback_panel')) {
       && trim($support_url) !== ''
     ) {
       echo '<article class="custausu-doctor-feedback__item">';
-      echo '<h4>' . esc_html($T('Open CAS Support Desk', 'Apri CAS Support Desk')) . '</h4>';
-      echo '<p>' . esc_html($T(
-        'Open the assisted support flow with the same consent and safe handoff used by Doctor.',
-        'Apri il flusso di supporto assistito con lo stesso consenso e handoff sicuro usato dal Doctor.'
-      )) . '</p>';
+      echo '<h4>' . esc_html(__('Open CAS Support Desk', 'custom-auth-suite')) . '</h4>';
+      echo '<p>' . esc_html(__('Open the assisted support flow with the same consent and safe handoff used by Doctor.', 'custom-auth-suite')) . '</p>';
       echo '<a class="button" href="' . esc_url($support_url) . '" target="_blank" rel="noopener noreferrer"';
 
       custausu_community_feedback_print_attrs(
@@ -662,7 +650,7 @@ if (!function_exists('custausu_admin_render_community_feedback_panel')) {
       );
 
       echo '>'
-        . esc_html($T('Open CAS Support Desk', 'Apri CAS Support Desk'))
+        . esc_html(__('Open CAS Support Desk', 'custom-auth-suite'))
         . '</a>';
       echo '</article>';
     }

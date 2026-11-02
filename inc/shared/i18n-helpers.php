@@ -76,6 +76,52 @@ if (!function_exists('custausu_popup_lang_context')) {
 
 if (!function_exists('custausu_popup_js_cfg')) {
   function custausu_popup_js_cfg(string $current_lang, string $user_lang = ''): array {
+    $i18n_enabled = function_exists('custausu_i18n_enabled')
+      ? (bool) custausu_i18n_enabled()
+      : false;
+
+    $locale_switched = false;
+
+    if (
+      $i18n_enabled
+      && function_exists('switch_to_locale')
+      && function_exists('restore_previous_locale')
+    ) {
+      $runtime_lang = strtolower(trim($user_lang !== '' ? $user_lang : $current_lang));
+      $runtime_lang = str_replace('-', '_', $runtime_lang);
+
+      $target_locale = '';
+
+      if ($runtime_lang === 'it' || strpos($runtime_lang, 'it_') === 0) {
+        $target_locale = 'it_IT';
+      } elseif ($runtime_lang === 'en' || strpos($runtime_lang, 'en_') === 0) {
+        $target_locale = 'en_US';
+      }
+
+      if ($target_locale !== '') {
+        $locale_switched = (bool) switch_to_locale($target_locale);
+      }
+    }
+
+    $i18n = [
+      'emailVerified' => wp_kses_post(
+        __('✅ Thanks! Your email is now verified', 'custom-auth-suite')
+      ),
+      'registrationDone' => wp_kses_post(
+        __('✅ Registration successful!<br />Check your inbox to confirm your account.', 'custom-auth-suite')
+      ),
+      'emailInvalid' => wp_kses_post(
+        __('⚠️ This verification link is no longer valid.<br />Request a new link or use the link in the most recent confirmation email.', 'custom-auth-suite')
+      ),
+      'emailExpired' => wp_kses_post(
+        __('⚠️ This verification link has expired.<br />Request a new link or use the link in the most recent confirmation email.', 'custom-auth-suite')
+      ),
+    ];
+
+    if ($locale_switched) {
+      restore_previous_locale();
+    }
+
     return [
       'debug' => [
         'enabled'  => (bool) custausu_config('debug.enabled', false),
@@ -83,36 +129,9 @@ if (!function_exists('custausu_popup_js_cfg')) {
         'on'       => (bool) (custausu_config('debug.enabled', false) && custausu_config('debug.channels.register', false)),
       ],
       'lang' => $current_lang,
-      'i18nEnabled' => function_exists('custausu_i18n_enabled') ? (bool) custausu_i18n_enabled() : false,
+      'i18nEnabled' => $i18n_enabled,
       'userLang' => $user_lang,
-
-      'i18n' => [
-        'emailVerified' => custausu__t_safe(
-          '✅ Thanks! Your email is now verified'
-        ),
-        'emailVerifiedEn' =>
-          '✅ Thanks! Your email is now verified',
-        'emailVerifiedIt' =>
-          '✅ Grazie! La tua email è stata verificata',
-
-        'registrationDone' => custausu__t_safe(
-          "✅ Registration successful!<br />Check your inbox to confirm your account."
-        ),
-        'registrationDoneEn' =>
-          "✅ Registration successful!<br />Check your inbox to confirm your account.",
-        'registrationDoneIt' =>
-          "✅ Registrazione completata!<br />Controlla la tua email per confermare l'account.",
-
-        'emailInvalidEn' =>
-          '⚠️ This verification link is no longer valid.<br />Request a new link or use the link in the most recent confirmation email.',
-        'emailInvalidIt' =>
-          '⚠️ Questo link di verifica non è più valido.<br />Richiedi un nuovo link oppure usa il link contenuto nell’email di conferma più recente.',
-
-        'emailExpiredEn' =>
-          '⚠️ This verification link has expired.<br />Request a new link or use the link in the most recent confirmation email.',
-        'emailExpiredIt' =>
-          '⚠️ Questo link di verifica è scaduto.<br />Richiedi un nuovo link oppure usa il link contenuto nell’email di conferma più recente.',
-      ],
+      'i18n' => $i18n,
     ];
   }
 }

@@ -118,7 +118,7 @@
     var html = getEditorHtml(editorId);
 
     var vars = {
-      site_name: cfg.site_name || 'Site',
+      site_name: cfg.site_name || cfg.site_fallback || '',
       username: 'demo_user',
       first_name: 'Demo',
       verify_link: cfg.home_url || '/',
@@ -297,7 +297,7 @@
 
     var to = (toEl && toEl.value ? toEl.value : '').trim();
     if (!to) {
-      alert(cfg.msg_insert_test_email || 'Insert a test email');
+      alert(cfg.msg_insert_test_email || '');
       return;
     }
 
@@ -322,7 +322,7 @@
     });
 
     sendBtn.disabled = true;
-    sendBtn.textContent = cfg.msg_sending || 'Sending...';
+    sendBtn.textContent = cfg.msg_sending || '';
 
     fetch(cfg.ajax_url || '', {
       method: 'POST',
@@ -332,17 +332,17 @@
       .then(function (r) { return r.json(); })
       .then(function (json) {
         if (json && json.success) {
-          alert(cfg.msg_sent || 'Test email sent!');
+          alert(cfg.msg_sent || '');
         } else {
-          alert((cfg.msg_error_prefix || 'Error: ') + (json && json.data ? json.data : 'unknown'));
+          alert((cfg.msg_error_prefix || '') + (json && json.data ? json.data : (cfg.msg_unknown || '')));
         }
       })
       .catch(function () {
-        alert(cfg.msg_network_error || 'Network error');
+        alert(cfg.msg_network_error || '');
       })
       .finally(function () {
         sendBtn.disabled = false;
-        sendBtn.textContent = cfg.msg_send_test || 'Send test';
+        sendBtn.textContent = cfg.msg_send_test || '';
       });
   }
 

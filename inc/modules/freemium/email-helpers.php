@@ -264,6 +264,44 @@ if (!function_exists('custausu_email_theme_get')) {
   }
 }
 
+if (!function_exists('custausu_email_tpl_stock_fingerprint')) {
+  function custausu_email_tpl_stock_fingerprint(string $value, string $field): string {
+    $field = sanitize_key($field);
+
+    if ($field === 'subject') {
+      return sanitize_text_field($value);
+    }
+
+    if ($field !== 'body') {
+      return trim($value);
+    }
+
+    $tokens = [
+      '{{wrap_bg}}'     => '#111111',
+      '{{wrap_border}}' => '#222222',
+      '{{wrap_text}}'   => '#333333',
+      '{{h2_color}}'    => '#444444',
+      '{{btn_bg}}'      => '#555555',
+      '{{btn_text}}'    => '#666666',
+      '{{verify_link}}' => 'https://example.com/verify',
+      '{{support_url}}' => 'https://example.com/support',
+      '{{profile_url}}' => 'https://example.com/profile',
+    ];
+
+    // Mirror the Settings sanitizer for comparison only. The original saved
+    // value is never replaced by this normalized representation.
+    $value = str_replace(array_keys($tokens), array_values($tokens), $value);
+    $value = wp_kses_post($value);
+    $value = str_replace(array_values($tokens), array_keys($tokens), $value);
+    $value = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $value = str_replace("\xC2\xA0", ' ', $value);
+    $value = preg_replace('/>\s+</u', '><', $value);
+    $value = preg_replace('/\s+/u', ' ', (string) $value);
+
+    return trim((string) $value);
+  }
+}
+
 if (!function_exists('custausu_email_tpl_get')) {
   function custausu_email_tpl_get(string $lang, string $type): array {
     $lang = custausu_email_pick_lang($lang);
@@ -274,6 +312,52 @@ if (!function_exists('custausu_email_tpl_get')) {
 
     $subject = (string) ($tpl[$lang][$type]['subject'] ?? '');
     $body = (string) ($tpl[$lang][$type]['body'] ?? '');
+
+    if (function_exists('custausu_email_tpl_defaults') && in_array($lang, ['en', 'it', 'fr', 'es', 'de'], true)) {
+      $custausu_stock_defaults = custausu_email_tpl_defaults();
+      $custausu_target_default = isset($custausu_stock_defaults[$lang][$type]) && is_array($custausu_stock_defaults[$lang][$type])
+        ? $custausu_stock_defaults[$lang][$type]
+        : [];
+
+      if ($custausu_target_default) {
+        foreach (['subject', 'body'] as $custausu_field) {
+          $custausu_current_value = $custausu_field === 'subject' ? $subject : $body;
+          $custausu_target_value = (string) ($custausu_target_default[$custausu_field] ?? '');
+
+          if ($custausu_current_value === '' || $custausu_target_value === '') {
+            continue;
+          }
+
+          $custausu_current_fingerprint = custausu_email_tpl_stock_fingerprint($custausu_current_value, $custausu_field);
+          $custausu_target_fingerprint = custausu_email_tpl_stock_fingerprint($custausu_target_value, $custausu_field);
+
+          if ($custausu_current_fingerprint === $custausu_target_fingerprint) {
+            continue;
+          }
+
+          foreach ($custausu_stock_defaults as $custausu_other_lang => $custausu_other_defaults) {
+            if ($custausu_other_lang === $lang || !isset($custausu_other_defaults[$type]) || !is_array($custausu_other_defaults[$type])) {
+              continue;
+            }
+
+            $custausu_other_value = (string) ($custausu_other_defaults[$type][$custausu_field] ?? '');
+            if ($custausu_other_value === '') {
+              continue;
+            }
+
+            $custausu_other_fingerprint = custausu_email_tpl_stock_fingerprint($custausu_other_value, $custausu_field);
+            if ($custausu_current_fingerprint === $custausu_other_fingerprint) {
+              if ($custausu_field === 'subject') {
+                $subject = $custausu_target_value;
+              } else {
+                $body = $custausu_target_value;
+              }
+              break;
+            }
+          }
+        }
+      }
+    }
 
     if (($subject === '' || $body === '') && function_exists('custausu_email_tpl_defaults')) {
       $defaults = custausu_email_tpl_defaults();

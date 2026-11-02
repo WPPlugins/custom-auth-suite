@@ -1011,12 +1011,53 @@ thead.custausu-head {
   margin-top: 0;
 }
 
-.custausu-auth-customizer__option-row {
+.custausu-auth-size-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   margin: 10px 0;
+}
+
+/* Auth palette cards: reuse the background-image card treatment and keep
+ * native wpColorPicker/Iris styling and opacity controls untouched. */
+.custausu-auth-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 16px 0;
+}
+.custausu-auth-palette-grid > .custausu-auth-color-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #dcdcde;
+  border-radius: 8px;
+  background: #fff;
+  box-sizing: border-box;
+}
+.custausu-auth-palette-grid .custausu-auth-customizer__option-label {
+  min-width: 0;
+  width: 100%;
+}
+.custausu-auth-palette-grid .custausu-auth-customizer__option-help {
+  display: block;
+  max-width: 100%;
+  margin-top: auto;
+  line-height: 1.5;
+}
+.custausu-auth-palette-grid .wp-picker-container {
+  max-width: 100%;
+}
+@media (max-width: 1240px) {
+  .custausu-auth-palette-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 782px) {
+  .custausu-auth-palette-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .custausu-auth-customizer__option-label {
@@ -7010,3 +7051,116 @@ body.toplevel_page_custausu-settings #wpfooter {
   margin: 0;
 }
 
+
+/* Each Auth page has independent background-image controls. */
+#custausu-auth-bg-section .custausu-auth-bg-routes { display: grid; gap: 12px; margin-top: 14px; }
+#custausu-auth-bg-section .custausu-auth-bg-route {
+  display: grid;
+  grid-template-columns: minmax(140px, .7fr) minmax(260px, 1.8fr);
+  gap: 12px 24px;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid #dcdcde;
+  border-radius: 8px;
+  background: #fff;
+}
+#custausu-auth-bg-section .custausu-auth-bg-route-choice h4 { margin: 0; }
+#custausu-auth-bg-section .custausu-auth-bg-image { display: flex; align-items: center; gap: 12px; min-width: 0; }
+#custausu-auth-bg-section .custausu-auth-bg-thumb {
+  width: 108px;
+  height: 66px;
+  flex: 0 0 108px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid #dcdcde;
+}
+#custausu-auth-bg-section .custausu-auth-bg-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+#custausu-auth-bg-section .custausu-auth-bg-scope-note { margin-top: 14px; }
+@media (max-width: 782px) {
+  #custausu-auth-bg-section .custausu-auth-bg-route { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  #custausu-auth-bg-section .custausu-auth-bg-image { flex-wrap: wrap; }
+}
+
+/* Place opacity in the native WordPress color-picker holder; do not alter Iris internals. */
+#custausu-section-auth-customizer .custausu-auth-alpha-control {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 255px);
+  box-sizing: border-box;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid #dcdcde;
+  border-radius: 4px;
+  background: #fff;
+  color: #50575e;
+  font-size: 13px;
+}
+#custausu-section-auth-customizer .custausu-auth-alpha-control--embedded {
+  width: 100%;
+  max-width: 255px;
+  margin: 0;
+  padding: 12px 10px 8px;
+  border: 1px solid #dcdcde;
+  border-top: 0;
+  border-radius: 0 0 4px 4px;
+}
+#custausu-section-auth-customizer .custausu-auth-alpha-control span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+}
+#custausu-section-auth-customizer .custausu-auth-alpha-control output {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: #1d2327;
+}
+#custausu-section-auth-customizer .custausu-auth-alpha-control input[type="range"] {
+  display: block;
+  width: 100%;
+  margin: 0;
+  cursor: pointer;
+  accent-color: #3858e9;
+}
+#custausu-section-auth-customizer .wp-picker-holder .custausu-auth-alpha-control {
+  /* Make the native Iris palette and the opacity section one visual surface. */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .06);
+}
+#custausu-auth-bg-section .custausu-auth-bg-route-display { grid-column: 1 / -1; }
+#custausu-auth-bg-section .custausu-auth-bg-route--empty .custausu-auth-bg-route-display { display: none; }
+#custausu-auth-bg-section .custausu-auth-bg-route-display { border-top: 1px solid #dcdcde; padding-top: 8px; }
+#custausu-auth-bg-section .custausu-auth-bg-route-display summary { cursor: pointer; font-weight: 600; }
+#custausu-auth-bg-section .custausu-auth-bg-display-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(140px,1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+#custausu-auth-bg-section .custausu-auth-bg-display-fields label { display: grid; gap: 4px; }
+#custausu-auth-bg-section .custausu-auth-bg-display-fields select { width: 100%; max-width: 100%; }
+@media (max-width: 850px) {
+  #custausu-auth-bg-section .custausu-auth-bg-display-fields { grid-template-columns: minmax(0,1fr); }
+}
+
+/* Decorative live transparency preview; pure CSS checkerboard, no Iris APIs. */
+#custausu-section-auth-customizer .custausu-auth-alpha-preview {
+  display: block;
+  position: relative;
+  height: 25px;
+  border: 1px solid #8c8f94;
+  border-radius: 3px;
+  overflow: hidden;
+  background-color: #fff;
+  background-image: linear-gradient(45deg,#dedede 25%,transparent 25%),
+    linear-gradient(-45deg,#dedede 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,#dedede 75%),
+    linear-gradient(-45deg,transparent 75%,#dedede 75%);
+  background-size: 16px 16px;
+  background-position: 0 0,0 8px,8px -8px,-8px 0;
+}
+#custausu-section-auth-customizer .custausu-auth-alpha-preview-fill {
+  position: absolute;
+  inset: 0;
+  display: block;
+}

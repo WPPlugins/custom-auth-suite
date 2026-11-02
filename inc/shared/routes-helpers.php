@@ -3,24 +3,16 @@ if (!defined('ABSPATH')) exit;
 
 if (!function_exists('custausu_default_route_language')) {
   function custausu_default_route_language(): string {
-    $lang = function_exists('custausu_config')
-      ? sanitize_key((string) custausu_config('routes.policy.default_lang', ''))
-      : '';
+    $settings = get_option('custausu_global_settings', []);
+    $settings = is_array($settings) ? $settings : [];
 
-    if ($lang === '') {
-      $locale = function_exists('determine_locale')
-        ? determine_locale()
-        : get_locale();
-      $locale = strtolower(str_replace('_', '-', (string) $locale));
-      $parts = explode('-', $locale);
-      $lang = sanitize_key((string) ($parts[0] ?? ''));
-    }
+    $site_lang = function_exists('custausu_wordpress_site_language_slug')
+      ? custausu_wordpress_site_language_slug()
+      : 'en';
 
-    if (!in_array($lang, ['en', 'it'], true)) {
-      $lang = 'en';
-    }
-
-    return $lang;
+    return function_exists('custausu_route_storage_language')
+      ? custausu_route_storage_language($settings, $site_lang)
+      : $site_lang;
   }
 }
 

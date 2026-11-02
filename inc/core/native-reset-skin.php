@@ -5,9 +5,8 @@
  * Applies the existing CAS Auth Customizer palette and typography to the
  * native `rp` and `resetpass` screens, the Core invalid/expired-key
  * recovery screen and the Core `checkemail=confirm` handoff after a reset
- * email is requested. WordPress Core continues to validate
- * reset keys, enforce password policy, update credentials and fire its normal
- * compatibility hooks.
+ * email is requested. WordPress Core continues to validate reset keys,
+ * handle password changes and fire its normal compatibility hooks.
  *
  * This file does not replace or reimplement the password-reset engine.
  */
@@ -195,6 +194,304 @@ if (!function_exists('custausu_native_reset_skin_text')) {
   }
 }
 
+
+/**
+ * Temporary Multisite origin context for WordPress'
+ * network-native password-reset endpoint.
+ */
+if (!function_exists('custausu_native_reset_skin_origin_cookie_name')) {
+  function custausu_native_reset_skin_origin_cookie_name(): string {
+    $hash = defined('COOKIEHASH')
+      ? (string) COOKIEHASH
+      : md5(
+          function_exists('network_home_url')
+            ? (string) network_home_url('/')
+            : (string) home_url('/')
+        );
+
+    return 'custausu-reset-origin-' . $hash;
+  }
+}
+
+if (!function_exists('custausu_native_reset_skin_origin_cookie_signature')) {
+  function custausu_native_reset_skin_origin_cookie_signature(
+    int $site_id
+  ): string {
+    if ($site_id <= 0) {
+      return '';
+    }
+
+    return hash_hmac(
+      'sha256',
+      'custausu-reset-origin-cookie|' . $site_id,
+      wp_salt('auth')
+    );
+  }
+}
+
+if (!function_exists('custausu_native_reset_skin_origin_cookie_value')) {
+  function custausu_native_reset_skin_origin_cookie_value(
+    int $site_id
+  ): string {
+    $signature =
+      custausu_native_reset_skin_origin_cookie_signature(
+        $site_id
+      );
+
+    if ($signature === '') {
+      return '';
+    }
+
+    return $site_id . ':' . $signature;
+  }
+}
+
+if (!function_exists('custausu_native_reset_skin_origin_site_id')) {
+  function custausu_native_reset_skin_origin_site_id(): int {
+    if (!is_multisite()) {
+      return 0;
+    }
+
+    $name =
+      custausu_native_reset_skin_origin_cookie_name();
+
+    if (
+      !isset($_COOKIE[$name])
+      || !is_string($_COOKIE[$name])
+    ) {
+      return 0;
+    }
+
+    $raw = sanitize_text_field(
+      wp_unslash(
+        $_COOKIE[$name]
+      )
+    );
+
+    if (strpos($raw, ':') === false) {
+      return 0;
+    }
+
+    [$raw_site_id, $provided_signature] =
+      explode(':', $raw, 2);
+
+    $site_id = absint(
+      $raw_site_id
+    );
+
+    if (
+      $site_id <= 0
+      || $provided_signature === ''
+    ) {
+      return 0;
+    }
+
+    $expected_signature =
+      custausu_native_reset_skin_origin_cookie_signature(
+        $site_id
+      );
+
+    if (
+      $expected_signature === ''
+      || !hash_equals(
+        $expected_signature,
+        $provided_signature
+      )
+    ) {
+      return 0;
+    }
+
+    if (function_exists('get_site')) {
+      $site = get_site(
+        $site_id
+      );
+
+      if (
+        !$site
+        || !empty($site->deleted)
+        || !empty($site->spam)
+        || !empty($site->archived)
+      ) {
+        return 0;
+      }
+    }
+
+    return $site_id;
+  }
+}
+
+if (!function_exists('custausu_native_reset_skin_capture_origin_site')) {
+  function custausu_native_reset_skin_capture_origin_site(): void {
+    if (
+      !is_multisite()
+      || !custausu_native_reset_skin_should_apply()
+    ) {
+      return;
+    }
+
+    /*
+     * WordPress' native password-reset endpoint is a signed GET
+     * flow, not a CAS form submission. The CAS origin fields are
+     * authenticated by the HMAC verification immediately below.
+     */
+    // phpcs:disable WordPress.Security.NonceVerification.Recommended
+    if (
+      !isset(
+        $_GET['custausu_reset_site'],
+        $_GET['custausu_reset_sig'],
+        $_GET['login'],
+        $_GET['key']
+      )
+      || !is_string($_GET['custausu_reset_sig'])
+      || !is_string($_GET['login'])
+      || !is_string($_GET['key'])
+    ) {
+      return;
+    }
+
+    $site_id = absint(
+      wp_unslash(
+        $_GET['custausu_reset_site']
+      )
+    );
+
+    $provided_signature = sanitize_text_field(
+      wp_unslash(
+        $_GET['custausu_reset_sig']
+      )
+    );
+
+    $user_login = sanitize_text_field(
+      wp_unslash(
+        $_GET['login']
+      )
+    );
+
+    $key = sanitize_text_field(
+      wp_unslash(
+        $_GET['key']
+      )
+    );
+    // phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+    if (
+      $site_id <= 0
+      || $provided_signature === ''
+      || $user_login === ''
+      || $key === ''
+    ) {
+      return;
+    }
+
+    $expected_signature = hash_hmac(
+      'sha256',
+      'custausu-reset-origin|'
+        . $site_id
+        . '|'
+        . $user_login
+        . '|'
+        . $key,
+      wp_salt('auth')
+    );
+
+    if (
+      !hash_equals(
+        $expected_signature,
+        $provided_signature
+      )
+    ) {
+      return;
+    }
+
+    if (function_exists('get_site')) {
+      $site = get_site(
+        $site_id
+      );
+
+      if (
+        !$site
+        || !empty($site->deleted)
+        || !empty($site->spam)
+        || !empty($site->archived)
+      ) {
+        return;
+      }
+    }
+
+    $name =
+      custausu_native_reset_skin_origin_cookie_name();
+
+    $value =
+      custausu_native_reset_skin_origin_cookie_value(
+        $site_id
+      );
+
+    if ($value === '') {
+      return;
+    }
+
+    setcookie(
+      $name,
+      $value,
+      time() + 1800,
+      '/',
+      defined('COOKIE_DOMAIN')
+        ? (string) COOKIE_DOMAIN
+        : '',
+      is_ssl(),
+      true
+    );
+
+    /*
+     * Also expose it to the current request.
+     */
+    $_COOKIE[$name] = $value;
+  }
+}
+
+if (!function_exists('custausu_native_reset_skin_clear_origin_after_reset')) {
+  function custausu_native_reset_skin_clear_origin_after_reset(
+    $user,
+    string $new_pass
+  ): void {
+    unset(
+      $user,
+      $new_pass
+    );
+
+    if (!is_multisite()) {
+      return;
+    }
+
+    $name =
+      custausu_native_reset_skin_origin_cookie_name();
+
+    if (
+      !isset($_COOKIE[$name])
+      || !is_string($_COOKIE[$name])
+    ) {
+      return;
+    }
+
+    /*
+     * Expire in the browser, but deliberately retain the
+     * current-request value so the success-page login link
+     * still resolves against the originating site.
+     */
+    setcookie(
+      $name,
+      '',
+      time() - 31536000,
+      '/',
+      defined('COOKIE_DOMAIN')
+        ? (string) COOKIE_DOMAIN
+        : '',
+      is_ssl(),
+      true
+    );
+  }
+}
+
 if (!function_exists('custausu_native_reset_skin_resolve_login_url')) {
   function custausu_native_reset_skin_resolve_login_url(
     string $fallback_url,
@@ -208,15 +505,54 @@ if (!function_exists('custausu_native_reset_skin_resolve_login_url')) {
     }
 
     $resolving = true;
-    $lang = custausu_native_reset_skin_lang();
     $resolved = '';
+
+    $origin_site_id =
+      custausu_native_reset_skin_origin_site_id();
+
+    $switched = false;
+
+    if (
+      $origin_site_id > 0
+      && is_multisite()
+      && function_exists('get_current_blog_id')
+      && function_exists('switch_to_blog')
+      && $origin_site_id !== (int) get_current_blog_id()
+    ) {
+      switch_to_blog(
+        $origin_site_id
+      );
+
+      $switched = true;
+    }
+
+    /*
+     * A Multisite reset uses the network-root wp-login.php.
+     * Resolve the CAS route language only after entering the
+     * signed origin blog context.
+     */
+    $lang = custausu_native_reset_skin_lang();
 
     if (function_exists('custausu_login_url_for_lang')) {
       $resolved = trim(
-        (string)custausu_login_url_for_lang($lang)
+        (string)custausu_login_url_for_lang(
+          $lang
+        )
       );
     } elseif (function_exists('custausu_route_url')) {
-      $resolved = trim((string)custausu_route_url('login', $lang));
+      $resolved = trim(
+        (string)custausu_route_url(
+          'login',
+          $lang
+        )
+      );
+    }
+
+    if (
+      $switched
+      && function_exists('restore_current_blog')
+    ) {
+      restore_current_blog();
     }
 
     $resolving = false;
@@ -369,8 +705,8 @@ if (!function_exists('custausu_native_reset_skin_message')) {
 
 if (!function_exists('custausu_native_reset_skin_inline_css')) {
   function custausu_native_reset_skin_inline_css(): string {
-    $colors = function_exists('custausu_auth_theme_saved_colors')
-      ? custausu_auth_theme_saved_colors()
+    $colors = function_exists('custausu_auth_theme_saved_css_colors')
+      ? custausu_auth_theme_saved_css_colors()
       : [];
     $sizes = function_exists('custausu_auth_theme_saved_sizes')
       ? custausu_auth_theme_saved_sizes()
@@ -412,9 +748,8 @@ if (!function_exists('custausu_native_reset_skin_inline_css')) {
     $scope = 'body.login.custausu-native-reset-skin';
 
     /*
-     * Match the static stylesheet selector exactly. The D7 selector omitted
-     * the `login` class and therefore lost the cascade to the more specific
-     * fallback declarations in the enqueued stylesheet.
+     * Match the enqueued stylesheet selector, including the `login` class,
+     * so inline variables use the intended cascade specificity.
      */
     if ($variables !== []) {
       $css[] = $scope . '{'
@@ -517,3 +852,24 @@ add_filter(
   'custausu_native_reset_skin_header_text',
   20
 );
+
+/*
+ * Capture the originating Multisite site while WordPress
+ * still exposes reset key/login on its native rp request.
+ */
+add_action(
+  'login_init',
+  'custausu_native_reset_skin_capture_origin_site',
+  5
+);
+
+/*
+ * Expire the temporary browser context after success.
+ */
+add_action(
+  'password_reset',
+  'custausu_native_reset_skin_clear_origin_after_reset',
+  20,
+  2
+);
+

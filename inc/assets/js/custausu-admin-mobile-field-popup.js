@@ -91,12 +91,20 @@
     overlay.innerHTML =
       '<div class="custausu-mobile-field-overlay__panel" role="dialog" aria-modal="true">' +
         '<div class="custausu-mobile-field-overlay__head">' +
-          '<strong>Edit field</strong>' +
-          '<button type="button" class="button custausu-mobile-field-overlay__close">Done</button>' +
+          '<strong></strong>' +
+          '<button type="button" class="button custausu-mobile-field-overlay__close"></button>' +
         '</div>' +
         '<textarea class="custausu-mobile-field-overlay__field" rows="7"></textarea>' +
-        '<p class="custausu-mobile-field-overlay__hint">Value is synced automatically with the original field.</p>' +
+        '<p class="custausu-mobile-field-overlay__hint"></p>' +
       '</div>';
+
+    var overlayI18n = window.CUSTAUSU_ADMIN_MOBILE_FIELD_POPUP || {};
+    var overlayTitle = overlay.querySelector('.custausu-mobile-field-overlay__head strong');
+    var overlayClose = overlay.querySelector('.custausu-mobile-field-overlay__close');
+    var overlayHint = overlay.querySelector('.custausu-mobile-field-overlay__hint');
+    if (overlayTitle) overlayTitle.textContent = overlayI18n.edit_field || '';
+    if (overlayClose) overlayClose.textContent = overlayI18n.done || '';
+    if (overlayHint) overlayHint.textContent = overlayI18n.sync_hint || '';
 
     document.body.appendChild(overlay);
     return overlay;

@@ -47,7 +47,7 @@ if (!function_exists('custausu_login_template_get_query_key')) {
 
 // If the visitor is already logged in, do not show the login form.
 // Prefer a valid redirect_to when present; otherwise use the CAS landing route.
-if (is_user_logged_in()) {
+if (is_user_logged_in() && !(function_exists('custausu_auth_customizer_preview_get') && custausu_auth_customizer_preview_get())) {
   $custausu_tpl_lang = function_exists('custausu_auth_pages_frontend_route_lang') ? custausu_auth_pages_frontend_route_lang() : 'en';
 
   $custausu_tpl_default_after_login = function_exists('custausu_route_url')
@@ -76,38 +76,64 @@ if (is_user_logged_in()) {
 // --- small helpers (template-safe) ---
 if (!function_exists('custausu_tpl_t')) {
   function custausu_tpl_t(string $key): string {
+    // Page-scoped translation extension point. In commercial editions the
+    // existing commercial gettext module resolves the actual Login page
+    // language; the WP.org Free edition keeps native gettext untouched.
+    $page_lang = function_exists('custausu_auth_login_intro_resolved_lang')
+      ? custausu_auth_login_intro_resolved_lang() : '';
+    $page_translation = apply_filters('custausu_login_page_translation', null, $key, $page_lang);
+    if (is_string($page_translation)) { return $page_translation; }
+    switch ($key) {
+      case 'Login':
+        $translated = __('Login', 'custom-auth-suite');
+        break;
+      case 'Please login to continue.<br />If you don’t have an account yet, you can create one in a minute.':
+        $translated = __('Please login to continue.<br />If you don’t have an account yet, you can create one in a minute.', 'custom-auth-suite');
+        break;
+      case 'Username or eMail':
+        $translated = __('Username or eMail', 'custom-auth-suite');
+        break;
+      case 'Password':
+        $translated = __('Password', 'custom-auth-suite');
+        break;
+      case 'Login with Face ID / Touch ID':
+        $translated = __('Login with Face ID / Touch ID', 'custom-auth-suite');
+        break;
+      case 'Show password':
+        $translated = __('Show password', 'custom-auth-suite');
+        break;
+      case 'Hide password':
+        $translated = __('Hide password', 'custom-auth-suite');
+        break;
+      case 'Remember Me':
+        $translated = __('Remember Me', 'custom-auth-suite');
+        break;
+      case '⚠️ Invalid login details. Please try again.':
+        $translated = __('⚠️ Invalid login details. Please try again.', 'custom-auth-suite');
+        break;
+      case 'Forgot Password?':
+        $translated = __('Forgot Password?', 'custom-auth-suite');
+        break;
+      case 'Don’t have an account?':
+        $translated = __('Don’t have an account?', 'custom-auth-suite');
+        break;
+      case 'Create one':
+        $translated = __('Create one', 'custom-auth-suite');
+        break;
+      default:
+        $translated = $key;
+        break;
+    }
+
+    if ($translated !== $key) {
+      return (string) $translated;
+    }
+
     if (function_exists('custausu_t')) {
       return (string) custausu_t($key);
     }
 
-    switch ($key) {
-      case 'Login':
-        return __('Login', 'custom-auth-suite');
-      case 'Please login to continue.<br />If you don’t have an account yet, you can create one in a minute.':
-        return __('Please login to continue.<br />If you don’t have an account yet, you can create one in a minute.', 'custom-auth-suite');
-      case 'Username or eMail':
-        return __('Username or eMail', 'custom-auth-suite');
-      case 'Password':
-        return __('Password', 'custom-auth-suite');
-      case 'Show password':
-        return __('Show password', 'custom-auth-suite');
-      case 'Hide password':
-        return __('Hide password', 'custom-auth-suite');
-      case 'Remember Me':
-        return __('Remember Me', 'custom-auth-suite');
-      case 'Login with Face ID / Touch ID':
-        return __('Login with Face ID / Touch ID', 'custom-auth-suite');
-      case '⚠️ Invalid login details. Please try again.':
-        return __('⚠️ Invalid login details. Please try again.', 'custom-auth-suite');
-      case 'Forgot Password?':
-        return __('Forgot Password?', 'custom-auth-suite');
-      case 'Don’t have an account?':
-        return __('Don’t have an account?', 'custom-auth-suite');
-      case 'Create one':
-        return __('Create one', 'custom-auth-suite');
-      default:
-        return $key;
-    }
+    return (string) $translated;
   }
 }
 if (!function_exists('custausu_tpl_t_html')) {
@@ -163,8 +189,19 @@ if (function_exists('custausu_auth_template_header')) { custausu_auth_template_h
 
     <h4>
       <?php
-        // Se vuoi un testo diverso, aggiungi la stringa in translations.php e sostituisci la key qui.
-        echo wp_kses_post(custausu_tpl_t_html('Please login to continue.<br />If you don’t have an account yet, you can create one in a minute.'));
+        // User-configured introduction is plain text only. Empty stays
+        // translated via the original CAS gettext string for this page.
+        $custausu_intro_options = get_option('custausu_global_settings', []);
+        $custausu_intro_value = function_exists('custausu_auth_login_intro_for_lang')
+          ? custausu_auth_login_intro_for_lang($custausu_intro_options, custausu_auth_login_intro_resolved_lang())
+          : '';
+        $custausu_intro_value = function_exists('custausu_auth_login_intro_sanitize')
+          ? custausu_auth_login_intro_sanitize($custausu_intro_value) : '';
+        if ($custausu_intro_value !== '') {
+          echo nl2br(esc_html($custausu_intro_value));
+        } else {
+          echo wp_kses_post(custausu_tpl_t_html('Please login to continue.<br />If you don’t have an account yet, you can create one in a minute.'));
+        }
       ?>
       <?php if ($custausu_tpl_greet_icon): ?>
         <br /><br />

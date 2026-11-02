@@ -43,19 +43,20 @@ if (!function_exists('custausu_admin_min_php_ok')) {
 
 if (!function_exists('custausu_admin_health_check_site_slug')) {
   function custausu_admin_health_check_site_slug(): string {
-    $site_locale = (string) get_option('WPLANG');
-    if ($site_locale === '') $site_locale = 'en_US';
-
-    $slug = sanitize_key(strtolower(explode('_', $site_locale)[0] ?? 'en'));
-    return $slug !== '' ? $slug : 'en';
+    return function_exists('custausu_wordpress_site_language_slug')
+      ? custausu_wordpress_site_language_slug()
+      : 'en';
   }
 }
 
 if (!function_exists('custausu_admin_health_check_langs')) {
   function custausu_admin_health_check_langs(array $opt): array {
-    $lang = sanitize_key((string)($opt['routes_default_lang'] ?? ''));
-    if ($lang === '') $lang = custausu_admin_health_check_site_slug();
-    return [$lang];
+    $site_lang = custausu_admin_health_check_site_slug();
+    $route_lang = function_exists('custausu_route_storage_language')
+      ? custausu_route_storage_language($opt, $site_lang)
+      : $site_lang;
+
+    return [$route_lang !== '' ? $route_lang : 'en'];
   }
 }
 
@@ -79,6 +80,24 @@ if (!function_exists('custausu_admin_health_check_normalize_path')) {
   }
 }
 
+/** Normalize a permalink belonging to the current blog (subdirectory-aware). */
+if (!function_exists('custausu_admin_health_check_site_relative_permalink_path')) {
+  function custausu_admin_health_check_site_relative_permalink_path($url): string {
+    $path = (string) wp_parse_url((string) $url, PHP_URL_PATH);
+    if ($path === '') return '';
+    $home = (string) wp_parse_url(home_url('/'), PHP_URL_PATH);
+    $prefix = '/' . trim($home, '/');
+    if ($prefix !== '/') {
+      if ($path === $prefix || $path === $prefix . '/') {
+        $path = '/';
+      } elseif (strpos($path, $prefix . '/') === 0) {
+        $path = substr($path, strlen($prefix));
+      }
+    }
+    return custausu_admin_health_check_normalize_path($path);
+  }
+}
+
 if (!function_exists('custausu_admin_health_check_get_valid_page')) {
   function custausu_admin_health_check_get_valid_page($page_id): ?WP_Post {
     $page_id = (int) $page_id;
@@ -92,21 +111,53 @@ if (!function_exists('custausu_admin_health_check_get_valid_page')) {
   }
 }
 
-if (!function_exists('custausu_admin_health_check_collect_protected_paths')) {
-  function custausu_admin_health_check_collect_protected_paths(array $opt): array {
-    $raw = (string)($opt['protected_paths'] ?? '');
+/**
+ * All current-blog Protected Paths rules for diagnostics and auth collisions.
+ * Keep legacy prefix rules; typed WordPress pages are exact matches, while
+ * typed directories protect their descendant routes on segment boundaries.
+ */
+if (!function_exists('custausu_admin_health_check_collect_protected_rules')) {
+  function custausu_admin_health_check_collect_protected_rules(array $opt): array {
+    $rules = [];
+    $append = static function($raw_path, string $match) use (&$rules): void {
+      $path = custausu_admin_health_check_normalize_path($raw_path);
+      if ($path === '' || $path === '/') return;
+      $key = $match . '|' . $path;
+      $rules[$key] = ['path' => $path, 'match' => $match];
+    };
 
-    // Accept one-per-line, but also recover gracefully if the stored value
-    // contains multiple paths on the same line separated by spaces/tabs/commas/semicolons.
-    $tokens = preg_split('/(?:\r\n|\r|\n|[\t ,;]+)/', $raw);
-    $paths = [];
-
-    foreach ((array)$tokens as $token) {
-      $p = custausu_admin_health_check_normalize_path($token);
-      if ($p !== '') $paths[] = $p;
+    // Preserve the historical prefix semantics and input splitting.
+    $legacy = (string) ($opt['protected_paths'] ?? '');
+    foreach ((array) preg_split('/(?:\r\n|\r|\n|[\t ,;]+)/', $legacy) as $token) {
+      $append($token, 'prefix');
     }
 
-    return array_values(array_unique($paths));
+    $pages = $opt['protected_page_ids'] ?? [];
+    foreach (is_array($pages) ? $pages : [] as $ids) {
+      foreach (is_array($ids) ? $ids : [] as $raw_id) {
+        $id = absint($raw_id);
+        if (!$id || get_post_type($id) !== 'page') continue;
+        $path = custausu_admin_health_check_site_relative_permalink_path(get_permalink($id));
+        $append($path, 'exact');
+      }
+    }
+
+    $directories = $opt['protected_directory_paths'] ?? [];
+    foreach (is_array($directories) ? $directories : [] as $raw) {
+      if (!is_scalar($raw)) continue;
+      foreach ((array) preg_split('/(?:\r\n|\r|\n|[\t ,;]+)/', (string) $raw) as $path) {
+        $append($path, 'prefix');
+      }
+    }
+    return array_values($rules);
+  }
+}
+
+if (!function_exists('custausu_admin_health_check_collect_protected_paths')) {
+  function custausu_admin_health_check_collect_protected_paths(array $opt): array {
+    return array_values(array_unique(array_map(static function(array $rule): string {
+      return (string) $rule['path'];
+    }, custausu_admin_health_check_collect_protected_rules($opt))));
   }
 }
 
@@ -127,7 +178,7 @@ if (!function_exists('custausu_admin_health_check_collect_auth_route_targets')) 
 
         if ($page instanceof WP_Post) {
           $permalink = get_permalink((int)$page->ID);
-          $page_path = custausu_admin_health_check_normalize_path($permalink);
+          $page_path = custausu_admin_health_check_site_relative_permalink_path($permalink);
 
           if ($page_path !== '') {
             $targets[] = [
@@ -164,7 +215,7 @@ if (!function_exists('custausu_admin_health_check_collect_auth_route_targets')) 
 
 if (!function_exists('custausu_admin_health_check_detect_protected_auth_collisions')) {
   function custausu_admin_health_check_detect_protected_auth_collisions(array $opt): array {
-    $protected_paths = custausu_admin_health_check_collect_protected_paths($opt);
+    $protected_rules = custausu_admin_health_check_collect_protected_rules($opt);
     $route_targets   = custausu_admin_health_check_collect_auth_route_targets($opt);
 
     $collisions = [];
@@ -173,15 +224,21 @@ if (!function_exists('custausu_admin_health_check_detect_protected_auth_collisio
       $route_path = rtrim((string)$target['route_path'], '/');
       if ($route_path === '') continue;
 
-      foreach ($protected_paths as $protected_path_raw) {
-        $protected_path = rtrim((string)$protected_path_raw, '/');
+      foreach ($protected_rules as $rule) {
+        $protected_path_raw = (string) $rule['path'];
+        $protected_path = rtrim($protected_path_raw, '/');
         if ($protected_path === '') continue;
 
         $exact = ($route_path === $protected_path);
         $route_inside_protected = (strpos($route_path . '/', $protected_path . '/') === 0);
         $protected_inside_route = (strpos($protected_path . '/', $route_path . '/') === 0);
 
-        if ($exact || $route_inside_protected || $protected_inside_route) {
+        // Exact-page rules do not protect descendants. Prefix rules retain
+        // the existing two-direction collision contract used by CAS Health.
+        $collides = ($rule['match'] === 'exact')
+          ? $exact
+          : ($exact || $route_inside_protected || $protected_inside_route);
+        if ($collides) {
           $fingerprint = $target['lang'] . '|' . $target['route_key'] . '|' . $target['route_path'] . '|' . $protected_path_raw;
 
           $collisions[$fingerprint] = [
@@ -203,11 +260,11 @@ if (!function_exists('custausu_admin_health_check_detect_protected_auth_collisio
 if (!function_exists('custausu_admin_health_check_route_label')) {
   function custausu_admin_health_check_route_label(string $key, callable $T): string {
     return match ($key) {
-      'login'                => $T('Login route', 'Route login'),
-      'register'             => $T('Register route', 'Route registrazione'),
-      'lostpassword'         => $T('Lost password route', 'Route recupero password'),
-      'lostpassword_confirm' => $T('Reset confirm route', 'Route conferma reset password'),
-      'landing'              => $T('Landing route', 'Route landing'),
+      'login'                => __('Login route', 'custom-auth-suite'),
+      'register'             => __('Register route', 'custom-auth-suite'),
+      'lostpassword'         => __('Lost password route', 'custom-auth-suite'),
+      'lostpassword_confirm' => __('Reset confirm route', 'custom-auth-suite'),
+      'landing'              => __('Landing route', 'custom-auth-suite'),
       default                => $key,
     };
   }
@@ -310,42 +367,32 @@ if (!function_exists('custausu_admin_health_check_routes_checks')) {
 
         if ($has_page && $has_path) {
           $value = sprintf(
-            $T('Page #%1$d + path %2$s', 'Pagina #%1$d + path %2$s'),
+            /* translators: %1$d: WordPress page ID, %2$s: configured Auth route path. */
+            __('Page #%1$d + path %2$s', 'custom-auth-suite'),
             (int) $page->ID,
             $path
           );
 
-          $hint = $T(
-            'Configured via both page and path. This is valid and useful for dynamic/theme-driven routes.',
-            'Configurato sia via pagina che via path. È valido ed è utile per route dinamiche/generate dal tema.'
-          );
+          $hint = __('Configured via both page and path. This is valid and useful for dynamic/theme-driven routes.', 'custom-auth-suite');
 
           $reason = 'page_and_path';
         } elseif ($has_page) {
-          $value = sprintf($T('Page #%d', 'Pagina #%d'), (int) $page->ID);
+          /* translators: %d: WordPress page ID. */
+          $value = sprintf(__('Page #%d', 'custom-auth-suite'), (int) $page->ID);
 
-          $hint = $T(
-            'Configured via selected WordPress page.',
-            'Configurato tramite pagina WordPress selezionata.'
-          );
+          $hint = __('Configured via selected WordPress page.', 'custom-auth-suite');
 
           $reason = 'page_selected';
         } elseif ($has_path) {
           $value = $path;
 
-          $hint = $T(
-            'Configured via path. Useful for dynamic/theme-generated pages.',
-            'Configurato tramite path. Utile per pagine dinamiche/generate dal tema.'
-          );
+          $hint = __('Configured via path. Useful for dynamic/theme-generated pages.', 'custom-auth-suite');
 
           $reason = 'path_set';
         } else {
-          $value = $T('Missing', 'Mancante');
+          $value = __('Missing', 'custom-auth-suite');
 
-          $hint = $T(
-            'Set either a WordPress page OR a path for this route.',
-            'Imposta per questa route una pagina WordPress OPPURE un path.'
-          );
+          $hint = __('Set either a WordPress page OR a path for this route.', 'custom-auth-suite');
 
           $reason = 'missing_page_or_path';
         }
@@ -375,10 +422,8 @@ if (!function_exists('custausu_admin_health_check_routes_checks')) {
           $examples = array_values(array_unique($examples));
 
           $hint = sprintf(
-            $T(
-              'This auth route collides with Protected Paths: %s.',
-              'Questa route auth collide con i Percorsi Protetti: %s.'
-            ),
+            /* translators: %s: comma-separated list of Protected Paths that collide with the Auth route. */
+            __('This auth route collides with Protected Paths: %s.', 'custom-auth-suite'),
             implode(', ', $examples)
           );
         }
@@ -413,13 +458,14 @@ if (!function_exists('custausu_admin_health_check_protected_paths_checks')) {
       'ok'     => ($count > 0),
       'sev'    => ($count > 0) ? 'ok' : 'warn',
       'reason' => ($count > 0) ? 'ok' : 'no_protected_paths',
-      'label'  => $T('Protected paths', 'Percorsi protetti'),
+      'label'  => __('Protected paths', 'custom-auth-suite'),
       'value'  => ($count > 0)
-        ? sprintf($T('%d configured', '%d configurati'), $count)
-        : $T('None configured', 'Nessuno configurato'),
+        /* translators: %d: number of configured Protected Paths. */
+        ? sprintf(__('%d configured', 'custom-auth-suite'), $count)
+        : __('None configured', 'custom-auth-suite'),
       'hint'   => ($count > 0)
-        ? $T('Protected paths are configured.', 'I percorsi protetti sono configurati.')
-        : $T('No protected path is configured yet.', 'Nessun percorso protetto è ancora configurato.'),
+        ? __('Protected paths are configured.', 'custom-auth-suite')
+        : __('No protected path is configured yet.', 'custom-auth-suite'),
     ];
 
     $collisions = custausu_admin_health_check_detect_protected_auth_collisions($opt);
@@ -441,13 +487,13 @@ if (!function_exists('custausu_admin_health_check_protected_paths_checks')) {
       'ok'     => empty($collisions),
       'sev'    => empty($collisions) ? 'ok' : 'err',
       'reason' => empty($collisions) ? 'ok' : 'auth_route_collision',
-      'label'  => $T('Protected/auth path collisions', 'Collisioni tra percorsi protetti e auth'),
+      'label'  => __('Protected/auth path collisions', 'custom-auth-suite'),
       'value'  => empty($collision_values)
-        ? $T('None', 'Nessuna')
+        ? _x('None', 'feminine empty value label', 'custom-auth-suite')
         : implode(', ', $collision_values),
       'hint'   => empty($collisions)
-        ? $T('No collision detected with auth routes.', 'Nessuna collisione rilevata con le route auth.')
-        : $T('One or more protected paths collide with CAS auth routes. Review the configuration.', 'Uno o più percorsi protetti collidono con route auth CAS. Controlla la configurazione.'),
+        ? __('No collision detected with auth routes.', 'custom-auth-suite')
+        : __('One or more protected paths collide with CAS auth routes. Review the configuration.', 'custom-auth-suite'),
     ];
 
     return $checks;
@@ -470,12 +516,9 @@ if (!function_exists('custausu_admin_health_check_auth_route_consistency_checks'
         'ok'     => true,
         'sev'    => 'ok',
         'reason' => 'ok',
-        'label'  => $T('CAS auth route consistency', 'Coerenza route Auth CAS'),
-        'value'  => $T('OK', 'OK'),
-        'hint'   => $T(
-          'Selected Auth pages match the saved route paths.',
-          'Le pagine Auth selezionate coincidono con i percorsi route salvati.'
-        ),
+        'label'  => __('CAS auth route consistency', 'custom-auth-suite'),
+        'value'  => __('OK', 'custom-auth-suite'),
+        'hint'   => __('Selected Auth pages match the saved route paths.', 'custom-auth-suite'),
       ]];
     }
 
@@ -493,28 +536,22 @@ if (!function_exists('custausu_admin_health_check_auth_route_consistency_checks'
       if ($reason === 'auth_route_stale_path') {
         $value = trim($stored . ' → ' . $current);
         $hint = sprintf(
-          $T(
-            'The selected Auth page #%d changed URL/slug. Update Routes & Templates or run the Auth pages tool again.',
-            'La pagina Auth selezionata #%d ha cambiato URL/slug. Aggiorna Percorsi e Template oppure esegui di nuovo lo strumento pagine Auth.'
-          ),
+          /* translators: %d: WordPress Auth page ID. */
+          __('The selected Auth page #%d changed URL/slug. Update Routes & Templates or run the Auth pages tool again.', 'custom-auth-suite'),
           $page_id
         );
       } elseif ($reason === 'auth_route_template_mismatch') {
         $value = (string)($issue['template'] ?? '') . ' ≠ ' . (string)($issue['expected'] ?? '');
         $hint = sprintf(
-          $T(
-            'The selected Auth page #%d does not use the expected CAS template.',
-            'La pagina Auth selezionata #%d non usa il template CAS previsto.'
-          ),
+          /* translators: %d: WordPress Auth page ID. */
+          __('The selected Auth page #%d does not use the expected CAS template.', 'custom-auth-suite'),
           $page_id
         );
       } else {
         $value = $stored !== '' ? $stored : ('#' . $page_id);
         $hint = sprintf(
-          $T(
-            'The selected Auth page #%d no longer exists or is not available.',
-            'La pagina Auth selezionata #%d non esiste più o non è disponibile.'
-          ),
+          /* translators: %d: WordPress Auth page ID. */
+          __('The selected Auth page #%d no longer exists or is not available.', 'custom-auth-suite'),
           $page_id
         );
       }
@@ -526,7 +563,8 @@ if (!function_exists('custausu_admin_health_check_auth_route_consistency_checks'
         'sev'    => 'err',
         'reason' => $reason,
         'label'  => sprintf(
-          $T('Auth route changed: %s (%s)', 'Route Auth modificata: %s (%s)'),
+          /* translators: %1$s: Auth route key, %2$s: language code. */
+          __('Auth route changed: %1$s (%2$s)', 'custom-auth-suite'),
           $route,
           strtoupper($lang)
         ),
@@ -566,12 +604,12 @@ if (!function_exists('custausu_admin_health_check_tables_checks')) {
       'ok'     => empty($missing),
       'sev'    => empty($missing) ? 'ok' : 'err',
       'reason' => empty($missing) ? 'ok' : 'missing_custom_tables',
-      'label'  => $T('CAS custom tables', 'Tabelle custom CAS'),
+      'label'  => __('CAS custom tables', 'custom-auth-suite'),
       'value'  => empty($missing)
-        ? $T('All present', 'Tutte presenti')
-        : $T('Missing tables', 'Tabelle mancanti'),
+        ? __('All present', 'custom-auth-suite')
+        : __('Missing tables', 'custom-auth-suite'),
       'hint'   => empty($missing)
-        ? $T('All required CAS SQL tables are present.', 'Tutte le tabelle SQL CAS richieste sono presenti.')
+        ? __('All required CAS SQL tables are present.', 'custom-auth-suite')
         : implode(', ', $missing),
     ]];
   }
@@ -589,10 +627,10 @@ if (!function_exists('custausu_admin_health_check_plan_label')) {
     }
 
     return match ($plan) {
-      'freemium' => $T('Free', 'Free'),
-      'advanced' => $T('Advanced', 'Advanced'),
-      'premium'  => $T('Premium', 'Premium'),
-      default    => $plan !== '' ? ucfirst($plan) : $T('Unknown', 'Sconosciuto'),
+      'freemium' => __('Free', 'custom-auth-suite'),
+      'advanced' => __('Advanced', 'custom-auth-suite'),
+      'premium'  => __('Premium', 'custom-auth-suite'),
+      default    => $plan !== '' ? ucfirst($plan) : _x('Unknown', 'masculine generic value', 'custom-auth-suite'),
     };
   }
 }
@@ -605,12 +643,9 @@ if (!function_exists('custausu_admin_health_check_installed_package_checks')) {
       'ok' => true,
       'sev' => 'info',
       'reason' => 'public_free_package',
-      'label' => $T('Installed CAS package', 'Pacchetto CAS installato'),
-      'value' => $T('Free', 'Free'),
-      'hint' => $T(
-        'This WordPress.org ZIP contains the Free implementation only.',
-        'Questo ZIP WordPress.org contiene soltanto l’implementazione Free.'
-      ),
+      'label' => __('Installed CAS package', 'custom-auth-suite'),
+      'value' => __('Free', 'custom-auth-suite'),
+      'hint' => __('This WordPress.org ZIP contains the Free implementation only.', 'custom-auth-suite'),
     ]];
   }
 }
@@ -636,12 +671,10 @@ if (!function_exists('custausu_admin_health_check_package_preview_checks')) {
         'sev' => 'preview',
         'reason' => 'separate_package_required',
         'label' => (string)$row['label'],
-        'value' => $T('Informational preview', 'Anteprima informativa'),
+        'value' => __('Informational preview', 'custom-auth-suite'),
         'hint' => sprintf(
-          $T(
-            'The implementation is available in the separately distributed %s package.',
-            'L’implementazione è disponibile nel pacchetto %s distribuito separatamente.'
-          ),
+          /* translators: %s: separately distributed CAS package name. */
+          __('The implementation is available in the separately distributed %s package.', 'custom-auth-suite'),
           (string)$row['package']
         ),
       ];
@@ -706,6 +739,95 @@ if (!function_exists('custausu_admin_health_check_rest_root_urls_from_pretty')) 
   }
 }
 
+if (!function_exists('custausu_admin_health_check_multisite_context_checks')) {
+  function custausu_admin_health_check_multisite_context_checks(callable $T): array {
+    if (!function_exists('custausu_multisite_context')) {
+      return [];
+    }
+
+    $context = custausu_multisite_context();
+
+    if (empty($context['enabled'])) {
+      return [];
+    }
+
+    $checks = [];
+
+    $checks[] = [
+      'group'  => 'environment',
+      'key'    => 'multisite_topology',
+      'ok'     => true,
+      'sev'    => 'info',
+      'reason' => 'multisite_detected',
+      'label'  => __('WordPress Multisite', 'custom-auth-suite'),
+      'value'  => sprintf(
+        'Blog %d / Network %d / Main %d — %s',
+        (int)($context['blog_id'] ?? 0),
+        (int)($context['network_id'] ?? 0),
+        (int)($context['main_site_id'] ?? 0),
+        (string)($context['topology'] ?? 'unknown')
+      ),
+      'hint'   => sprintf(
+        /* translators: %1$s: current site path, %2$s: WordPress network host. */
+        __('Current site scope: %1$s. Network host: %2$s.', 'custom-auth-suite'),
+        (string)($context['current_path'] ?? '/'),
+        (string)($context['network_host'] ?? '')
+      ),
+    ];
+
+    $activation_mode = (string)($context['activation_mode'] ?? 'inactive');
+    $network_activation = ($activation_mode === 'network');
+
+    $checks[] = [
+      'group'  => 'environment',
+      'key'    => 'multisite_activation_mode',
+      'ok'     => !$network_activation,
+      'sev'    => $network_activation ? 'warn' : 'ok',
+      'reason' => $network_activation ? 'network_activation_not_certified' : 'site_activation_scope',
+      'label'  => __('CAS activation scope', 'custom-auth-suite'),
+      'value'  => $activation_mode,
+      'hint'   => $network_activation
+        ? __('Network activation is detected. The current CAS Multisite certification lane covers per-site activation; Network Activate requires its separate lifecycle contract.', 'custom-auth-suite')
+        : __('CAS is evaluated in the current site context.', 'custom-auth-suite'),
+    ];
+
+    $prefix_status = (string)($context['prefix_scope_status'] ?? 'unknown');
+    $prefix_ok = in_array($prefix_status, ['main-site', 'current-blog'], true);
+
+    $checks[] = [
+      'group'  => 'environment',
+      'key'    => 'multisite_table_prefix_scope',
+      'ok'     => $prefix_ok,
+      'sev'    => $prefix_ok ? 'ok' : 'warn',
+      'reason' => $prefix_ok ? 'current_blog_prefix' : 'unexpected_prefix_scope',
+      'label'  => __('Database site scope', 'custom-auth-suite'),
+      'value'  => sprintf(
+        '%s / base %s',
+        (string)($context['table_prefix'] ?? ''),
+        (string)($context['base_prefix'] ?? '')
+      ),
+      'hint'   => $prefix_ok
+        ? __('CAS table diagnostics must use the current blog prefix.', 'custom-auth-suite')
+        : __('The current table prefix does not match the expected Multisite blog scope. Review this before relying on table diagnostics.', 'custom-auth-suite'),
+    ];
+
+    if (($context['mapped_domain_advisory'] ?? '') === 'possible-domain-mapping') {
+      $checks[] = [
+        'group'  => 'environment',
+        'key'    => 'multisite_mapped_domain_advisory',
+        'ok'     => true,
+        'sev'    => 'info',
+        'reason' => 'manual_domain_mapping_verification',
+        'label'  => __('Mapped domain advisory', 'custom-auth-suite'),
+        'value'  => (string)($context['current_host'] ?? ''),
+        'hint'   => __('The current host differs from the path-based network host. Verify mapped-domain cache/CDN exclusions manually; this is not a failure by itself.', 'custom-auth-suite'),
+      ];
+    }
+
+    return $checks;
+  }
+}
+
 if (!function_exists('custausu_admin_health_check_run')) {
   function custausu_admin_health_check_run(callable $T): array {
     global $wp_version;
@@ -713,6 +835,10 @@ if (!function_exists('custausu_admin_health_check_run')) {
     $checks = [];
     $opt = get_option('custausu_global_settings', []);
     $opt = is_array($opt) ? $opt : [];
+
+    if (function_exists('custausu_admin_health_check_multisite_context_checks')) {
+      $checks = array_merge($checks, custausu_admin_health_check_multisite_context_checks($T));
+    }
 
     // PHP
     $php_ok = custausu_admin_min_php_ok();
@@ -722,9 +848,9 @@ if (!function_exists('custausu_admin_health_check_run')) {
       'ok'     => $php_ok,
       'sev'    => $php_ok ? 'ok' : 'err',
       'reason' => $php_ok ? 'ok' : 'php_too_old',
-      'label'  => $T('PHP', 'PHP'),
+      'label'  => __('PHP', 'custom-auth-suite'),
       'value'  => PHP_VERSION,
-      'hint'   => $php_ok ? '' : $T('Minimum required: PHP 8.1+ (recommended 8.4+).', 'Minimo richiesto: PHP 8.1+ (consigliato 8.4+).'),
+      'hint'   => $php_ok ? '' : __('Minimum required: PHP 8.1+ (recommended 8.4+).', 'custom-auth-suite'),
     ];
 
     // WordPress
@@ -735,15 +861,27 @@ if (!function_exists('custausu_admin_health_check_run')) {
       'ok'     => $wp_ok,
       'sev'    => $wp_ok ? 'ok' : 'warn',
       'reason' => $wp_ok ? 'ok' : 'wp_outdated',
-      'label'  => $T('WordPress', 'WordPress'),
+      'label'  => __('WordPress', 'custom-auth-suite'),
       'value'  => (string)$wp_version,
-      'hint'   => $wp_ok ? '' : $T('Please update WordPress (recommended 6.x+).', 'Aggiorna WordPress (consigliato 6.x+).'),
+      'hint'   => $wp_ok ? '' : __('Please update WordPress (recommended 6.x+).', 'custom-auth-suite'),
     ];
 
     // Logs directory (read-only health observation).
     // Do not create the directory merely by opening Settings/Doctor/Health.
     // The real filesystem logger creates it only when file logging is used.
     $dir = custausu_admin_logs_dir();
+    $logs_display = 'wp-content/uploads/custom-auth-suite/logs/';
+    $content_dir = defined('WP_CONTENT_DIR')
+      ? rtrim(wp_normalize_path((string) WP_CONTENT_DIR), '/')
+      : '';
+    $dir_normalized = wp_normalize_path($dir);
+
+    if ($content_dir !== '' && strpos($dir_normalized, $content_dir . '/') === 0) {
+      $logs_display = 'wp-content/'
+        . rtrim(ltrim(substr($dir_normalized, strlen($content_dir)), '/'), '/')
+        . '/';
+    }
+
     $logs_exists = file_exists($dir);
     $logs_is_dir = is_dir($dir);
     $writable = $logs_is_dir && wp_is_writable($dir);
@@ -752,26 +890,17 @@ if (!function_exists('custausu_admin_health_check_run')) {
       $logs_ok = true;
       $logs_sev = 'info';
       $logs_reason = 'logs_not_initialized';
-      $logs_hint = $T(
-        'The filesystem logs folder has not been initialized yet. It is created automatically only when file logging is used.',
-        'La cartella dei log su filesystem non è ancora stata inizializzata. Viene creata automaticamente solo quando viene usato il logging su file.'
-      );
+      $logs_hint = __('The filesystem logs folder has not been initialized yet. It is created automatically only when file logging is used.', 'custom-auth-suite');
     } elseif (!$logs_is_dir) {
       $logs_ok = false;
       $logs_sev = 'err';
       $logs_reason = 'logs_path_not_directory';
-      $logs_hint = $T(
-        'The expected logs path exists but is not a directory. Please check the filesystem.',
-        'Il percorso previsto per i log esiste ma non è una directory. Verifica il filesystem.'
-      );
+      $logs_hint = __('The expected logs path exists but is not a directory. Please check the filesystem.', 'custom-auth-suite');
     } elseif (!$writable) {
       $logs_ok = false;
       $logs_sev = 'err';
       $logs_reason = 'logs_not_writable';
-      $logs_hint = $T(
-        'Logs folder is not writable. Please check filesystem permissions.',
-        'La cartella log non è scrivibile. Verifica i permessi del filesystem.'
-      );
+      $logs_hint = __('Logs folder is not writable. Please check filesystem permissions.', 'custom-auth-suite');
     } else {
       $logs_ok = true;
       $logs_sev = 'ok';
@@ -785,8 +914,8 @@ if (!function_exists('custausu_admin_health_check_run')) {
       'ok'     => $logs_ok,
       'sev'    => $logs_sev,
       'reason' => $logs_reason,
-      'label'  => $T('Logs folder', 'Cartella log'),
-      'value'  => 'wp-content/uploads/custom-auth-suite/logs/',
+      'label'  => __('Logs folder', 'custom-auth-suite'),
+      'value'  => $logs_display,
       'hint'   => $logs_hint,
     ];
 
@@ -805,9 +934,9 @@ if (!function_exists('custausu_admin_health_check_run')) {
       'ok'     => false,
       'sev'    => 'preview',
       'reason' => 'preview_by_plan',
-      'label'  => $T('Contact Form 7 + Math Check', 'Contact Form 7 + Math Check'),
-      'value'  => $T('Plan feature', 'Funzione piano'),
-      'hint'   => $T('Available with Advanced.', 'Disponibile con Advanced.'),
+      'label'  => __('Contact Form 7 + Math Check', 'custom-auth-suite'),
+      'value'  => __('Plan feature', 'custom-auth-suite'),
+      'hint'   => __('Available with Advanced.', 'custom-auth-suite'),
     ];
 
     // reCAPTCHA Enterprise - Advanced preview.
@@ -817,9 +946,9 @@ if (!function_exists('custausu_admin_health_check_run')) {
       'ok'     => false,
       'sev'    => 'preview',
       'reason' => 'preview_by_plan',
-      'label'  => $T('reCAPTCHA Enterprise', 'reCAPTCHA Enterprise'),
-      'value'  => $T('Plan feature', 'Funzione piano'),
-      'hint'   => $T('Available with Advanced.', 'Disponibile con Advanced.'),
+      'label'  => __('reCAPTCHA Enterprise', 'custom-auth-suite'),
+      'value'  => __('Plan feature', 'custom-auth-suite'),
+      'hint'   => __('Available with Advanced.', 'custom-auth-suite'),
     ];
     // Fixed public-package identity and local informational previews.
     $checks = array_merge($checks, custausu_admin_health_check_installed_package_checks($T));
@@ -839,9 +968,9 @@ if (!function_exists('custausu_admin_health_check_html')) {
   function custausu_admin_health_check_html(callable $T): string {
     $checks = custausu_admin_health_check_run($T);
 
-    $title    = esc_html($T('Health Check', 'Controllo stato'));
-    $desc     = esc_html($T('Checks environment and configuration.', 'Controlla ambiente e configurazione.'));
-    $run_lbl  = esc_html($T('Run check', 'Esegui controllo'));
+    $title    = esc_html(__('Health Check', 'custom-auth-suite'));
+    $desc     = esc_html(__('Checks environment and configuration.', 'custom-auth-suite'));
+    $run_lbl  = esc_html(__('Run check', 'custom-auth-suite'));
 
     $counts = [
       'ok'     => 0,
@@ -901,10 +1030,10 @@ if (!function_exists('custausu_admin_health_check_html')) {
     echo '<div class="custausu-table-wrap">';
     echo '<table class="widefat striped custausu-health-table">';
     echo '<thead><tr>';
-    echo '<th class="custausu-health-status-col">'.esc_html($T('Status', 'Stato')).'</th>';
-    echo '<th>'.esc_html($T('Check', 'Controllo')).'</th>';
-    echo '<th>'.esc_html($T('Value', 'Valore')).'</th>';
-    echo '<th>'.esc_html($T('Notes', 'Note')).'</th>';
+    echo '<th class="custausu-health-status-col">'.esc_html(__('Status', 'custom-auth-suite')).'</th>';
+    echo '<th>'.esc_html(__('Check', 'custom-auth-suite')).'</th>';
+    echo '<th>'.esc_html(__('Value', 'custom-auth-suite')).'</th>';
+    echo '<th>'.esc_html(__('Notes', 'custom-auth-suite')).'</th>';
     echo '</tr></thead>';
     echo '<tbody>';
 
@@ -940,10 +1069,70 @@ if (!function_exists('custausu_admin_health_check_html')) {
 // Top panel rendering is owned by inc/admin/wizard.php.
 // This file only provides health-check data + health-check HTML.
 
+if (!function_exists('custausu_free_health_wporg_mofile')) {
+  function custausu_free_health_wporg_mofile($mofile, $domain) {
+    if ('custom-auth-suite' !== (string)$domain) return $mofile;
+    if (!function_exists('wp_doing_ajax') || !wp_doing_ajax()) return $mofile;
+    if (!function_exists('doing_action') || !doing_action('wp_ajax_custausu_health_check')) return $mofile;
+    /*
+     * Free follows WordPress Site Language, not the current administrator's
+     * personal locale and not Polylang runtime state.
+     */
+    $locale = function_exists('get_option')
+      ? (string)get_option('WPLANG', '')
+      : '';
+
+    if ($locale === '' && function_exists('get_locale')) {
+      $locale = (string)get_locale();
+    }
+
+    $locale = function_exists('sanitize_locale_name')
+      ? sanitize_locale_name($locale)
+      : preg_replace('/[^A-Za-z0-9_@-]/', '', $locale);
+    if (!is_string($locale) || $locale === '' || !defined('WP_LANG_DIR')) return $mofile;
+    $candidate = trailingslashit(WP_LANG_DIR) . 'plugins/custom-auth-suite-' . $locale . '.mo';
+    return is_readable($candidate) ? $candidate : $mofile;
+  }
+  add_filter('load_textdomain_mofile','custausu_free_health_wporg_mofile',PHP_INT_MAX,2);
+}
+
 if (!function_exists('custausu_admin_ajax_health_check')) {
   function custausu_admin_ajax_health_check(): void {
     if (!current_user_can('manage_options')) wp_send_json_error('forbidden', 403);
     check_ajax_referer('custausu_health_check', 'nonce');
+
+    /*
+     * Commercial editions bundle their own CAS catalogs. `_locale=user` on
+     * this AJAX request makes the administrator profile locale authoritative.
+     * Load that exact bundled MO at the response boundary before rendering.
+     *
+     * Free never enters this branch because the commercial language-dir helper
+     * is physically absent; WordPress.org language packs remain authoritative.
+     */
+    if (
+      function_exists('custausu_gettext_commercial_language_dir')
+      && function_exists('get_user_locale')
+    ) {
+      $custausu_health_locale = sanitize_locale_name((string) get_user_locale());
+      $custausu_health_mofile = custausu_gettext_commercial_language_dir()
+        . 'custom-auth-suite-' . $custausu_health_locale . '.mo';
+
+      if ($custausu_health_locale !== '' && is_readable($custausu_health_mofile)) {
+        // Full unload: reloadable=true retains prior controller catalogs in WP 6.1+.
+        // AJAX response must use the profile locale, not the Polylang site locale.
+        unload_textdomain('custom-auth-suite', false);
+        load_textdomain('custom-auth-suite', $custausu_health_mofile, $custausu_health_locale);
+      } elseif (preg_match('/^en(?:_|$)/i', $custausu_health_locale)) {
+        // English has no bundled MO. Drop a previously loaded Polylang catalog
+        // and prevent JIT from restoring it during this AJAX response.
+        // The untranslated gettext msgids are the English UI source strings.
+        unload_textdomain('custom-auth-suite', false);
+      }
+    }
+
+    if (!function_exists('custausu_gettext_commercial_language_dir') && function_exists('unload_textdomain')) {
+      unload_textdomain('custom-auth-suite', true);
+    }
 
     $T = function_exists('custausu_admin_t')
       ? 'custausu_admin_t'

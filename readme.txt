@@ -1,167 +1,146 @@
-=== Custom Auth Suite™ ===
+=== Custom Auth Suite™ – Custom Authentication & User Access ===
 Contributors: devdorado
-Tags: custom login, user registration, email verification, page restriction, authentication
+Tags: authentication, custom login, email verification, page restriction, user registration
 Requires at least: 6.4
 Tested up to: 7.1
+Stable tag: 0.9.3
 Requires PHP: 8.1
-Stable tag: 0.9.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Custom Auth Suite creates custom login, registration, password reset and email verification flows with protected paths and optional assisted support.
+Custom login, registration, email verification and protected pages for WordPress, with live previews and Multisite support.
 
 == Description ==
 
-Custom Auth Suite creates custom login, registration, password reset and email verification flows with protected paths and optional assisted support.
+= More than a custom login page =
 
-The Free package includes:
+**Custom Auth Suite™ (CAS)** combines login, registration, email verification, recovery and protected content using native WordPress users—not a membership or payment system.
 
-* Custom login, registration, lost-password and reset-confirmation flows.
-* Email verification and authentication email templates.
-* Protected paths, safe redirects and account-access helpers.
-* Authentication-page creation, assignment and route checks.
-* A local Installation Doctor with compatibility checks and privacy-limited JSON/HTML reports.
+= Who Is Custom Auth Suite For? =
 
-No paid license is required for these Free features.
+* Business sites and agencies needing WordPress authentication, protected pages and email verification.
+* Freelancers who manage client websites.
 
-The Free interface may show clearly identified, read-only previews of separately distributed Advanced and Premium capabilities. Commercial modules are absent from the WordPress.org package; previews save no commercial settings and do not restrict Free features.
+= Design, protect and manage — included in Free =
 
-In the WordPress.org Free package, Upgrade CAS may show two bundled Advanced/Premium information cards. Each can be dismissed locally for 20 days and sends no impression, CTA-click or dismiss analytics.
+* Custom Login, Registration, Password Recovery and Reset Confirmation pages.
+* Native WordPress Customizer with live previews of the actual Auth pages.
+* Separate Media Library backgrounds for each Auth page, with display modes, nine palette colors and opacity.
+* Small, Medium and Big form sizing, typography, animation and box shadow controls.
+* Email verification and customizable authentication email templates.
+* Protected WordPress pages, directory rules and redirects.
+* Configurable CAS Registration password checks and live strength feedback.
+* Setup wizard, Installation Doctor and Health Check with local diagnostics.
 
-The Doctor Compatibility Scan lists plugin name, slug, version and status under “Plugins recognized as CAS-relevant” or “Other unclassified plugins.” Unclassified is not a safety judgment. Acknowledged Warnings remain visible but stop auto-opening until context changes. False diagnostic booleans are shown as `no`.
+= Single-site, Multisite and languages =
 
-Custom Auth Suite works with WordPress users. It does not create a membership or payment system.
+CAS supports single sites and native **subdirectory/subdomain Multisite**, with per-site Auth settings and WordPress network users/memberships. Free uses **WordPress Site Language** and WordPress.org language packs, without Polylang.
 
-== External Services ==
+= Optional commercial editions =
 
-CAS is local-first. These optional services contact external servers only under the stated conditions.
+**Advanced and Premium are separately distributed packages, not features bundled in this Free download.**
 
-= Remote Admin Messages =
+* **Advanced:** Polylang-aware multilingual Auth routing and language-specific content; reCAPTCHA Enterprise for supported authentication and Contact Form 7 flows; local CF7 Math Check; and CAS Settings Export/Import for supported configuration.
+* **Premium:** Polylang-aware multilingual Auth routing and language-specific content; reCAPTCHA Enterprise for supported Auth and Contact Form 7 flows; CF7 Math Check; CAS Settings Export/Import; WebAuthn/Passkeys for passwordless login and credential management; and configurable Debug with error/warn/info levels written to log files and feature channels for login, registration, password recovery, email, redirects, reCAPTCHA and Passkeys/WebAuthn. Browser-console diagnostics also help verify reCAPTCHA Enterprise and Math Check operation. Passkeys require HTTPS and a compatible runtime.
 
-Disabled by default. After explicit administrator opt-in, CAS may request operational JSON notices from:
+Commercial release notes 0.9.3 (EN / IT):
+Advanced: https://customauthsuite.com/custom-auth-suite-advanced/?release=0.9.3#cas-release-0-9-3 | https://customauthsuite.com/it/licenza-advanced-custom-auth-suite/?release=0.9.3#cas-release-0-9-3
+Premium: https://customauthsuite.com/custom-auth-suite-premium/?release=0.9.3#cas-release-0-9-3 | https://customauthsuite.com/it/licenza-premium-custom-auth-suite/?release=0.9.3#cas-release-0-9-3
 
-https://customauthsuite.com/wp-json/cas-remote-messages/v1/messages
+= Setup and diagnostic support =
 
-A request may include CAS version/package, placement, locale, plan or support status, limited compatibility context and a privacy-preserving site hash. Free notices are limited to security, compatibility, maintenance, documentation and support. A dismissible renewal notice may appear only for support already purchased and validated. Remote commercial upgrade cards are not requested or rendered.
+Configure Auth pages, design, verification and Protected Paths, then test each flow. Doctor reports and Remote Support Diagnostics require opt-in; remote access is never automatic.
 
-CAS normalizes the response and does not execute remote PHP/JavaScript or render arbitrary remote HTML. Disabling the option stops future requests.
+= External Services =
 
-= Remote Message Interaction Analytics =
+Optional remote services are separately controlled; CAS remains local-first.
 
-Disabled by default and controlled separately. When enabled, CAS may send privacy-safe CTA-click events for remote notices and local review/Doctor resource links. Data may include action/message/placement IDs, CTA label, CAS version/package, available license context, a privacy-preserving site hash, timestamp and delivery status. Events are sent to:
+**Remote Admin Messages:** Enable this optional service to receive important CAS security and compatibility updates, tutorials, support guidance and links to useful resources, including Privacy & Cookie Policy templates at https://customauthsuite.com/privacy-cookie-notes/. Visit that website directly to review and manually access available templates; CAS does not generate or select a policy for your site. Adapt templates and seek legal review. Off by default; once enabled, CAS requests notices from https://customauthsuite.com/wp-json/cas-remote-messages/v1/messages. Requests may include plugin version/edition, locale, message placement, support/compatibility context and a privacy-preserving site hash. Free receives operational notices, not commercial upgrade cards. CAS executes no remote code or arbitrary HTML; disabling messages stops requests.
 
-https://customauthsuite.com/wp-json/cas-remote-messages/v1/events
+**Remote Message Interaction Analytics:** Off by default; separate opt-in. Selected notice/resource clicks may reach https://customauthsuite.com/wp-json/cas-remote-messages/v1/events with event/CTA IDs, edition/version, optional license context, site hash, timestamp and delivery status; local preferences and commercial-preview clicks are excluded.
 
-Local preference actions are not sent.
+**Assisted Doctor Support:** Off by default. With administrator opt-in and a manual support-request click, CAS creates a redacted Doctor report with a random token valid for about 30 minutes (maximum one hour). Disabling the service revokes access. Reports exclude passwords, cookies, nonces, authorization headers, full license keys, API secrets, private keys and diagnostic tokens.
 
-The local Advanced/Premium cards never send impression, CTA-click or dismiss events to CAS RM.
+**Remote Support Diagnostics:** Support tickets require explicit consent, a temporary signed token and manual administrator activation; links alone cannot enable diagnostics. Revocation checks may contact https://customauthsuite.com/wp-json/cas-support-desk/v1/support-diagnostics/revocation using hashed IDs and timestamps, not credentials or full tokens. Diagnostics can stop offline; no users are created or reports auto-uploaded.
 
-= Assisted Doctor Support =
+Website: https://customauthsuite.com/ | Terms: https://customauthsuite.com/terms-of-use/ | Privacy: https://customauthsuite.com/privacy-cookie-policy/
 
-Disabled by default. After explicit opt-in and an administrator click on “Open support request”, CAS creates one redacted Doctor report behind a random handoff token and opens the support page for retrieval. The handoff normally expires after 30 minutes and is bounded to one hour.
+Free does not contact commercial licensing, updater or package-download services.
 
-Disabling Assisted Doctor Support immediately invalidates existing handoffs, including those created before re-enablement. Reports are designed to exclude passwords, cookies, nonces, authorization headers, complete license keys, API secrets, private keys and diagnostic tokens.
+= Privacy and Local Data =
 
-= Remote Support Diagnostics =
-
-This ticket-based mechanism requires case consent, a temporary signed token, an administrator with `manage_options`, and manual nonce-protected activation. Opening a support link does not activate it.
-
-CAS may contact the revocation endpoint embedded in the signed support token to check whether the temporary session has been revoked. For CAS Support Desk tokens, the endpoint is:
-
-https://customauthsuite.com/wp-json/cas-support-desk/v1/support-diagnostics/revocation
-
-Requests may include a token-identifier hash, case ID, privacy-preserving site hash and timestamp, but not the full signed token, WordPress credentials or private secrets. Local termination is immediate and remains effective if a remote notice fails. This is not a remote login, creates no users and does not automatically upload reports.
-
-= Optional manual website resource =
-
-A manual link may open:
-
-https://customauthsuite.com/privacy-cookie-notes/
-
-The plugin opens it only when clicked. The request may include domain, language and selected package mode. Generated notes describe CAS-related data flows and should be reviewed and adapted to the site’s actual configuration before publication.
-
-Service information:
-
-* Website: https://customauthsuite.com/
-* Terms: https://customauthsuite.com/terms-of-use/
-* Privacy: https://customauthsuite.com/privacy-cookie-policy/
-
-The Free package does not use commercial license, update or package-download services.
-
-== Privacy and Local Data Handling ==
-
-CAS primarily stores data locally. Depending on enabled features, this may include settings/routes, authentication account fields, verification and password-reset state, protected paths, Doctor/report data, warning fingerprints and enabled logs.
-
-Doctor inventory entries contain only plugin name, slug, version and status. Reports and logs remain local unless deliberately shared; review them first. Uninstall cleanup follows the CAS retention setting.
+CAS stores settings, verification data, Protected Paths and enabled logs. Doctor reports stay local unless deliberately shared; “unclassified” does not mean unsafe. Uninstall retention follows site settings, and remote services have separate controls.
 
 == Installation ==
 
-1. Install through Plugins > Add New or upload the plugin folder to `/wp-content/plugins/`.
-2. Activate Custom Auth Suite and open its settings.
-3. Run the wizard or assign authentication pages manually.
-4. Review login, registration, password recovery, reset-confirmation and landing routes.
-5. Configure protected paths and test direct access and redirects while logged out and logged in.
-6. Configure email verification and templates.
-7. Review the Installation Doctor.
-8. Enable only required optional services and test the complete flow before production use.
-
-== Support ==
-
-Free support is provided through the official WordPress.org support forum after publication. Product information and commercial support options are available at:
-
-https://customauthsuite.com/
-
-Never publish passwords, license keys, diagnostic tokens, cookies, nonces or other secrets in a public forum.
+1. Install CAS using Plugins > Add New and activate it.
+2. Run the wizard or assign Login, Registration, Recovery and Reset Confirmation pages.
+3. Set Auth appearance and test the real-page previews.
+4. Configure email verification, password policy and Protected Paths.
+5. Test logged-in/out redirects, reset flows and email delivery.
+6. Review Doctor; enable optional remote services only if needed.
 
 == Frequently Asked Questions ==
 
-= Does the Free package require a paid license? =
+= Is Custom Auth Suite Free really free? =
+Yes. Free needs no paid license; Advanced and Premium ship separately.
 
-No. All included Free features work without a paid license.
+= Is CAS Multisite compatible? =
+Yes. CAS supports subdirectory and subdomain Multisite with per-site Auth settings and protected paths, respecting WordPress network membership.
 
-= Why are Advanced or Premium previews visible? =
+= Why should I use CAS? =
+CAS combines authentication pages, verification, recovery, protected paths, design and diagnostics. Remote support requires consent.
 
-They describe separately distributed packages. Commercial modules are absent from the WordPress.org ZIP; previews save no paid settings and do not restrict Free features.
+= Should I update my Privacy & Cookie Policy after installing CAS? =
+Review your disclosures for Auth, verification, cookies and optional services. Visit https://customauthsuite.com/privacy-cookie-notes/ for templates and guidance available directly on the website. CAS does not generate or download site-specific policies. Adapt the material and seek legal review; it is not legal advice.
 
-= Are optional remote services enabled by default? =
+= Can I customize all four Auth pages? =
+Yes, with individual backgrounds and live previews in the WordPress Customizer.
 
-No. Remote Admin Messages, Interaction Analytics and Assisted Doctor Support are disabled by default and require their applicable administrator actions. Messages and analytics have separate controls.
+= Can I use CAS on a multilingual site? =
+Free uses WordPress Site Language and WordPress.org language packs. Dedicated Polylang-aware Auth routes are in Advanced and Premium only.
 
-= What is the difference between the Doctor, Assisted Doctor Support and Remote Support Diagnostics? =
+= Does Free include reCAPTCHA Enterprise, Math Check or Passkeys? =
+No. reCAPTCHA Enterprise and Contact Form 7 Math Check are Advanced/Premium; WebAuthn/Passkeys are Premium-only.
 
-The Doctor runs locally. Assisted Doctor Support is an administrator-initiated one-report handoff. Remote Support Diagnostics is a separate temporary ticket session requiring consent, a signed token and manual activation.
+= Can I configure registration password rules? =
+Yes, for the CAS Registration form. Unrelated WordPress reset/account rules are unchanged.
 
-= What does “Other unclassified plugins” mean, and does acknowledgment hide a Warning? =
+= Does CAS replace a membership plugin or provide 2FA? =
+No. It uses native WordPress users and roles, without membership billing or general-purpose 2FA.
 
-“Unclassified” means the plugin did not match the curated CAS compatibility registry; it is not a safety or compatibility judgment. Acknowledgment does not hide a Warning. It stops automatic opening for that item until relevant context changes.
-
-= Does CAS send passwords or execute remote code? =
-
-Doctor handoffs are designed to redact secrets, and administrators should review reports before sharing. Remote Admin Messages return normalized JSON; CAS does not execute remote PHP/JavaScript or render arbitrary remote HTML.
+= What does Remote Support Diagnostics require? =
+A support case, explicit consent, a signed temporary token and manual administrator activation. The Doctor works locally.
 
 == Screenshots ==
 
-1. Custom Auth Suite admin dashboard.
-2. Authentication page configuration.
-3. Email customization settings.
-4. Installation Doctor compatibility checks.
-5. Upgrade CAS information cards.
+1. Live WordPress Customizer — Real-time Auth preview.
+2. Custom backgrounds for each Auth page.
+3. Guided Setup Wizard.
+4. Colors, buttons and transparency.
+5. Form size, animation and shadows.
+6. Custom branded login page.
+7. Premium Preview — Face ID / Touch ID Passkeys (not Free).
+8. Registration with live password-strength meter.
+9. Installation Doctor overview.
+10. Doctor compatibility checks and guidance.
+11. Protected pages and URL paths.
+12. Custom authentication emails.
+13. Login, registration and recovery routes.
 
 == Changelog ==
 
-= 0.9.2 =
+= 0.9.3 =
+* Added real-page Customizer previews, per-page backgrounds, opacity, form-size presets, animation and shadow controls.
+* Added CAS Registration password policy and live strength meter.
+* Expanded Protected Paths rules with page selection and directory protection.
+* Introduced WordPress Multisite support for Subdirectory and Subdomain networks, with separate per-site Auth configuration.
+* Refined email verification and authentication workflows, theme compatibility and admin feedback.
 
-* Kept Free usable without a paid license and physically excluded commercial-only modules.
-* Added explicit opt-ins for Remote Admin Messages, Interaction Analytics and Assisted Doctor Support; all remain disabled by default.
-* Limited Free remote messages to operational notices and made Upgrade CAS cards local, dismissible for 20 days and free of commercial analytics.
-* Added privacy-limited plugin inventory, explicit `no` booleans, Compatibility Scan and review acknowledgment for plugin Warnings.
-* Added short-lived, redacted, immediately revocable Assisted Doctor Support handoffs and hardened Remote Support Diagnostics.
-* Moved remaining static CSS/JavaScript to WordPress enqueue APIs and strengthened nonce, capability, sanitization and escaping controls.
-* Stabilized CAS-skinned protected-path and profile redirects, invalid/expired verification feedback, multilingual routes and theme-independent menu pruning.
-* Restricted Remote Messages to CAS Settings and refined the full-width diagnostics layout for desktop and mobile administration.
+= 0.9.2 =
+* Strengthened Free privacy/opt-in boundaries, Doctor and assisted-support workflows, translation and redirects; kept commercial modules out of Free.
 
 == Upgrade Notice ==
 
-= 0.9.2 =
-
-Security, privacy, multilingual routing and Installation Doctor update. Optional remote services remain off by default. Review authentication pages, protected paths and plugin Warnings after upgrading.
+= 0.9.3 =
+Review Auth appearance, Registration rules and protected page/directory paths after upgrading. Test routes, email verification and redirects before launch.

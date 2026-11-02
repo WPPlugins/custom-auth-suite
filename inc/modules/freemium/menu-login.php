@@ -144,11 +144,8 @@ function custausu_menu_greeting_label(): string {
     $user = wp_get_current_user();
     $name = $user && $user->exists() ? $user->display_name : '';
 
-    $lang = custausu_detect_lang_from_request();
-
-    $fmt = ($lang === 'it')
-        ? '| ' . (function_exists('custausu__t_safe') ? custausu__t_safe('Ciao %s') : 'Ciao %s') . ' |'
-        : '| ' . (function_exists('custausu__t_safe') ? custausu__t_safe('Hi %s') : 'Hi %s') . ' |';
+    /* translators: %s: current user's display name. */
+    $fmt = '| ' . __('Hi %s', 'custom-auth-suite') . ' |';
 
     return sprintf($fmt, esc_html($name));
 }
@@ -165,10 +162,24 @@ function custausu_menu_account_url(string $lang): string {
 }
 
 /**
- * Small menu label helper. Keeps Free package usable before translation files exist.
+ * Translate CAS-owned menu labels through the canonical gettext domain.
+ *
+ * Literal cases keep WordPress extraction and Plugin Check deterministic while
+ * serving both classic menus and block-theme/page-list fallbacks.
  */
-function custausu_menu_label(string $en, string $it, string $lang): string {
-    return $lang === 'it' ? $it : $en;
+function custausu_menu_label(string $key): string {
+    switch ($key) {
+        case 'My Account':
+            return __('My Account', 'custom-auth-suite');
+        case 'Edit Profile':
+            return __('Edit Profile', 'custom-auth-suite');
+        case 'Logout':
+            return __('Logout', 'custom-auth-suite');
+        case 'Login':
+            return __('Login', 'custom-auth-suite');
+        default:
+            return $key;
+    }
 }
 
 /**
@@ -380,9 +391,9 @@ add_filter('wp_nav_menu_objects', function($items, $args) {
         $logout_id = -910002;
 
         $account_url = custausu_menu_account_url($lang);
-        $account_label = custausu_menu_label('My Account', 'Il mio account', $lang);
-        $edit_profile_label = custausu_menu_label('Edit Profile', 'Modifica profilo', $lang);
-        $logout_label = custausu_menu_label('Logout', 'Esci', $lang);
+        $account_label = custausu_menu_label('My Account');
+        $edit_profile_label = custausu_menu_label('Edit Profile');
+        $logout_label = custausu_menu_label('Logout');
 
         $account_parent_id = $account_id;
         $replaced_login_item = false;
@@ -484,7 +495,7 @@ add_filter('wp_nav_menu_objects', function($items, $args) {
         'ID' => $login_id,
         'db_id' => $login_id,
         'object_id' => $login_id,
-        'title' => custausu_menu_label('Login', 'Accesso account', $lang),
+        'title' => custausu_menu_label('Login'),
         'url' => $login_url,
         'menu_item_parent' => 0,
         'classes' => ['menu-item', 'custausu-menu-login'],
@@ -631,11 +642,11 @@ function custausu_menu_filter_page_list_block(string $block_content): string {
         : $home_after_logout;
 
     $account_label = function_exists('custausu_menu_label')
-        ? custausu_menu_label('My Account', 'Il mio account', $lang)
+        ? custausu_menu_label('My Account')
         : 'My Account';
 
     $logout_label = function_exists('custausu_menu_label')
-        ? custausu_menu_label('Logout', 'Esci', $lang)
+        ? custausu_menu_label('Logout')
         : 'Logout';
 
     $login_path = function_exists('custausu_menu_url_path')

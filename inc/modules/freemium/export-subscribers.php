@@ -6,8 +6,8 @@ if (!defined('WPINC')) die;
 
 add_action('admin_menu', function() {
     add_users_page(
-        'Export Subscribers CSV',      // Page title
-        'Export Subscribers CSV',      // Menu title
+        __('Export Subscribers CSV', 'custom-auth-suite'),      // Page title
+        __('Export Subscribers CSV', 'custom-auth-suite'),      // Menu title
         'manage_options',              // Capability
         'custom-auth-suite-export-subscribers-csv', // Menu slug
         'custausu_export_subscribers_csv_page' // Callback
@@ -31,7 +31,7 @@ function custausu_export_subscribers_csv_page(): void {
     }
 
     echo '<div class="wrap">';
-    echo '<h1>Export Subscribers CSV</h1>';
+    echo '<h1>' . esc_html(__('Export Subscribers CSV', 'custom-auth-suite')) . '</h1>';
     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Export subscribers box renderer returns controlled escaped admin HTML.
     echo custausu_export_subscribers_csv_box(true);
     echo '</div>';
@@ -50,7 +50,7 @@ if (!function_exists('custausu_export_subscribers_csv_box')) {
         ob_start();
 
         echo '<div class="custausu-export-subscribers-box">';
-        echo '<h2 class="custausu-export-subscribers-box__title">Export Subscribers CSV</h2>';
+        echo '<h2 class="custausu-export-subscribers-box__title">' . esc_html(__('Export Subscribers CSV', 'custom-auth-suite')) . '</h2>';
         echo '<p class="custausu-export-subscribers-box__desc">';
         echo esc_html__('Download a CSV file containing all WordPress users with the Subscriber role.', 'custom-auth-suite');
         echo '</p>';

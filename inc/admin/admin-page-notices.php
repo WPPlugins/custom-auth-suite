@@ -29,12 +29,12 @@ if (!function_exists('custausu_admin_render_page_notices')) {
   function custausu_admin_render_page_notices(callable $T): string {
     $settings_updated = custausu_admin_page_notice_get_param('settings-updated');
     if ($settings_updated !== '') {
-      add_settings_error('custausu_messages', 'custausu_message', $T('Settings saved.','Impostazioni salvate.'), 'updated');
+      add_settings_error('custausu_messages', 'custausu_message', esc_html__('Settings saved.', 'custom-auth-suite'), 'updated');
     }
 
     $notice = sanitize_key(custausu_admin_page_notice_get_param('custausu_notice'));
     if ($notice === 'settings_reset') {
-      add_settings_error('custausu_messages', 'custausu_settings_reset', $T('CAS settings have been reset.','Le impostazioni CAS sono state resettate.'), 'updated');
+      add_settings_error('custausu_messages', 'custausu_settings_reset', esc_html__('CAS settings have been reset.', 'custom-auth-suite'), 'updated');
     }
 
     ob_start();

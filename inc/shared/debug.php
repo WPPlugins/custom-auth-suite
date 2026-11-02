@@ -833,18 +833,19 @@ if (!function_exists('custausu_debug_support_diagnostics_render_log_viewer')) {
     echo '<div class="custausu-support-diagnostics-logviewer__head">';
     echo '<div>';
     echo '<h4 class="custausu-support-diagnostics-logviewer__title">'
-      . esc_html($T('Runtime diagnostics log', 'Log diagnostica runtime'))
+      . esc_html(__('Runtime diagnostics log', 'custom-auth-suite'))
       . '</h4>';
     echo '<p class="custausu-support-diagnostics-logviewer__note">'
-      . esc_html($T(
-        'Newest entries first. This viewer is available only while the support diagnostics token is active.',
-        'Voci più recenti in alto. Questo visore è disponibile solo mentre il token diagnostica supporto è attivo.'
-      ))
+      . esc_html(__('Newest entries first. This viewer is available only while the support diagnostics token is active.', 'custom-auth-suite'))
       . '</p>';
     echo '</div>';
 
     echo '<span class="custausu-support-diagnostics-logviewer__counter">'
-      . esc_html(sprintf($T('%d entries', '%d voci'), count($rows)))
+      . esc_html(sprintf(
+          /* translators: %d: Number of runtime diagnostic log entries. */
+          __('%d entries', 'custom-auth-suite'),
+          count($rows)
+        ))
       . '</span>';
     echo '</div>';
 
@@ -852,20 +853,17 @@ if (!function_exists('custausu_debug_support_diagnostics_render_log_viewer')) {
 
     if (empty($rows)) {
       echo '<div class="custausu-support-diagnostics-logviewer__empty">';
-      echo esc_html($T(
-        'No runtime diagnostics collected yet. Reproduce the issue while the support token is active, then refresh this page.',
-        'Nessuna diagnostica runtime raccolta. Riproduci il problema mentre il token supporto è attivo, poi aggiorna questa pagina.'
-      ));
+      echo esc_html(__('No runtime diagnostics collected yet. Reproduce the issue while the support token is active, then refresh this page.', 'custom-auth-suite'));
       echo '</div>';
     } else {
       echo '<table class="custausu-support-diagnostics-logtable">';
       echo '<thead>';
       echo '<tr>';
-      echo '<th>' . esc_html($T('UTC time', 'Ora UTC')) . '</th>';
-      echo '<th>' . esc_html($T('Level', 'Livello')) . '</th>';
-      echo '<th>' . esc_html($T('Channel', 'Canale')) . '</th>';
-      echo '<th>' . esc_html($T('Message', 'Messaggio')) . '</th>';
-      echo '<th>' . esc_html($T('Context', 'Contesto')) . '</th>';
+      echo '<th>' . esc_html(__('UTC time', 'custom-auth-suite')) . '</th>';
+      echo '<th>' . esc_html(__('Level', 'custom-auth-suite')) . '</th>';
+      echo '<th>' . esc_html(__('Channel', 'custom-auth-suite')) . '</th>';
+      echo '<th>' . esc_html(__('Message', 'custom-auth-suite')) . '</th>';
+      echo '<th>' . esc_html(__('Context', 'custom-auth-suite')) . '</th>';
       echo '</tr>';
       echo '</thead>';
       echo '<tbody>';
@@ -878,25 +876,25 @@ if (!function_exists('custausu_debug_support_diagnostics_render_log_viewer')) {
 
         echo '<tr>';
 
-        echo '<td data-label="' . esc_attr($T('UTC time', 'Ora UTC')) . '" class="custausu-support-diagnostics-logtable__time"><pre>'
+        echo '<td data-label="' . esc_attr(__('UTC time', 'custom-auth-suite')) . '" class="custausu-support-diagnostics-logtable__time"><pre>'
           . esc_html((string)($row['time'] ?? '—'))
           . '</pre></td>';
 
-        echo '<td data-label="' . esc_attr($T('Level', 'Livello')) . '" class="custausu-support-diagnostics-logtable__level custausu-support-diagnostics-logtable__level--'
+        echo '<td data-label="' . esc_attr(__('Level', 'custom-auth-suite')) . '" class="custausu-support-diagnostics-logtable__level custausu-support-diagnostics-logtable__level--'
           . esc_attr($level)
           . '"><pre>'
           . esc_html(strtoupper($level))
           . '</pre></td>';
 
-        echo '<td data-label="' . esc_attr($T('Channel', 'Canale')) . '" class="custausu-support-diagnostics-logtable__channel"><pre>'
+        echo '<td data-label="' . esc_attr(__('Channel', 'custom-auth-suite')) . '" class="custausu-support-diagnostics-logtable__channel"><pre>'
           . esc_html((string)($row['channel'] ?? 'general'))
           . '</pre></td>';
 
-        echo '<td data-label="' . esc_attr($T('Message', 'Messaggio')) . '" class="custausu-support-diagnostics-logtable__message"><pre>'
+        echo '<td data-label="' . esc_attr(__('Message', 'custom-auth-suite')) . '" class="custausu-support-diagnostics-logtable__message"><pre>'
           . esc_html((string)($row['message'] ?? '—'))
           . '</pre></td>';
 
-        echo '<td data-label="' . esc_attr($T('Context', 'Contesto')) . '" class="custausu-support-diagnostics-logtable__context"><pre>'
+        echo '<td data-label="' . esc_attr(__('Context', 'custom-auth-suite')) . '" class="custausu-support-diagnostics-logtable__context"><pre>'
           . esc_html((string)($row['context'] ?? '—'))
           . '</pre></td>';
 
@@ -1071,24 +1069,15 @@ if (!function_exists('custausu_debug_support_diagnostics_settings_snapshot')) {
     $opt = get_option('custausu_global_settings', []);
     $opt = is_array($opt) ? $opt : [];
 
-    $default_lang = sanitize_key((string)($opt['routes_default_lang'] ?? ''));
-
-    if ($default_lang === '') {
-      if (function_exists('determine_locale')) {
-        $locale = (string)determine_locale();
-      } elseif (function_exists('get_locale')) {
-        $locale = (string)get_locale();
-      } else {
-        $locale = (string)get_option('WPLANG', 'en_US');
-      }
-
-      $locale = strtolower(str_replace('-', '_', trim($locale)));
-      $default_lang = sanitize_key((string)strtok($locale, '_'));
+    // Free is strictly WordPress Site Language, never Polylang / legacy route namespace.
+    $locale = function_exists('get_locale') ? (string) get_locale() : '';
+    if ($locale === '' && function_exists('determine_locale')) {
+      $locale = (string) determine_locale();
     }
-
-    if (!in_array($default_lang, ['en', 'it'], true)) {
-      $default_lang = 'en';
-    }
+    if ($locale === '') { $locale = (string) get_option('WPLANG', 'en_US'); }
+    $locale = strtolower(str_replace('-', '_', trim($locale)));
+    $default_lang = sanitize_key((string) strtok($locale, '_'));
+    if (!preg_match('/^[a-z]{2,12}$/', $default_lang)) { $default_lang = 'en'; }
 
     $single_language_map = static function($value) use ($default_lang): array {
       $value = is_array($value) ? $value : [];
@@ -1147,6 +1136,9 @@ if (!function_exists('custausu_debug_support_diagnostics_settings_snapshot')) {
         'routes_default_lang' => $default_lang,
         'keep_data_on_uninstall' => !empty($opt['keep_data_on_uninstall']),
         'protected_paths_count' => $protected_paths_count,
+        'configuration_093' => function_exists('custausu_support_report_configuration_093_summary')
+          ? custausu_support_report_configuration_093_summary($opt)
+          : ['available' => false, 'reason' => 'summary_helper_unavailable'],
         'routes_paths_languages' => array_keys($routes_paths),
         'routes_page_ids_languages' => array_keys($routes_page_ids),
       ],

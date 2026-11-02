@@ -372,10 +372,16 @@
         '<h3>Custom Auth Suite™</h3>' +
         '<p></p>' +
         '<div class="custausu-rm-dismiss-modal__actions">' +
-          '<button type="button" class="button custausu-rm-dismiss-modal__cancel">Cancel</button>' +
-          '<button type="button" class="button button-primary custausu-rm-dismiss-modal__confirm">Hide for 3 days</button>' +
+          '<button type="button" class="button custausu-rm-dismiss-modal__cancel"></button>' +
+          '<button type="button" class="button button-primary custausu-rm-dismiss-modal__confirm"></button>' +
         '</div>' +
       '</div>';
+
+    var rmI18n = window.CUSTAUSU_RM_I18N || {};
+    var rmCancel = modal.querySelector('.custausu-rm-dismiss-modal__cancel');
+    var rmConfirm = modal.querySelector('.custausu-rm-dismiss-modal__confirm');
+    if (rmCancel) rmCancel.textContent = rmI18n.cancel || '';
+    if (rmConfirm) rmConfirm.textContent = rmI18n.hide_for_3_days || '';
 
     document.body.appendChild(modal);
     return modal;

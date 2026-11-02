@@ -47,11 +47,11 @@ if (!function_exists('custausu_admin_handle_test_email_ajax')) {
     $T = 'custausu_admin_email_tools_t';
 
     if (!current_user_can('manage_options')) {
-      wp_send_json_error($T('Forbidden.', 'Non autorizzato.'), 403);
+      wp_send_json_error(__('Forbidden.', 'custom-auth-suite'), 403);
     }
 
     if (false === check_ajax_referer('custausu_send_test_email', 'nonce', false)) {
-      wp_send_json_error($T('Invalid security token.', 'Token di sicurezza non valido.'), 400);
+      wp_send_json_error(__('Invalid security token.', 'custom-auth-suite'), 400);
     }
 
     $to = isset($_POST['to']) && is_string($_POST['to'])
@@ -80,11 +80,11 @@ if (!function_exists('custausu_admin_handle_test_email_ajax')) {
     }
 
     if ($to === '' || !is_email($to)) {
-      wp_send_json_error($T('Invalid email address.', 'Indirizzo email non valido.'), 400);
+      wp_send_json_error(__('Invalid email address.', 'custom-auth-suite'), 400);
     }
 
     if ($subject === '' || $body === '') {
-      wp_send_json_error($T('Subject or email body is missing.', 'Oggetto o corpo email mancante.'), 400);
+      wp_send_json_error(__('Subject or email body is missing.', 'custom-auth-suite'), 400);
     }
 
     $wrap_bg = (
@@ -218,7 +218,7 @@ if (!function_exists('custausu_admin_handle_test_email_ajax')) {
 
       $msg = $mail_error_message !== ''
         ? $mail_error_message
-        : $T('wp_mail failed to send the test email.', 'wp_mail non è riuscito a inviare l’email di test.');
+        : __('wp_mail failed to send the test email.', 'custom-auth-suite');
 
       wp_send_json_error($msg, 500);
     }

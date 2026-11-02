@@ -223,8 +223,8 @@ if (!function_exists('custausu_compatibility_plugin_catalog')) {
         ],
         'message_en' => 'Multilingual plugin detected.',
         'message_it' => 'Plugin multilingua rilevato.',
-        'recommendation_en' => 'Confirm CAS login/register/lost-password routes for every active language.',
-        'recommendation_it' => 'Conferma route CAS login/registrazione/recupero password per ogni lingua attiva.',
+        'recommendation_en' => 'CAS Free follows WordPress Site Language. Polylang route integration is available in Advanced and Premium.',
+        'recommendation_it' => 'CAS Free segue la Lingua del sito di WordPress. L’integrazione delle route Polylang è disponibile in Advanced e Premium.',
       ],
       [
         'category' => 'membership',
@@ -709,35 +709,35 @@ if (!function_exists('custausu_compatibility_collect_auth_paths')) {
   function custausu_compatibility_collect_auth_paths(): array {
     $opt = get_option('custausu_global_settings', []);
     $opt = is_array($opt) ? $opt : [];
-
+    $site_lang = function_exists('custausu_wordpress_site_language_slug')
+      ? custausu_wordpress_site_language_slug()
+      : 'en';
+    $route_lang = function_exists('custausu_route_storage_language')
+      ? custausu_route_storage_language($opt, $site_lang)
+      : $site_lang;
+    if ($route_lang === '') {
+      $route_lang = $site_lang !== '' ? $site_lang : 'en';
+    }
     $paths = [];
-
     $routes_paths = is_array($opt['routes_paths'] ?? null) ? $opt['routes_paths'] : [];
-    foreach ($routes_paths as $lang_routes) {
-      if (!is_array($lang_routes)) continue;
-
-      foreach ($lang_routes as $route_path) {
-        $p = custausu_compatibility_normalize_path($route_path);
-        if ($p !== '') $paths[] = $p;
-      }
+    $lang_routes = is_array($routes_paths[$route_lang] ?? null) ? $routes_paths[$route_lang] : [];
+    foreach ($lang_routes as $route_path) {
+      $route_path = function_exists('custausu_multisite_scope_current_site_path')
+        ? custausu_multisite_scope_current_site_path((string) $route_path)
+        : (string) $route_path;
+      $p = custausu_compatibility_normalize_path($route_path);
+      if ($p !== '') $paths[] = $p;
     }
-
     $routes_ids = is_array($opt['routes_page_ids'] ?? null) ? $opt['routes_page_ids'] : [];
-    foreach ($routes_ids as $lang_routes) {
-      if (!is_array($lang_routes)) continue;
-
-      foreach ($lang_routes as $page_id) {
-        $page_id = (int) $page_id;
-        if ($page_id <= 0) continue;
-
-        $permalink = get_permalink($page_id);
-        if (!is_string($permalink) || $permalink === '') continue;
-
-        $p = custausu_compatibility_normalize_path($permalink);
-        if ($p !== '') $paths[] = $p;
-      }
+    $lang_ids = is_array($routes_ids[$route_lang] ?? null) ? $routes_ids[$route_lang] : [];
+    foreach ($lang_ids as $page_id) {
+      $page_id = (int)$page_id;
+      if ($page_id <= 0) continue;
+      $permalink = get_permalink($page_id);
+      if (!is_string($permalink) || $permalink === '') continue;
+      $p = custausu_compatibility_normalize_path($permalink);
+      if ($p !== '') $paths[] = $p;
     }
-
     return array_values(array_unique($paths));
   }
 }
@@ -752,6 +752,9 @@ if (!function_exists('custausu_compatibility_collect_protected_paths')) {
     $paths = [];
 
     foreach ((array)$tokens as $token) {
+      $token = function_exists('custausu_multisite_scope_current_site_path')
+        ? custausu_multisite_scope_current_site_path((string) $token)
+        : (string) $token;
       $p = custausu_compatibility_normalize_path($token);
       if ($p !== '') $paths[] = $p;
     }
@@ -842,13 +845,16 @@ if (!function_exists('custausu_compatibility_setup_context')) {
     $opt = get_option('custausu_global_settings', []);
     $opt = is_array($opt) ? $opt : [];
 
-    $lang = sanitize_key((string)($opt['routes_default_lang'] ?? ''));
-    if ($lang === '') {
-      $site_locale = (string) get_option('WPLANG');
-      if ($site_locale === '') $site_locale = 'en_US';
-      $lang = sanitize_key(strtolower(explode('_', $site_locale)[0] ?? 'en'));
+    $site_lang = function_exists('custausu_wordpress_site_language_slug')
+      ? custausu_wordpress_site_language_slug()
+      : 'en';
+    $route_lang = function_exists('custausu_route_storage_language')
+      ? custausu_route_storage_language($opt, $site_lang)
+      : $site_lang;
+    if ($route_lang === '') {
+      $route_lang = $site_lang !== '' ? $site_lang : 'en';
     }
-    $langs = [$lang ?: 'en'];
+    $langs = [$route_lang];
 
     $required_route_keys = ['login', 'register', 'lostpassword', 'lostpassword_confirm'];
     $routes_paths = is_array($opt['routes_paths'] ?? null) ? $opt['routes_paths'] : [];

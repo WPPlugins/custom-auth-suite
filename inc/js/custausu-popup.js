@@ -18,21 +18,10 @@ document.addEventListener("DOMContentLoaded", function () {
   const IS_IT = (String(LANG).toLowerCase() === 'it');
 
   const i18n = cfg.i18n || {};
-  const msgVerified = IS_IT
-    ? (i18n.emailVerifiedIt || "✅ Grazie! La tua email è stata verificata")
-    : (i18n.emailVerifiedEn || "✅ Thanks! Your email is now verified");
-
-  const msgRegistration = IS_IT
-    ? (i18n.registrationDoneIt || "✅ Registrazione completata!<br />Controlla la tua email per confermare l'account.")
-    : (i18n.registrationDoneEn || "✅ Registration successful!<br />Check your inbox to confirm your account.");
-
-  const msgInvalid = IS_IT
-    ? (i18n.emailInvalidIt || "⚠️ Questo link di verifica non è più valido.<br />Richiedi un nuovo link oppure usa il link contenuto nell’email di conferma più recente.")
-    : (i18n.emailInvalidEn || "⚠️ This verification link is no longer valid.<br />Request a new link or use the link in the most recent confirmation email.");
-
-  const msgExpired = IS_IT
-    ? (i18n.emailExpiredIt || "⚠️ Questo link di verifica è scaduto.<br />Richiedi un nuovo link oppure usa il link contenuto nell’email di conferma più recente.")
-    : (i18n.emailExpiredEn || "⚠️ This verification link has expired.<br />Request a new link or use the link in the most recent confirmation email.");
+  const msgVerified = String(i18n.emailVerified || "");
+  const msgRegistration = String(i18n.registrationDone || "");
+  const msgInvalid = String(i18n.emailInvalid || "");
+  const msgExpired = String(i18n.emailExpired || "");
 
   function showPopup(message, duration) {
     dbg('showPopup', { message: String(message).slice(0, 120) });

@@ -109,7 +109,7 @@
     }
 
     var originalText = runBtn.textContent;
-    var loadingText = cfg.running_label || 'Checking...';
+    var loadingText = cfg.running_label || '';
 
     runBtn.disabled = true;
     runBtn.classList.add('is-disabled');
@@ -119,6 +119,7 @@
     var fd = new FormData();
     fd.append('action', 'custausu_health_check');
     fd.append('nonce', nonce);
+    fd.append('_locale', 'user');
 
     fetch(ajaxUrl, {
       method: 'POST',
@@ -153,7 +154,7 @@
         }, 60);
       })
       .catch(function () {
-        alert(cfg.error_label || cfg.network_error_label || 'Health check failed');
+        alert(cfg.error_label || cfg.network_error_label || '');
 
         runBtn.disabled = false;
         runBtn.classList.remove('is-disabled');

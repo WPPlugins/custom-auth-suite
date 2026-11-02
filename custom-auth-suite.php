@@ -2,12 +2,13 @@
 /**
  * Plugin Name: Custom Auth Suite™
  * Description: Custom Auth Suite creates custom login, registration, password reset and email verification flows with protected paths and optional assisted support.
- * Version: 0.9.2
+ * Version: 0.9.3
  * Requires at least: 6.4
  * Requires PHP: 8.1
  * Author: DevDorado
  * Author URI:        https://customauthsuite.com
  * Text Domain: custom-auth-suite
+ * Domain Path: /languages
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
@@ -18,7 +19,7 @@ if (!defined('WPINC')) { die; }
 // Plugin bootstrap
 // ================================
 if (!defined('CUSTAUSU_VERSION')) {
-  define('CUSTAUSU_VERSION', '0.9.2');
+  define('CUSTAUSU_VERSION', '0.9.3');
 
 /**
  * Migrate pre-prefix-cleanup local option names to the current custausu_* keys.
@@ -93,6 +94,8 @@ if (file_exists(CUSTAUSU_PLUGIN_DIR . 'cas-build.php')) {
   require_once CUSTAUSU_PLUGIN_DIR . 'cas-build.php';
 }
 
+require_once CUSTAUSU_PLUGIN_DIR . 'inc/core/gettext-foundation.php';
+
 // Core
 require_once CUSTAUSU_PLUGIN_DIR . 'inc/core/edition.php';
 
@@ -101,6 +104,7 @@ if (function_exists('custausu_edition_bootstrap')) {
 }
 
 require_once CUSTAUSU_PLUGIN_DIR . 'inc/core/assets.php';
+require_once CUSTAUSU_PLUGIN_DIR . 'inc/core/multisite-context.php';
 require_once CUSTAUSU_PLUGIN_DIR . 'inc/core/doctor-warning-ack.php';
 
 // Shared core
@@ -109,6 +113,7 @@ require_once CUSTAUSU_PLUGIN_DIR . 'inc/shared/support-diagnostics-core.php';
 require_once CUSTAUSU_PLUGIN_DIR . 'inc/shared/support-diagnostics-client-revoke.php';
 require_once CUSTAUSU_PLUGIN_DIR . 'inc/core/remote-messages.php';
 require_once CUSTAUSU_PLUGIN_DIR . 'inc/core/remote-messages-placements.php';
+require_once CUSTAUSU_PLUGIN_DIR . 'inc/core/language-context.php';
 require_once CUSTAUSU_PLUGIN_DIR . 'inc/core/auth-pages.php';
 require_once CUSTAUSU_PLUGIN_DIR . 'inc/shared/config.php';
 require_once CUSTAUSU_PLUGIN_DIR . 'inc/shared/settings.php';
@@ -376,6 +381,38 @@ if (!function_exists('custausu_auth_theme_saved_colors')) {
 }
 
 
+if (!function_exists('custausu_auth_theme_saved_css_colors')) {
+  function custausu_auth_theme_saved_css_colors(): array {
+    $colors = custausu_auth_theme_saved_colors();
+    $opt = get_option('custausu_global_settings', []);
+    $alpha = is_array($opt) && isset($opt['auth_theme_alpha']) && is_array($opt['auth_theme_alpha'])
+      ? $opt['auth_theme_alpha'] : [];
+
+    foreach ($colors as $key => $hex) {
+      $opacity = $alpha[$key] ?? 100;
+      if (!is_scalar($opacity) || !preg_match('/^(?:100|[0-9]{1,2})$/D', (string) $opacity)) {
+        $opacity = 100;
+      }
+      $opacity = (int) $opacity;
+      if ($opacity >= 100) {
+        continue;
+      }
+      $digits = ltrim($hex, '#');
+      if (strlen($digits) === 3) {
+        $digits = $digits[0] . $digits[0] . $digits[1] . $digits[1] . $digits[2] . $digits[2];
+      }
+      $colors[$key] = sprintf(
+        'rgba(%d,%d,%d,%.2f)',
+        hexdec(substr($digits, 0, 2)),
+        hexdec(substr($digits, 2, 2)),
+        hexdec(substr($digits, 4, 2)),
+        $opacity / 100
+      );
+    }
+    return $colors;
+  }
+}
+
 if (!function_exists('custausu_auth_theme_saved_sizes')) {
   function custausu_auth_theme_saved_sizes(): array {
     $opt = get_option('custausu_global_settings', []);
@@ -424,7 +461,7 @@ if (!function_exists('custausu_auth_theme_saved_sizes')) {
 
 if (!function_exists('custausu_auth_theme_inline_css')) {
   function custausu_auth_theme_inline_css(): string {
-    $colors = custausu_auth_theme_saved_colors();
+    $colors = custausu_auth_theme_saved_css_colors();
     $sizes  = function_exists('custausu_auth_theme_saved_sizes') ? custausu_auth_theme_saved_sizes() : [];
 
     if (empty($colors) && empty($sizes)) {
@@ -435,8 +472,8 @@ if (!function_exists('custausu_auth_theme_inline_css')) {
     $scope = 'body.custausu-auth-template';
 
     if (!empty($colors['page_bg'])) {
-      $css[] = $scope . ' { background-color:' . $colors['page_bg'] . ' !important; }';
-      $css[] = $scope . ' .wp-site-blocks { background-color:' . $colors['page_bg'] . ' !important; }';
+      $css[] = $scope . ' { background-color:' . $colors['page_bg'] . '; }';
+      $css[] = $scope . ' .wp-site-blocks { background-color:' . $colors['page_bg'] . '; }';
     }
 
     $box_selectors = $scope . ' .login-container, ' .
@@ -447,15 +484,15 @@ if (!function_exists('custausu_auth_theme_inline_css')) {
     $box_rules = [];
 
     if (!empty($colors['box_bg'])) {
-      $box_rules[] = 'background:' . $colors['box_bg'] . ' !important';
+      $box_rules[] = 'background:' . $colors['box_bg'] . '';
     }
 
     if (!empty($colors['box_border'])) {
-      $box_rules[] = 'border-color:' . $colors['box_border'] . ' !important';
+      $box_rules[] = 'border-color:' . $colors['box_border'] . '';
     }
 
     if (!empty($colors['text_color'])) {
-      $box_rules[] = 'color:' . $colors['text_color'] . ' !important';
+      $box_rules[] = 'color:' . $colors['text_color'] . '';
     }
 
     if (!empty($box_rules)) {
@@ -463,34 +500,34 @@ if (!function_exists('custausu_auth_theme_inline_css')) {
     }
 
     if (!empty($colors['title_color'])) {
-      $css[] = $scope . ' :where(.login-container h1,.login-container h2,.login-container h3,.login-container h4,.register-container h1,.register-container h2,.register-container h3,.register-container h4,.lostpassword-container h1,.lostpassword-container h2,.lostpassword-container h3,.lostpassword-container h4,.reset-confirm-wrapper h1,.reset-confirm-wrapper h2,.reset-confirm-wrapper h3,.reset-confirm-wrapper h4) { color:' . $colors['title_color'] . ' !important; }';
+      $css[] = $scope . ' :where(.login-container h1,.login-container h2,.login-container h3,.login-container h4,.register-container h1,.register-container h2,.register-container h3,.register-container h4,.lostpassword-container h1,.lostpassword-container h2,.lostpassword-container h3,.lostpassword-container h4,.reset-confirm-wrapper h1,.reset-confirm-wrapper h2,.reset-confirm-wrapper h3,.reset-confirm-wrapper h4) { color:' . $colors['title_color'] . '; }';
     }
 
     if (!empty($colors['text_color'])) {
-      $css[] = $scope . ' :where(.login-container p,.login-container label,.register-container p,.register-container label,.lostpassword-container p,.lostpassword-container label,.reset-confirm-wrapper p,.reset-confirm-wrapper label,.errors,.reset-error,.errors-resetpsw) { color:' . $colors['text_color'] . ' !important; }';
+      $css[] = $scope . ' :where(.login-container p,.login-container h4,.login-container label,.register-container p,.register-container label,.lostpassword-container p,.lostpassword-container label,.reset-confirm-wrapper p,.reset-confirm-wrapper label,.errors,.reset-error,.errors-resetpsw) { color:' . $colors['text_color'] . '; }';
     }
 
     if (!empty($colors['link_color'])) {
-      $css[] = $scope . ' :where(.login-container a,.register-container a,.lostpassword-container a,.reset-confirm-wrapper a) { color:' . $colors['link_color'] . ' !important; }';
+      $css[] = $scope . ' :is(.login-container a,.register-container a,.lostpassword-container a,.reset-confirm-wrapper a) { color:' . $colors['link_color'] . '; }';
     }
 
     if (!empty($colors['button_bg']) || !empty($colors['button_text'])) {
       $btn_rules = [];
 
       if (!empty($colors['button_bg'])) {
-        $btn_rules[] = 'background:' . $colors['button_bg'] . ' !important';
-        $btn_rules[] = 'border-color:' . $colors['button_bg'] . ' !important';
+        $btn_rules[] = 'background:' . $colors['button_bg'] . '';
+        $btn_rules[] = 'border-color:' . $colors['button_bg'] . '';
       }
 
       if (!empty($colors['button_text'])) {
-        $btn_rules[] = 'color:' . $colors['button_text'] . ' !important';
+        $btn_rules[] = 'color:' . $colors['button_text'] . '';
       }
 
-      $css[] = $scope . ' :where(.login-container button[type="submit"],.login-container input[type="submit"],.register-container button[type="submit"],.register-container input[type="submit"],.lostpassword-container button[type="submit"],.lostpassword-container input[type="submit"],.reset-confirm-wrapper button[type="submit"],.reset-confirm-wrapper input[type="submit"],.reset-confirm-wrapper .back-login) { ' . implode(';', $btn_rules) . '; }';
+      $css[] = $scope . ' :is(.login-container button[type="submit"],.login-container input[type="submit"],.register-container button[type="submit"],.register-container input[type="submit"],.lostpassword-container button[type="submit"],.lostpassword-container input[type="submit"],.reset-confirm-wrapper button[type="submit"],.reset-confirm-wrapper input[type="submit"],.reset-confirm-wrapper .back-login) { ' . implode(';', $btn_rules) . '; }';
     }
 
     if (!empty($colors['input_border'])) {
-      $css[] = $scope . ' :where(.login-container input,.register-container input,.lostpassword-container input,.reset-confirm-wrapper input) { border-color:' . $colors['input_border'] . ' !important; }';
+      $css[] = $scope . ' :is(.login-container input,.register-container input,.lostpassword-container input,.reset-confirm-wrapper input) { border-color:' . $colors['input_border'] . '; }';
     }
 
     // Auth Customizer typography sizes.
@@ -510,11 +547,11 @@ if (!function_exists('custausu_auth_theme_inline_css')) {
     ]);
 
     if (!empty($sizes['title_font_size'])) {
-      $css[] = $auth_title_selectors . ' { font-size:' . absint($sizes['title_font_size']) . 'px !important; line-height:1.12 !important; }';
+      $css[] = $auth_title_selectors . ' { font-size:' . absint($sizes['title_font_size']) . 'px; line-height:1.12; }';
     }
 
     if (!empty($sizes['field_label_font_size'])) {
-      $css[] = $scope . ' :where(.login-container form label,.register-container form label,.lostpassword-container form label,.lost-password-container form label,.reset-confirm-wrapper form label) { font-size:' . absint($sizes['field_label_font_size']) . 'px !important; }';
+      $css[] = $scope . ' :is(.login-container form label,.register-container form label,.lostpassword-container form label,.lost-password-container form label,.reset-confirm-wrapper form label) { font-size:' . absint($sizes['field_label_font_size']) . 'px; }';
     }
 
     $auth_body_selectors = implode(',', [
@@ -534,11 +571,12 @@ if (!function_exists('custausu_auth_theme_inline_css')) {
     ]);
 
     if (!empty($sizes['body_font_size'])) {
-      $css[] = $auth_body_selectors . ' { font-size:' . absint($sizes['body_font_size']) . 'px !important; }';
+      $css[] = $scope . ' .register-container { --custausu-auth-body-font-size:' . absint($sizes['body_font_size']) . 'px; }';
+      $css[] = $auth_body_selectors . ' { font-size:' . absint($sizes['body_font_size']) . 'px; }';
     }
 
     if (!empty($sizes['button_font_size'])) {
-      $css[] = $scope . ' :where(.login-container button[type="submit"],.login-container input[type="submit"],.register-container button[type="submit"],.register-container input[type="submit"],.lostpassword-container button[type="submit"],.lostpassword-container input[type="submit"],.lost-password-container button[type="submit"],.lost-password-container input[type="submit"],.reset-confirm-wrapper button[type="submit"],.reset-confirm-wrapper input[type="submit"],.reset-confirm-wrapper .back-login) { font-size:' . absint($sizes['button_font_size']) . 'px !important; }';
+      $css[] = $scope . ' :is(.login-container button[type="submit"],.login-container input[type="submit"],.register-container button[type="submit"],.register-container input[type="submit"],.lostpassword-container button[type="submit"],.lostpassword-container input[type="submit"],.lost-password-container button[type="submit"],.lost-password-container input[type="submit"],.reset-confirm-wrapper button[type="submit"],.reset-confirm-wrapper input[type="submit"],.reset-confirm-wrapper .back-login) { font-size:' . absint($sizes['button_font_size']) . 'px; }';
     }
 
     return implode("\n", $css);
@@ -607,20 +645,22 @@ if ($custausu_should_load_popup) {
 }
 
     
-    // --- CSS template ---
-    wp_enqueue_style(
-        'custausu-templates',
-        CUSTAUSU_PLUGIN_URL . 'inc/css/custom-auth-suite.css',
-        [],
-        defined('CUSTAUSU_VERSION') ? constant('CUSTAUSU_VERSION') : '1.0.0'
-    );
+    if ($custausu_should_load_popup) {
+        // --- CSS template ---
+        wp_enqueue_style(
+            'custausu-templates',
+            CUSTAUSU_PLUGIN_URL . 'inc/css/custom-auth-suite.css',
+            [],
+            defined('CUSTAUSU_VERSION') ? constant('CUSTAUSU_VERSION') : '1.0.0'
+        );
 
-    if (function_exists('custausu_auth_theme_inline_css')) {
-        // CSS-safe string: dynamic colors/sizes are validated by the construction helpers.
-        $custausu_auth_theme_css_safe = custausu_auth_theme_inline_css();
+        if (function_exists('custausu_auth_theme_inline_css')) {
+            // CSS-safe string: dynamic colors/sizes are validated by the construction helpers.
+            $custausu_auth_theme_css_safe = custausu_auth_theme_inline_css();
 
-        if ($custausu_auth_theme_css_safe !== '') {
-            wp_add_inline_style('custausu-templates', $custausu_auth_theme_css_safe);
+            if ($custausu_auth_theme_css_safe !== '') {
+                wp_add_inline_style('custausu-templates', $custausu_auth_theme_css_safe);
+            }
         }
     }
 });
@@ -700,9 +740,19 @@ if (!function_exists('custausu_admin_new_user_notification_html')) {
     $name  = sanitize_text_field((string) ($user->first_name ?: $user->display_name ?: $user->user_login));
     $login = sanitize_user((string) $user->user_login, true);
 
-    $roles = (!empty($user->roles) && is_array($user->roles))
-      ? implode(', ', array_map('sanitize_key', $user->roles))
-      : 'subscriber';
+    $role_slugs = (!empty($user->roles) && is_array($user->roles))
+      ? array_map('sanitize_key', $user->roles)
+      : ['subscriber'];
+
+    $role_names  = wp_roles()->get_names();
+    $role_labels = [];
+
+    foreach ($role_slugs as $role_slug) {
+      $role_name = isset($role_names[$role_slug]) ? (string) $role_names[$role_slug] : $role_slug;
+      $role_labels[] = translate_user_role($role_name);
+    }
+
+    $roles = implode(', ', $role_labels);
 
     $registered_at = !empty($user->user_registered)
       ? get_date_from_gmt((string) $user->user_registered, 'Y-m-d H:i:s')
@@ -777,7 +827,7 @@ if (!function_exists('custausu_admin_new_user_notification_html')) {
           <tr>
             <td style="padding:18px 30px;background:#6b2bbf;color:#efe7ff;text-align:center;font-size:12px;line-height:1.5;">
               <strong style="color:#ffffff;">' . custausu_admin_new_user_notification_brand_html('#ffffff') . '</strong><br>
-              Simple. Necessary. Like water.
+              ' . esc_html__('Simple. Necessary. Like water.', 'custom-auth-suite') . '
             </td>
           </tr>
         </table>

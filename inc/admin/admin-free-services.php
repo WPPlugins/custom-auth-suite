@@ -104,15 +104,12 @@ if (!function_exists('custausu_admin_support_diagnostics_status_badge')) {
     }
 
     $label = match ($status) {
-      'active'          => $T('active', 'attivo'),
-      'expired'         => $T('expired', 'scaduto'),
-      'revoked'         => $T('revoked', 'revocato'),
-      'locally_revoked' => $T(
-        'locally revoked',
-        'revocato localmente'
-      ),
-      'invalid'         => $T('invalid', 'non valido'),
-      'none'            => $T('none', 'nessuno'),
+      'active'          => _x('active', 'masculine status label', 'custom-auth-suite'),
+      'expired'         => _x('expired', 'masculine status label', 'custom-auth-suite'),
+      'revoked'         => _x('revoked', 'masculine status label', 'custom-auth-suite'),
+      'locally_revoked' => __('locally revoked', 'custom-auth-suite'),
+      'invalid'         => _x('invalid', 'masculine status label', 'custom-auth-suite'),
+      'none'            => _x('none', 'masculine status label', 'custom-auth-suite'),
       default           => $status,
     };
 
@@ -127,13 +124,13 @@ if (!function_exists('custausu_admin_support_diagnostics_capability_label')) {
     $capability = sanitize_key($capability);
 
     $labels = [
-      'health_check'          => $T('Health Check snapshot', 'Snapshot controllo stato'),
-      'package_context_read' => $T('Installed package context', 'Contesto pacchetto installato'),
-      'rest_connectivity'    => $T('REST/API connectivity snapshot', 'Snapshot connettività REST/API'),
-      'settings_snapshot'    => $T('Sanitized settings snapshot', 'Snapshot impostazioni sanitizzato'),
-      'logs_read'            => $T('Runtime diagnostics log viewer', 'Visore log diagnostica runtime'),
-      'plugin_inventory'     => $T('Installed plugin inventory', 'Inventario plugin installati'),
-      'diagnostic_export'    => $T('Diagnostic export readiness', 'Preparazione export diagnostico'),
+      'health_check'          => __('Health Check snapshot', 'custom-auth-suite'),
+      'package_context_read' => __('Installed package context', 'custom-auth-suite'),
+      'rest_connectivity'    => __('REST/API connectivity snapshot', 'custom-auth-suite'),
+      'settings_snapshot'    => __('Sanitized settings snapshot', 'custom-auth-suite'),
+      'logs_read'            => __('Runtime diagnostics log viewer', 'custom-auth-suite'),
+      'plugin_inventory'     => __('Installed plugin inventory', 'custom-auth-suite'),
+      'diagnostic_export'    => __('Diagnostic export readiness', 'custom-auth-suite'),
     ];
 
     return $labels[$capability] ?? $capability;
@@ -145,35 +142,35 @@ if (!function_exists('custausu_admin_support_diagnostics_reason_label')) {
     $reason = sanitize_key($reason);
 
     $labels = [
-      'ok'                  => $T('Token valid.', 'Token valido.'),
-      'empty_token'         => $T('No token stored.', 'Nessun token salvato.'),
-      'malformed_token'     => $T('Malformed token.', 'Token malformato.'),
-      'decode_failed'       => $T('Token decode failed.', 'Decodifica token non riuscita.'),
-      'invalid_payload_json'=> $T('Invalid token payload.', 'Payload token non valido.'),
-      'openssl_unavailable' => $T('OpenSSL is not available.', 'OpenSSL non è disponibile.'),
-      'public_key_missing'  => $T('Support public key is missing in this build.', 'La chiave pubblica supporto manca in questa build.'),
-      'public_key_invalid'  => $T('Support public key is invalid.', 'La chiave pubblica supporto non è valida.'),
-      'signature_invalid'   => $T('Invalid token signature.', 'Firma token non valida.'),
-      'claims_invalid'      => $T('Invalid token claims.', 'Claims token non validi.'),
-      'claims_incomplete'   => $T('Incomplete token claims.', 'Claims token incompleti.'),
-      'scope_mismatch'      => $T('Token does not match this site.', 'Il token non corrisponde a questo sito.'),
-      'issued_in_future'    => $T('Token issue date is invalid.', 'La data emissione token non è valida.'),
-      'not_before'          => $T('Token is not valid yet.', 'Il token non è ancora valido.'),
-      'token_expired'       => $T('Token expired.', 'Token scaduto.'),
-      'duration_too_long'   => $T('Token duration is too long.', 'La durata del token è troppo lunga.'),
-      'invalid_token'       => $T('Invalid token.', 'Token non valido.'),
-      'locally_revoked'   => $T('Revoked locally.', 'Revocato localmente.'),
-      'token_too_long' => $T('Token is too long.', 'Il token è troppo lungo.'),
-      'jti_missing' => $T('Token identifier is missing.', 'Identificativo token mancante.'),
-      'revocation_url_missing' => $T('Revocation endpoint is missing.', 'Endpoint di revoca mancante.'),
-      'revocation_check_failed' => $T('Remote revocation check failed.', 'Controllo remoto revoca non riuscito.'),
-      'revocation_endpoint_invalid_response' => $T('Revocation endpoint returned an invalid response.', 'L’endpoint di revoca ha restituito una risposta non valida.'),
-      'revocation_endpoint_error' => $T('Revocation endpoint error.', 'Errore endpoint revoca.'),
-      'token_revoked_remote' => $T('Token has been revoked by CAS Support Desk.', 'Il token è stato revocato da CAS Support Desk.'),
-      'token_unknown_remote' => $T('Token is unknown to CAS Support Desk.', 'Il token non è riconosciuto da CAS Support Desk.'),
+      'ok'                  => __('Token valid.', 'custom-auth-suite'),
+      'empty_token'         => __('No token stored.', 'custom-auth-suite'),
+      'malformed_token'     => __('Malformed token.', 'custom-auth-suite'),
+      'decode_failed'       => __('Token decode failed.', 'custom-auth-suite'),
+      'invalid_payload_json'=> __('Invalid token payload.', 'custom-auth-suite'),
+      'openssl_unavailable' => __('OpenSSL is not available.', 'custom-auth-suite'),
+      'public_key_missing'  => __('Support public key is missing in this build.', 'custom-auth-suite'),
+      'public_key_invalid'  => __('Support public key is invalid.', 'custom-auth-suite'),
+      'signature_invalid'   => __('Invalid token signature.', 'custom-auth-suite'),
+      'claims_invalid'      => __('Invalid token claims.', 'custom-auth-suite'),
+      'claims_incomplete'   => __('Incomplete token claims.', 'custom-auth-suite'),
+      'scope_mismatch'      => __('Token does not match this site.', 'custom-auth-suite'),
+      'issued_in_future'    => __('Token issue date is invalid.', 'custom-auth-suite'),
+      'not_before'          => __('Token is not valid yet.', 'custom-auth-suite'),
+      'token_expired'       => __('Token expired.', 'custom-auth-suite'),
+      'duration_too_long'   => __('Token duration is too long.', 'custom-auth-suite'),
+      'invalid_token'       => __('Invalid token.', 'custom-auth-suite'),
+      'locally_revoked'   => __('Revoked locally.', 'custom-auth-suite'),
+      'token_too_long' => __('Token is too long.', 'custom-auth-suite'),
+      'jti_missing' => __('Token identifier is missing.', 'custom-auth-suite'),
+      'revocation_url_missing' => __('Revocation endpoint is missing.', 'custom-auth-suite'),
+      'revocation_check_failed' => __('Remote revocation check failed.', 'custom-auth-suite'),
+      'revocation_endpoint_invalid_response' => __('Revocation endpoint returned an invalid response.', 'custom-auth-suite'),
+      'revocation_endpoint_error' => __('Revocation endpoint error.', 'custom-auth-suite'),
+      'token_revoked_remote' => __('Token has been revoked by CAS Support Desk.', 'custom-auth-suite'),
+      'token_unknown_remote' => __('Token is unknown to CAS Support Desk.', 'custom-auth-suite'),
     ];
 
-    return $labels[$reason] ?? ($reason !== '' ? $reason : $T('Unknown.', 'Sconosciuto.'));
+    return $labels[$reason] ?? ($reason !== '' ? $reason : __('Unknown.', 'custom-auth-suite'));
   }
 }
 
@@ -806,6 +803,10 @@ if (!function_exists('custausu_admin_support_diagnostics_export_report_handle'))
       'locale'             => get_locale(),
     ];
 
+    $multisite_context = function_exists('custausu_multisite_context')
+      ? custausu_multisite_context()
+      : [];
+
     $plugin_inventory = (
       function_exists('custausu_support_diagnostics_can')
       && custausu_support_diagnostics_can('plugin_inventory')
@@ -840,6 +841,13 @@ if (!function_exists('custausu_admin_support_diagnostics_export_report_handle'))
 
     echo wp_kses( custausu_admin_support_diagnostics_report_table('Export summary', $summary), custausu_admin_allowed_output_html() );
     echo wp_kses( custausu_admin_support_diagnostics_report_table('WordPress environment', $environment), custausu_admin_allowed_output_html() );
+
+    if ($multisite_context !== []) {
+      echo wp_kses(
+        custausu_admin_support_diagnostics_report_table(__('WordPress Multisite', 'custom-auth-suite'), $multisite_context),
+        custausu_admin_allowed_output_html()
+      );
+    }
 
     if (
       $plugin_inventory !== []
@@ -1423,19 +1431,16 @@ if (!function_exists('custausu_admin_render_support_diagnostics_rows')) {
     echo '<tr class="custausu-support-diagnostics-row">';
     echo '<td colspan="2" class="custausu-support-diagnostics-cell">';
     echo '<h3 class="custausu-support-diagnostics-section-title">'
-      . esc_html($T('Remote support diagnostics', 'Diagnostica supporto remoto'))
+      . esc_html(__('Remote support diagnostics', 'custom-auth-suite'))
       . '</h3>';
 
     echo '<div class="custausu-support-diagnostics-box">';
 
     echo '<div class="custausu-support-diagnostics-head">';
     echo '<div>';
-    echo '<strong>' . esc_html($T('Temporary support access', 'Accesso temporaneo supporto')) . '</strong>';
+    echo '<strong>' . esc_html(__('Temporary support access', 'custom-auth-suite')) . '</strong>';
     echo '<p class="description custausu-support-diagnostics-note">'
-      . esc_html($T(
-        'This ticket-based Remote Support Diagnostics session is separate from the Doctor Assisted Support opt-in. It can only be enabled by manually applying a valid signed token generated after customer consent in a CAS Support Desk ticket.',
-        'Questa sessione di Diagnostica Remota collegata al ticket è separata dall’opt-in Supporto Assistito Doctor. Può essere attivata solo applicando manualmente un token firmato valido, generato dopo il consenso cliente in un ticket CAS Support Desk.'
-      ))
+      . esc_html(__('This ticket-based Remote Support Diagnostics session is separate from the Doctor Assisted Support opt-in. It can only be enabled by manually applying a valid signed token generated after customer consent in a CAS Support Desk ticket.', 'custom-auth-suite'))
       . '</p>';
     echo '</div>';
     echo wp_kses( '<div>' . custausu_admin_support_diagnostics_status_badge($status, $T) . '</div>', custausu_admin_allowed_output_html() );
@@ -1443,31 +1448,22 @@ if (!function_exists('custausu_admin_render_support_diagnostics_rows')) {
 
     if (!$has_public_key) {
       echo '<div class="custausu-support-diagnostics-warning">';
-      echo esc_html($T(
-        'Support diagnostics public key is not configured in this build.',
-        'La chiave pubblica per la diagnostica supporto non è configurata in questa build.'
-      ));
+      echo esc_html(__('Support diagnostics public key is not configured in this build.', 'custom-auth-suite'));
       echo '</div>';
     }
 
     if ($is_requested_by_url && !$is_active_support) {
       echo '<div class="custausu-support-diagnostics-warning">';
-      echo '<strong>' . esc_html($T(
-        'Diagnostics are preview until a valid ticket-based support token is applied.',
-        'La diagnostica resta bloccata finché non viene applicato un token supporto valido collegato a un ticket.'
-      )) . '</strong>';
+      echo '<strong>' . esc_html(__('Diagnostics are preview until a valid ticket-based support token is applied.', 'custom-auth-suite')) . '</strong>';
       echo '<p class="description">'
-        . esc_html($T(
-          'The support link only opens this token form. It does not authorize access, does not enable logs, and does not expose diagnostics without a signed token.',
-          'Il link supporto apre solo questo form token. Non autorizza l’accesso, non abilita i log e non espone diagnostiche senza un token firmato.'
-        ))
+        . esc_html(__('The support link only opens this token form. It does not authorize access, does not enable logs, and does not expose diagnostics without a signed token.', 'custom-auth-suite'))
         . '</p>';
       echo '</div>';
     }
 
     if ($status === 'active' && $can_view_diagnostics) {
       echo '<div class="custausu-support-diagnostics-active-panel">';
-      echo '<p><strong>' . esc_html($T('Remote support is active.', 'Supporto remoto attivo.')) . '</strong></p>';
+      echo '<p><strong>' . esc_html(__('Remote support is active.', 'custom-auth-suite')) . '</strong></p>';
 
       if (!empty($state['label'])) {
         echo '<p class="description"><strong>Label:</strong> ' . esc_html((string)$state['label']) . '</p>';
@@ -1478,7 +1474,7 @@ if (!function_exists('custausu_admin_render_support_diagnostics_rows')) {
       }
 
       if (!empty($state['expires_at'])) {
-        echo '<p class="description"><strong>' . esc_html($T('Expires at', 'Scade il')) . ':</strong> '
+        echo '<p class="description"><strong>' . esc_html(__('Expires at', 'custom-auth-suite')) . ':</strong> '
           . esc_html((string)$state['expires_at'])
           . ' UTC</p>';
       }
@@ -1488,7 +1484,7 @@ if (!function_exists('custausu_admin_render_support_diagnostics_rows')) {
       }
 
       if (!empty($capabilities)) {
-        echo '<p class="description"><strong>' . esc_html($T('Allowed diagnostics', 'Diagnostiche consentite')) . ':</strong></p>';
+        echo '<p class="description"><strong>' . esc_html(__('Allowed diagnostics', 'custom-auth-suite')) . ':</strong></p>';
         echo '<div class="custausu-support-diagnostics-capabilities">';
 
         foreach ($capabilities as $capability) {
@@ -1508,15 +1504,12 @@ if (!function_exists('custausu_admin_render_support_diagnostics_rows')) {
 
         echo '<p class="custausu-support-diagnostics-export-actions">';
         echo '<a class="button button-primary" href="' . esc_url($report_url) . '">'
-          . esc_html($T('Download readable diagnostic report', 'Scarica report diagnostico leggibile'))
+          . esc_html(__('Download readable diagnostic report', 'custom-auth-suite'))
           . '</a>';
         echo '</p>';
 
         echo '<p class="description">'
-          . esc_html($T(
-            'Exports sanitized diagnostics, runtime logs and selected support snapshots as a readable HTML report.',
-            'Esporta diagnostica sanitizzata, log runtime e snapshot supporto selezionati in un report HTML leggibile.'
-          ))
+          . esc_html(__('Exports sanitized diagnostics, runtime logs and selected support snapshots as a readable HTML report.', 'custom-auth-suite'))
           . '</p>';
       }
 
@@ -1527,15 +1520,9 @@ if (!function_exists('custausu_admin_render_support_diagnostics_rows')) {
       }
     } elseif ($status === 'active' && !$can_view_diagnostics) {
       echo '<div class="custausu-support-diagnostics-warning">';
-      echo '<strong>' . esc_html($T(
-        'Remote support diagnostics are active for a support session.',
-        'La diagnostica supporto remoto è attiva per una sessione di supporto.'
-      )) . '</strong>';
+      echo '<strong>' . esc_html(__('Remote support diagnostics are active for a support session.', 'custom-auth-suite')) . '</strong>';
       echo '<p class="description">'
-        . esc_html($T(
-          'Details, runtime logs and token removal are hidden from this admin session.',
-          'Dettagli, log runtime e rimozione token sono nascosti da questa sessione admin.'
-        ))
+        . esc_html(__('Details, runtime logs and token removal are hidden from this admin session.', 'custom-auth-suite'))
         . '</p>';
       echo '</div>';
     } elseif ($reason !== '') {
@@ -1547,14 +1534,11 @@ if (!function_exists('custausu_admin_render_support_diagnostics_rows')) {
     if (!$is_requested_by_url || $is_active_support || in_array($status, ['active', 'expired'], true)) {
     echo '<div class="custausu-support-diagnostics-identifiers">';
     echo '<p class="description"><strong>'
-      . esc_html($T('Ticket-based diagnostics only', 'Diagnostica solo tramite ticket'))
+      . esc_html(__('Ticket-based diagnostics only', 'custom-auth-suite'))
       . '</strong></p>';
 
     echo '<p class="description">'
-      . esc_html($T(
-        'Support identifiers are not displayed in this panel. CAS Support Desk generates scoped signed tokens from the ticket data after customer consent.',
-        'Gli identificatori di supporto non vengono mostrati in questo pannello. CAS Support Desk genera token firmati e limitati usando i dati del ticket dopo il consenso del cliente.'
-      ))
+      . esc_html(__('Support identifiers are not displayed in this panel. CAS Support Desk generates scoped signed tokens from the ticket data after customer consent.', 'custom-auth-suite'))
       . '</p>';
     echo '</div>';
     }
@@ -1570,20 +1554,17 @@ if (!function_exists('custausu_admin_render_support_diagnostics_rows')) {
       echo '<div class="custausu-support-diagnostics-token-entry">';
 
       echo '<label for="custausu_support_diagnostics_token"><strong>'
-        . esc_html($T('Ticket-based support token', 'Token supporto collegato a ticket'))
+        . esc_html(__('Ticket-based support token', 'custom-auth-suite'))
         . '</strong></label>';
 
       echo '<textarea id="custausu_support_diagnostics_token" name="custausu_support_diagnostics_token" rows="4" class="large-text code" required placeholder="'
-        . esc_attr($T(
-          'Paste the full signed token copied from CAS Support Desk. The Diagnostics URL only opens this panel; it does not contain the token for security reasons.',
-          'Incolla il token firmato completo copiato da CAS Support Desk. La Diagnostics URL apre solo questo pannello; per sicurezza non contiene il token.'
-        ))
+        . esc_attr(__('Paste the full signed token copied from CAS Support Desk. The Diagnostics URL only opens this panel; it does not contain the token for security reasons.', 'custom-auth-suite'))
         . '"></textarea>';
 
       echo '<div class="custausu-support-diagnostics-actions">';
 
       echo '<button type="submit" name="do" value="apply" class="button button-primary">'
-        . esc_html($T('Activate ticket diagnostics', 'Attiva diagnostica ticket'))
+        . esc_html(__('Activate ticket diagnostics', 'custom-auth-suite'))
         . '</button>';
 
       echo '</div>';
@@ -1596,17 +1577,11 @@ if (!function_exists('custausu_admin_render_support_diagnostics_rows')) {
 
         echo '<div class="custausu-support-diagnostics-confirmation" role="alert">';
         echo '<p><strong>'
-          . esc_html($T(
-            'Confirm termination and local revocation',
-            'Conferma termine e revoca locale'
-          ))
+          . esc_html(__('Confirm termination and local revocation', 'custom-auth-suite'))
           . '</strong></p>';
 
         echo '<p class="description">'
-          . esc_html($T(
-            'This immediately ends the local diagnostic session, removes its runtime logs and prevents this token from being used again on this site.',
-            'Questa operazione termina immediatamente la sessione diagnostica locale, rimuove i relativi log runtime e impedisce che questo token venga riutilizzato su questo sito.'
-          ))
+          . esc_html(__('This immediately ends the local diagnostic session, removes its runtime logs and prevents this token from being used again on this site.', 'custom-auth-suite'))
           . '</p>';
 
         echo '<input type="hidden" name="custausu_support_diagnostics_confirmation" value="'
@@ -1621,34 +1596,25 @@ if (!function_exists('custausu_admin_render_support_diagnostics_rows')) {
         echo '<div class="custausu-support-diagnostics-confirmation-actions">';
 
         echo '<button type="submit" name="do" value="clear_cancel" class="button" formnovalidate>'
-          . esc_html($T('Cancel', 'Annulla'))
+          . esc_html(__('Cancel', 'custom-auth-suite'))
           . '</button>';
 
         echo '<button type="submit" name="do" value="clear_confirm" class="button custausu-support-diagnostics-final-revoke" formnovalidate>'
-          . esc_html($T(
-            'Confirm end and revoke',
-            'Conferma termine e revoca'
-          ))
+          . esc_html(__('Confirm end and revoke', 'custom-auth-suite'))
           . '</button>';
 
         echo '</div>';
         echo '</div>';
       } else {
         echo '<button type="submit" name="do" value="clear_prepare" class="button" formnovalidate>'
-          . esc_html($T(
-            'End and revoke on this site',
-            'Termina e revoca su questo sito'
-          ))
+          . esc_html(__('End and revoke on this site', 'custom-auth-suite'))
           . '</button>';
       }
 
       echo '</div>';
     } elseif ($status === 'active') {
       echo '<p class="description custausu-support-diagnostics-token-management-note">'
-        . esc_html($T(
-          'Token management is reserved to the support session that applied the token.',
-          'La gestione del token è riservata alla sessione supporto che lo ha applicato.'
-        ))
+        . esc_html(__('Token management is reserved to the support session that applied the token.', 'custom-auth-suite'))
         . '</p>';
     }
 
@@ -2512,7 +2478,7 @@ if (!function_exists('custausu_admin_render_free_services_section')) {
     echo '</colgroup>';
     echo '<thead class="custausu-head"><tr><th colspan="2" class="custausu-license-section-heading-cell">';
     echo '<h2 class="custausu-license-section-title"><span class="dashicons dashicons-info-outline"></span> | '
-      . esc_html($T('Upgrade CAS', 'Aggiorna CAS'))
+      . esc_html(__('Upgrade CAS', 'custom-auth-suite'))
       . '</h2>';
     echo '</th></tr></thead>';
     echo '<tbody>';
@@ -2525,38 +2491,23 @@ if (!function_exists('custausu_admin_render_free_services_section')) {
     echo '<span class="custausu-badge custausu-badge--premium">Premium</span>';
     echo '</div>';
     echo '<h3 class="custausu-upgrade-box__title">'
-      . esc_html($T(
-        'Explore the Advanced and Premium editions',
-        'Scopri le edizioni Advanced e Premium'
-      ))
+      . esc_html(__('Explore the Advanced and Premium editions', 'custom-auth-suite'))
       . '</h3>';
     echo '<p class="custausu-upgrade-box__text">'
-      . esc_html($T(
-        'This WordPress.org build includes the complete Free feature set. Advanced and Premium are separate packages distributed outside WordPress.org.',
-        'Questa build WordPress.org include il set completo di funzioni Free. Advanced e Premium sono pacchetti separati distribuiti fuori da WordPress.org.'
-      ))
+      . esc_html(__('This WordPress.org build includes the complete Free feature set. Advanced and Premium are separate packages distributed outside WordPress.org.', 'custom-auth-suite'))
       . '</p>';
     echo '<p class="description custausu-upgrade-box__description">'
-      . esc_html($T(
-        'Commercial package installation and license management do not exist in this public Free package.',
-        'L’installazione dei pacchetti commerciali e la gestione delle licenze non sono presenti in questo pacchetto pubblico Free.'
-      ))
+      . esc_html(__('Commercial package installation and license management do not exist in this public Free package.', 'custom-auth-suite'))
       . '</p>';
     echo '</div>';
     echo '<div class="custausu-upgrade-box__actions">';
     echo '<a class="button button-primary custausu-upgrade-box__button" href="'
       . esc_url($upgrade_url)
       . '" target="_blank" rel="noopener noreferrer">'
-      . esc_html($T(
-        'Compare Advanced / Premium',
-        'Confronta Advanced / Premium'
-      ))
+      . esc_html(__('Compare Advanced / Premium', 'custom-auth-suite'))
       . '</a>';
     echo '<span class="description custausu-upgrade-box__note">'
-      . esc_html($T(
-        'No license action is available or required in CAS Free.',
-        'In CAS Free non è disponibile né richiesta alcuna azione di licenza.'
-      ))
+      . esc_html(__('No license action is available or required in CAS Free.', 'custom-auth-suite'))
       . '</span>';
     echo '</div>';
     echo '</div>';

@@ -67,7 +67,7 @@ if (!function_exists('custausu_user_admin_columns_enqueue_style')) {
 add_action('admin_enqueue_scripts', 'custausu_user_admin_columns_enqueue_style');
 
 add_filter('manage_users_columns', function($columns){
-  $columns['email_verified'] = custausu_ui_t('eMail verification');
+  $columns['email_verified'] = __('eMail verification', 'custom-auth-suite');
   return $columns;
 });
 
@@ -85,7 +85,7 @@ add_filter('manage_users_custom_column', function($value, $column_name, $user_id
 
   if ($verified) {
     return '<span class="custausu-email-verification-status custausu-email-verification-status--verified">'
-      . esc_html(custausu_ui_t('Verified')) .
+      . esc_html(__('Verified', 'custom-auth-suite')) .
     '</span>';
   }
 
@@ -95,10 +95,10 @@ add_filter('manage_users_custom_column', function($value, $column_name, $user_id
   );
 
   return '<span class="custausu-email-verification-status custausu-email-verification-status--unverified">'
-      . esc_html(custausu_ui_t('Not verified')) .
+      . esc_html(__('Not verified', 'custom-auth-suite')) .
     '</span><br>
     <a href="' . esc_url($url) . '" class="custausu-email-verification-resend">'
-      . esc_html(custausu_ui_t('📩 Resend verification')) .
+      . esc_html(__('📩 Resend verification', 'custom-auth-suite')) .
     '</a>';
 
 }, 10, 3);
@@ -244,7 +244,7 @@ add_action('admin_init', function(){
   </div>
 </div>";
 
-  $support_label = ($lang === 'it') ? 'Supporto' : 'Support';
+  $support_label = (string) custausu_email_t($lang, 'Support');
 
   $footer = "
 <div style='max-width:650px;margin:12px auto 0;font-family:Arial;font-size:12px;line-height:1.5;color:#6b6f76;text-align:center;'>
@@ -286,7 +286,7 @@ add_action('admin_notices', function () {
   if ($v === '') return;
 
   if ($v === '1') {
-    $msg = custausu_ui_t('Verification eMail sent successfully.');
+    $msg = __('Verification eMail sent successfully.', 'custom-auth-suite');
     echo '<div class="notice notice-success is-dismissible"><p><strong>' .
       esc_html($msg) .
     '</strong></p></div>';
@@ -294,7 +294,7 @@ add_action('admin_notices', function () {
   }
 
   if ($v === '0') {
-    $msg = custausu_ui_t('Verification eMail not sent: missing email template in CAS Settings.');
+    $msg = __('Verification eMail not sent: missing email template in CAS Settings.', 'custom-auth-suite');
     echo '<div class="notice notice-error is-dismissible"><p><strong>' .
       esc_html($msg) .
     '</strong></p></div>';
@@ -302,7 +302,7 @@ add_action('admin_notices', function () {
   }
 
   if ($v === '2') {
-    $msg = custausu_ui_t('Verification eMail not sent: custom email verification table not available.');
+    $msg = __('Verification eMail not sent: custom email verification table not available.', 'custom-auth-suite');
     echo '<div class="notice notice-error is-dismissible"><p><strong>' .
       esc_html($msg) .
     '</strong></p></div>';

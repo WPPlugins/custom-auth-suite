@@ -87,7 +87,6 @@ if (function_exists('custausu_log')) {
         <label for="user_login"><?php esc_html_e('Username or eMail', 'custom-auth-suite'); ?></label>
         <input type="text" name="user_login" id="user_login" required>
         <input type="hidden" name="current_page_lang" value="<?php echo esc_attr($custausu_tpl_lang); ?>">
-        <input type="hidden" name="current_page_slug" value="<?php echo esc_attr( wp_parse_url( home_url( add_query_arg([]) ), PHP_URL_PATH ) ?: '/' ); ?>">
         <button type="submit"><?php esc_html_e('Send Reset Link', 'custom-auth-suite'); ?></button>
     </form>
  

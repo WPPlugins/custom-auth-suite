@@ -911,3 +911,52 @@ add_action('deleted_user', function ($user_id) {
         custausu_db_email_verifications_delete_user_rows($user_id);
     }
 }, 10, 1);
+
+/**
+ * Remove site-scoped CAS email-verification rows for a WordPress user that is
+ * being deleted network-wide.
+ *
+ * WordPress fires wpmu_delete_user before site memberships/global identity are
+ * removed. The existing deleted_user callback remains the single-site/fallback
+ * cleanup. Membership removal alone is intentionally not a cleanup trigger.
+ */
+if (!function_exists('custausu_db_email_verifications_delete_user_rows_networkwide')) {
+    function custausu_db_email_verifications_delete_user_rows_networkwide(int $user_id): int {
+        if ($user_id <= 0 || !is_multisite() || !function_exists('get_sites')) {
+            return 0;
+        }
+
+        $deleted = 0;
+        $site_ids = get_sites([
+            'fields'  => 'ids',
+            'number'  => 0,
+            'orderby' => 'id',
+            'order'   => 'ASC',
+        ]);
+
+        foreach ((array) $site_ids as $site_id) {
+            $site_id = (int) $site_id;
+            if ($site_id <= 0) continue;
+
+            switch_to_blog($site_id);
+            try {
+                if (function_exists('custausu_db_email_verifications_delete_user_rows')) {
+                    $deleted += (int) custausu_db_email_verifications_delete_user_rows($user_id);
+                }
+            } finally {
+                restore_current_blog();
+            }
+        }
+
+        return $deleted;
+    }
+}
+
+add_action('wpmu_delete_user', function ($user_id) {
+    $user_id = (int) $user_id;
+    if ($user_id <= 0) return;
+
+    if (function_exists('custausu_db_email_verifications_delete_user_rows_networkwide')) {
+        custausu_db_email_verifications_delete_user_rows_networkwide($user_id);
+    }
+}, 10, 1);

@@ -1,6 +1,9 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
+require_once __DIR__ . '/auth-background.php';
+require_once __DIR__ . '/auth-customizer.php';
+
 /**
  * Custom Auth Suite™ — Auth Pages Layer
  *
@@ -37,91 +40,13 @@ if (!function_exists('custausu_auth_pages_frontend_route_lang')) {
     $settings = get_option('custausu_global_settings', []);
     $settings = is_array($settings) ? $settings : [];
 
-    $default = !empty($settings['routes_default_lang']) && is_scalar($settings['routes_default_lang'])
-      ? sanitize_key((string) $settings['routes_default_lang'])
-      : '';
+    $site_lang = function_exists('custausu_wordpress_site_language_slug')
+      ? custausu_wordpress_site_language_slug()
+      : 'en';
 
-    if ($default === '') {
-      $locale = function_exists('determine_locale')
-        ? determine_locale()
-        : get_locale();
-      $locale = strtolower(str_replace('_', '-', (string) $locale));
-      $parts = explode('-', $locale);
-      $default = sanitize_key((string) ($parts[0] ?? ''));
-    }
-
-    if (!in_array($default, ['en', 'it'], true)) {
-      $default = 'en';
-    }
-
-    $allowed = [$default];
-
-    $normalize = static function ($lang) use ($allowed): string {
-      $lang = strtolower(trim((string) $lang));
-
-      if ($lang === '') {
-        return '';
-      }
-
-      $lang = str_replace('_', '-', $lang);
-      $lang = sanitize_key($lang);
-
-      if ($lang !== '' && in_array($lang, $allowed, true)) {
-        return $lang;
-      }
-
-      $parts = explode('-', $lang);
-      $base  = sanitize_key((string) ($parts[0] ?? ''));
-
-      if ($base !== '' && in_array($base, $allowed, true)) {
-        return $base;
-      }
-
-      return '';
-    };
-
-    $candidates = [];
-    $queried_id = function_exists('get_queried_object_id') ? absint(get_queried_object_id()) : 0;
-
-    if ($queried_id > 0) {
-      $candidates[] = get_post_meta($queried_id, '_cas_auth_page_language', true);
-    }
-
-    global $post;
-
-    if ($post instanceof WP_Post && !empty($post->ID)) {
-      $candidates[] = get_post_meta((int) $post->ID, '_cas_auth_page_language', true);
-    }
-
-    $request_uri = function_exists('custausu_auth_pages_request_uri')
-      ? custausu_auth_pages_request_uri()
-      : '';
-
-    if ($request_uri !== '') {
-      $path = (string) wp_parse_url($request_uri, PHP_URL_PATH);
-      $path = trim($path, '/');
-
-      if ($path !== '') {
-        $segments = explode('/', $path);
-        $first_segment = sanitize_key((string) ($segments[0] ?? ''));
-
-        if ($first_segment !== '') {
-          $candidates[] = $first_segment;
-        }
-      }
-    }
-
-    $candidates[] = $default;
-
-    foreach ($candidates as $candidate) {
-      $lang = $normalize($candidate);
-
-      if ($lang !== '') {
-        return $lang;
-      }
-    }
-
-    return $default;
+    return function_exists('custausu_route_storage_language')
+      ? custausu_route_storage_language($settings, $site_lang)
+      : $site_lang;
   }
 }
 

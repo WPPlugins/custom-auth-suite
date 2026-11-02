@@ -379,32 +379,24 @@ if (!function_exists('custausu_t_lang')) {
 }
 
 /**
- * Legacy support: translate via gettext filter.
- * This keeps your existing templates working without rewriting them immediately.
- * As you refactor feature files, prefer custausu_t() directly.
+ * Transitional gettext fallback during the 0.9.3 migration.
+ *
+ * Native catalog translations are authoritative. The legacy CAS dictionary is
+ * consulted only for this plugin domain when gettext still returns the English
+ * source. Direct custausu_t()/custausu_t_lang() callers remain unchanged until
+ * their semantic family is migrated.
  */
-add_filter('gettext', function($translated_text, $text, $domain) {
-
-  // Only touch strings that exist in CAS dict.
-  $dict = (array) custausu_translations_dict();
-
-  $cur = custausu_norm_lang(custausu_detect_lang());
-
-  // site lang
-  $site_locale = (string) get_option('WPLANG');
-  if ($site_locale === '') $site_locale = 'en_US';
-  $site = custausu_norm_lang((string)(explode('_', $site_locale)[0] ?? 'en'));
-  if ($site === '') $site = 'en';
-
-  $chain = array_values(array_unique(array_filter([$cur, $site, 'en'])));
-
-  foreach ($chain as $lng) {
-    if (!empty($dict[$lng]) && is_array($dict[$lng]) && array_key_exists($text, $dict[$lng])) {
-      $out = (string)$dict[$lng][$text];
-      if ($out !== '') return $out;
+if (!function_exists('custausu_gettext_legacy_dictionary_fallback')) {
+  function custausu_gettext_legacy_dictionary_fallback($translated_text, $text, $domain) {
+    if ('custom-auth-suite' !== $domain) {
+      return $translated_text;
     }
+
+    if ($translated_text !== $text) {
+      return $translated_text;
+    }
+
+    return custausu_t((string) $text);
   }
+}
 
-  return $translated_text;
-
-}, 10, 3);

@@ -80,27 +80,27 @@ if (!function_exists('custausu_wizard_get_steps')) {
   function custausu_wizard_get_steps(): array {
     $steps = [
       'welcome' => [
-        'title_en' => 'Welcome to Custom Auth Suite™',
+        'title_en' => __('Welcome to Custom Auth Suite™', 'custom-auth-suite'),
         'title_it' => 'Benvenuto in Custom Auth Suite™',
       ],
       'core_setup' => [
-        'title_en' => 'Core auth setup',
+        'title_en' => __('Core auth setup', 'custom-auth-suite'),
         'title_it' => 'Setup auth core',
       ],
       'email_setup' => [
-        'title_en' => 'eMail & Assets',
+        'title_en' => __('eMail & Assets', 'custom-auth-suite'),
         'title_it' => 'eMail e Asset',
       ],
       'integrations' => [
-        'title_en' => 'Integrations',
+        'title_en' => __('Integrations', 'custom-auth-suite'),
         'title_it' => 'Integrazioni',
       ],
       'advanced_security' => [
-        'title_en' => 'Advanced security',
+        'title_en' => __('Advanced security', 'custom-auth-suite'),
         'title_it' => 'Sicurezza avanzata',
       ],
       'review' => [
-        'title_en' => 'Review',
+        'title_en' => __('Review', 'custom-auth-suite'),
         'title_it' => 'Riepilogo',
       ],
     ];
@@ -421,7 +421,8 @@ if (!function_exists('custausu_wizard_step_number_label')) {
     $idx = array_search($step, $steps, true);
     $num = is_int($idx) ? ($idx + 1) : 1;
 
-    return sprintf($T('Step %d', 'Passo %d'), $num);
+    /* translators: %d: wizard step number. */
+    return sprintf(__('Step %d', 'custom-auth-suite'), $num);
   }
 }
 
@@ -455,10 +456,10 @@ if (!function_exists('custausu_wizard_plan_label')) {
     }
 
     return match ($plan) {
-      'freemium' => $T('Free', 'Free'),
-      'advanced' => $T('Advanced', 'Advanced'),
-      'premium'  => $T('Premium', 'Premium'),
-      default    => $plan !== '' ? ucfirst($plan) : $T('Unknown', 'Sconosciuto'),
+      'freemium' => __('Free', 'custom-auth-suite'),
+      'advanced' => __('Advanced', 'custom-auth-suite'),
+      'premium'  => __('Premium', 'custom-auth-suite'),
+      default    => $plan !== '' ? ucfirst($plan) : _x('Unknown', 'masculine generic value', 'custom-auth-suite'),
     };
   }
 }
@@ -516,7 +517,7 @@ if (!function_exists('custausu_wizard_render_actions')) {
       $html .= '<a class="button" href="' . esc_url($make_url([
         'do' => 'prev',
         'step' => $current,
-      ])) . '">' . esc_html($T('Back', 'Indietro')) . '</a>';
+      ])) . '">' . esc_html(__('Back', 'custom-auth-suite')) . '</a>';
     }
 
     $has_blocking_errors = (
@@ -526,19 +527,14 @@ if (!function_exists('custausu_wizard_render_actions')) {
     $review_blocked = $current === 'review' && $has_blocking_errors;
 
     if ($review_blocked) {
-      $html .= '<span class="button button-primary is-disabled" aria-disabled="true" title="' . esc_attr($T(
-        'Resolve blocking Auth Core errors before finishing the wizard.',
-        'Risolvi prima gli errori bloccanti dell’Auth Core prima di terminare il wizard.'
-      )) . '">'
-        . esc_html($T('Finish wizard', 'Termina wizard'))
+      $html .= '<span class="button button-primary is-disabled" aria-disabled="true" title="' . esc_attr(__('Resolve blocking Auth Core errors before finishing the wizard.', 'custom-auth-suite')) . '">'
+        . esc_html(__('Finish wizard', 'custom-auth-suite'))
         . '</span>';
 
       $html .= '<div class="custausu-wizard-blocking-note">'
         . esc_html(sprintf(
-          $T(
-            'Finish is disabled because %d blocking Auth Core error(s) still require attention in Routes & Templates.',
-            'Finish è disabilitato perché ci sono ancora %d errore/i bloccanti di Auth Core da correggere in Percorsi e Template.'
-          ),
+          /* translators: %d: number of blocking Auth Core errors. */
+          __('Finish is disabled because %d blocking Auth Core error(s) still require attention in Routes & Templates.', 'custom-auth-suite'),
           function_exists('custausu_wizard_blocking_errors_count')
             ? (int) custausu_wizard_blocking_errors_count()
             : 1
@@ -550,8 +546,8 @@ if (!function_exists('custausu_wizard_render_actions')) {
         'step' => $current,
       ])) . '">' . esc_html(
         $current === 'review'
-          ? $T('Finish wizard', 'Termina wizard')
-          : $T('Continue', 'Continua')
+          ? __('Finish wizard', 'custom-auth-suite')
+          : __('Continue', 'custom-auth-suite')
       ) . '</a>';
     }
 
@@ -562,7 +558,7 @@ if (!function_exists('custausu_wizard_render_actions')) {
     if (!$has_blocking_errors) {
       $html .= '<a class="button" href="' . esc_url($make_url([
         'do' => 'dismiss',
-      ])) . '">' . esc_html($T('Dismiss for now', 'Chiudi per ora')) . '</a>';
+      ])) . '">' . esc_html(__('Dismiss for now', 'custom-auth-suite')) . '</a>';
     }
 
     $html .= '</div>';
@@ -585,35 +581,24 @@ if (!function_exists('custausu_wizard_render_step_content')) {
 
     if ($current === 'welcome') {
       $out .= '<p class="custausu-wizard-text">'
-        . esc_html($T(
-          'Configure CAS step by step. Free features remain available without expiration; Advanced and Premium previews show optional upgrade paths.',
-          'Configura CAS passo dopo passo. Le funzioni Free restano disponibili senza scadenza; le anteprime Advanced e Premium mostrano percorsi di upgrade opzionali.'
-        ))
+        . esc_html(__('Configure CAS step by step. Free features remain available without expiration; Advanced and Premium previews show optional upgrade paths.', 'custom-auth-suite'))
         . '</p>';
 
       $out .= '<div class="custausu-wizard-inline-badges">';
       $out .= custausu_wizard_render_badge(
-      sprintf($T('Plan: %s', 'Piano: %s'), custausu_wizard_plan_label($effective_plan, $T)),
+      /* translators: %s: current CAS plan label. */
+      sprintf(__('Plan: %s', 'custom-auth-suite'), custausu_wizard_plan_label($effective_plan, $T)),
       $effective_plan === 'premium' ? 'premium' : ($effective_plan === 'advanced' ? 'advanced' : 'free')
       );
 
       $out .= '</div>';
 
       $out .= '<ul class="custausu-wizard-list">';
-      $out .= '<li>' . esc_html($T(
-      'Free: protected paths, registration, lost password, email verification, email templates.',
-      'Free: percorsi protetti, registrazione, recupero password, verifica email, template email.'
-    )) . '</li>';
+      $out .= '<li>' . esc_html(__('Free: protected paths, registration, lost password, email verification, email templates.', 'custom-auth-suite')) . '</li>';
 
-    $out .= '<li>' . esc_html($T(
-      'Advanced: Polylang / i18n, reCAPTCHA Enterprise, Contact Form 7 + Math Check, assets customization, settings export/import.',
-      'Advanced: Polylang / i18n, reCAPTCHA Enterprise, Contact Form 7 + Math Check, personalizzazione asset, esportazione/importazione impostazioni.'
-    )) . '</li>';
+    $out .= '<li>' . esc_html(__('Advanced: Polylang / i18n, reCAPTCHA Enterprise, Contact Form 7 + Math Check, assets customization, settings export/import.', 'custom-auth-suite')) . '</li>';
 
-    $out .= '<li>' . esc_html($T(
-      'Premium: WebAuthn / Passkeys, passkey prompt management, device intelligence, advanced debug tools, logs export tools.',
-      'Premium: WebAuthn / Passkeys, gestione prompt Passkey, device intelligence, strumenti debug avanzati, strumenti di esportazione log.'
-    )) . '</li>';
+    $out .= '<li>' . esc_html(__('Premium: WebAuthn / Passkeys, passkey prompt management, device intelligence, advanced debug tools, logs export tools.', 'custom-auth-suite')) . '</li>';
       $out .= '</ul>';
     }
 
@@ -622,17 +607,14 @@ if (!function_exists('custausu_wizard_render_step_content')) {
       $protected = trim((string)($opt['protected_paths'] ?? ''));
 
       $out .= '<p class="custausu-wizard-text">'
-      . esc_html($T(
-        'Review the core auth routes and protected paths. Before configuring routes, create the required WordPress pages and assign the correct CAS page templates to them. For each route, CAS accepts either a selected WordPress page OR a path.',
-        'Controlla le route auth core e i percorsi protetti. Prima di configurare le route, crea le pagine WordPress necessarie e assegna loro i corretti template pagina CAS. Per ogni route, CAS accetta una pagina WordPress selezionata OPPURE un path.'
-      ))
+      . esc_html(__('Review the core auth routes and protected paths. Before configuring routes, create the required WordPress pages and assign the correct CAS page templates to them. For each route, CAS accepts either a selected WordPress page OR a path.', 'custom-auth-suite'))
       . '</p>';
 
       $out .= '<ul class="custausu-wizard-list">';
-      $out .= '<li>' . esc_html($T('Login page → Account Login template', 'Pagina login → template Account Login')) . '</li>';
-      $out .= '<li>' . esc_html($T('Registration page → Account Register template', 'Pagina registrazione → template Account Register')) . '</li>';
-      $out .= '<li>' . esc_html($T('Lost password page → Lost Password template', 'Pagina recupero password → template Lost Password')) . '</li>';
-      $out .= '<li>' . esc_html($T('Password reset confirmation page → Lost Password Confirm template', 'Pagina conferma reset password → template Lost Password Confirm')) . '</li>';
+      $out .= '<li>' . esc_html(__('Login page → Account Login template', 'custom-auth-suite')) . '</li>';
+      $out .= '<li>' . esc_html(__('Registration page → Account Register template', 'custom-auth-suite')) . '</li>';
+      $out .= '<li>' . esc_html(__('Lost password page → Lost Password template', 'custom-auth-suite')) . '</li>';
+      $out .= '<li>' . esc_html(__('Password reset confirmation page → Lost Password Confirm template', 'custom-auth-suite')) . '</li>';
       $out .= '</ul>';
 
       if (function_exists('custausu_admin_render_auth_pages_wizard_card')) {
@@ -642,124 +624,85 @@ if (!function_exists('custausu_wizard_render_step_content')) {
       }
 
       $out .= '<p class="custausu-wizard-tip">'
-        . '<span class="custausu-wizard-tip__label">' . esc_html($T('Important:', 'Importante:')) . ' </span>'
-        . '<span class="custausu-wizard-tip__text">' . esc_html($T(
-            'Page titles and slugs may be customized. What matters is the correct CAS template assignment and the correct route mapping below.',
-            'Titoli e slug delle pagine possono essere personalizzati. Ciò che conta è l’assegnazione corretta del template CAS e la corretta mappatura della route qui sotto.'
-          )) . '</span>'
+        . '<span class="custausu-wizard-tip__label">' . esc_html(__('Important:', 'custom-auth-suite')) . ' </span>'
+        . '<span class="custausu-wizard-tip__text">' . esc_html(__('Page titles and slugs may be customized. What matters is the correct CAS template assignment and the correct route mapping below.', 'custom-auth-suite')) . '</span>'
         . '</p>';
 
       $step_alerts = custausu_wizard_get_step_attention_items('core_setup', $T);
 
       if (empty($step_alerts['error']) && empty($step_alerts['warn'])) {
       $out .= custausu_wizard_render_success_box(
-      $T(
-        'Core routes and protected paths appear configured.',
-        'Le route core e i percorsi protetti risultano configurati.'
-      ),
-      $T(
-        'The current Auth Core configuration appears complete and coherent.',
-        'La configurazione Auth Core attuale risulta completa e coerente.'
-      )
+      __('Core routes and protected paths appear configured.', 'custom-auth-suite'),
+      __('The current Auth Core configuration appears complete and coherent.', 'custom-auth-suite')
     );
     } else {
       $out .= custausu_wizard_render_step_alerts('core_setup', $T);
     }
 
       $out .= '<p class="custausu-wizard-tip">'
-        . '<span class="custausu-wizard-tip__label">' . esc_html($T('Tip:', 'Tip:')) . ' </span>'
-        . '<span class="custausu-wizard-tip__text">' . esc_html($T(
-            'Routes & Templates define where CAS auth templates live; Protected Paths define what content requires login.',
-            'Routes & Templates definisce dove vivono i template auth CAS; Protected Paths definisce quali contenuti richiedono login.'
-          )) . '</span>'
+        . '<span class="custausu-wizard-tip__label">' . esc_html(__('Tip:', 'custom-auth-suite')) . ' </span>'
+        . '<span class="custausu-wizard-tip__text">' . esc_html(__('Routes & Templates define where CAS auth templates live; Protected Paths define what content requires login.', 'custom-auth-suite')) . '</span>'
         . '</p>';
 
       $out .= custausu_wizard_render_jump_links([
-        ['label' => $T('Go to Routes & Templates', 'Vai a Percorsi e Template'), 'target' => 'custausu-section-routes-templates'],
-        ['label' => $T('Go to Protected Paths', 'Vai a Percorsi Protetti'), 'target' => 'custausu-section-protected-paths'],
+        ['label' => __('Go to Routes & Templates', 'custom-auth-suite'), 'target' => 'custausu-section-routes-templates'],
+        ['label' => __('Go to Protected Paths', 'custom-auth-suite'), 'target' => 'custausu-section-protected-paths'],
       ]);
     }
     if ($current === 'email_setup') {
       $out .= '<p class="custausu-wizard-text">'
-        . esc_html($T(
-          'eMail palette and templates are part of the Free core. Custom visual assets are optional branding enhancements available with Advanced.',
-          'Palette e template eMail fanno parte del core Free. Gli asset visuali personalizzati sono miglioramenti opzionali di branding disponibili con Advanced.'
-        ))
+        . esc_html(__('eMail palette and templates are part of the Free core. Custom visual assets are optional branding enhancements available with Advanced.', 'custom-auth-suite'))
         . '</p>';
 
       $out .= custausu_wizard_render_success_box(
-        $T('Free eMail customization is ready.', 'La personalizzazione eMail Free è pronta.'),
-        $T(
-          'CAS uses its built-in login/check visuals and the site home URL for the support token.',
-          'CAS usa gli elementi visuali login/check integrati e la home del sito per il token di supporto.'
-        )
+        __('Free eMail customization is ready.', 'custom-auth-suite'),
+        __('CAS uses its built-in login/check visuals and the site home URL for the support token.', 'custom-auth-suite')
       );
 
       $out .= '<p class="custausu-wizard-status custausu-wizard-status--preview">ℹ '
-        . esc_html($T(
-          'Custom image URLs and email branding assets are available with Advanced.',
-          'URL immagine personalizzati e asset di branding email sono disponibili con Advanced.'
-        ))
+        . esc_html(__('Custom image URLs and email branding assets are available with Advanced.', 'custom-auth-suite'))
         . '</p>';
 
       $out .= custausu_wizard_render_jump_links([
-        ['label' => $T('Go to eMail Customizer', 'Vai a Personalizzazione eMail'), 'target' => 'custausu-section-email-customizer'],
-        ['label' => $T('View Advanced Assets preview', 'Vedi anteprima Assets Advanced'), 'target' => 'custausu-section-assets'],
+        ['label' => __('Go to eMail Customizer', 'custom-auth-suite'), 'target' => 'custausu-section-email-customizer'],
+        ['label' => __('View Advanced Assets preview', 'custom-auth-suite'), 'target' => 'custausu-section-assets'],
       ]);
     }
 
 
     if ($current === 'integrations') {
       $out .= '<p class="custausu-wizard-text">'
-        . esc_html($T(
-          'Optional integrations are available in the separately distributed Advanced package.',
-          'Le integrazioni opzionali sono disponibili nel pacchetto Advanced distribuito separatamente.'
-        ))
+        . esc_html(__('Optional integrations are available in the separately distributed Advanced package.', 'custom-auth-suite'))
         . '</p>';
 
       $out .= custausu_wizard_render_status_box(
         'warn',
-        $T(
-          'Advanced integration preview.',
-          'Anteprima integrazioni Advanced.'
-        ),
-        $T(
-          'Polylang / i18n, reCAPTCHA Enterprise, Contact Form 7 + Math Check',
-          'Polylang / i18n, reCAPTCHA Enterprise, Contact Form 7 + Math Check'
-        )
+        __('Advanced integration preview.', 'custom-auth-suite'),
+        __('Polylang / i18n, reCAPTCHA Enterprise, Contact Form 7 + Math Check', 'custom-auth-suite')
       );
     }
 
     if ($current === 'advanced_security') {
       $out .= '<p class="custausu-wizard-text">'
-        . esc_html($T(
-          'WebAuthn / Passkeys and device intelligence are implemented only in the separately distributed Premium package.',
-          'WebAuthn / Passkeys e device intelligence sono implementati soltanto nel pacchetto Premium distribuito separatamente.'
-        ))
+        . esc_html(__('WebAuthn / Passkeys and device intelligence are implemented only in the separately distributed Premium package.', 'custom-auth-suite'))
         . '</p>';
       $out .= '<div class="custausu-wizard-inline-badges">'
         . custausu_wizard_render_badge(
-          $T('Premium informational preview', 'Anteprima informativa Premium'),
+          __('Premium informational preview', 'custom-auth-suite'),
           'preview'
         )
         . '</div>';
       $out .= custausu_wizard_render_status_box(
         'preview',
-        $T('Separate Premium package', 'Pacchetto Premium separato'),
-        $T(
-          'No Passkey runtime, endpoint, credential store or device-intelligence implementation is included in this WordPress.org Free ZIP.',
-          'In questo ZIP Free di WordPress.org non è incluso alcun runtime Passkey, endpoint, archivio credenziali o implementazione di device intelligence.'
-        )
+        __('Separate Premium package', 'custom-auth-suite'),
+        __('No Passkey runtime, endpoint, credential store or device-intelligence implementation is included in this WordPress.org Free ZIP.', 'custom-auth-suite')
       );
     }
     if ($current === 'review') {
       $counts = custausu_wizard_health_counts($T);
 
       $out .= '<p class="custausu-wizard-text">'
-        . esc_html($T(
-          'Review the current plugin health before finishing the setup.',
-          'Rivedi lo stato attuale del plugin prima di terminare la configurazione.'
-        ))
+        . esc_html(__('Review the current plugin health before finishing the setup.', 'custom-auth-suite'))
         . '</p>';
 
       $out .= '<div class="custausu-wizard-health-badges">';
@@ -1108,10 +1051,7 @@ if (!function_exists('custausu_wizard_collect_attention_items')) {
         'severity' => 'error',
         'blocking' => true,
         'step'     => 'core_setup',
-        'title'    => $T(
-          'One or more auth routes still need a page or a path.',
-          'Una o più route auth devono ancora avere una pagina o un path.'
-        ),
+        'title'    => __('One or more auth routes still need a page or a path.', 'custom-auth-suite'),
       ];
     }
 
@@ -1120,10 +1060,7 @@ if (!function_exists('custausu_wizard_collect_attention_items')) {
         'severity' => 'error',
         'blocking' => true,
         'step'     => 'core_setup',
-        'title'    => $T(
-          'One or more protected paths collide with auth routes.',
-          'Uno o più percorsi protetti collidono con le route auth.'
-        ),
+        'title'    => __('One or more protected paths collide with auth routes.', 'custom-auth-suite'),
       ];
     }
 
@@ -1132,21 +1069,15 @@ if (!function_exists('custausu_wizard_collect_attention_items')) {
         'severity' => 'error',
         'blocking' => true,
         'step'     => 'core_setup',
-        'title'    => $T(
-          'One or more Auth route pages changed URL/slug or template.',
-          'Una o più pagine Auth hanno cambiato URL/slug o template.'
-        ),
+        'title'    => __('One or more Auth route pages changed URL/slug or template.', 'custom-auth-suite'),
       ];
     }
 
-    if (trim((string)($opt['protected_paths'] ?? '')) === '') {
+    if (!custausu_wizard_collect_protected_paths_for_compare($opt)) {
       $items[] = [
         'severity' => 'warn',
         'step'     => 'core_setup',
-        'title'    => $T(
-          'Protected paths are not configured yet.',
-          'I percorsi protetti non sono ancora configurati.'
-        ),
+        'title'    => __('Protected paths are not configured yet.', 'custom-auth-suite'),
       ];
     }
 
@@ -1161,10 +1092,8 @@ if (!function_exists('custausu_wizard_collect_attention_items')) {
         'severity' => 'warn',
         'step'     => 'core_setup',
         'title'    => sprintf(
-          $T(
-            'Logout redirect points to a protected path: %s → %s.',
-            'Il redirect dopo logout punta a un percorso protetto: %s → %s.'
-          ),
+          /* translators: %1$s: logout redirect label, %2$s: protected logout destination path. */
+          __('Logout redirect points to a protected path: %1$s → %2$s.', 'custom-auth-suite'),
           (string)($first['label'] ?? 'Logout'),
           (string)($first['logout_path'] ?? '')
         ),
@@ -1179,28 +1108,19 @@ if (!function_exists('custausu_wizard_collect_attention_items')) {
       'severity' => 'preview',
       'step' => 'integrations',
       'availability_plan' => 'advanced',
-      'title' => $T(
-        'Polylang, reCAPTCHA and CF7 integration implementations are available in the separate Advanced package.',
-        'Le implementazioni Polylang, reCAPTCHA e integrazione CF7 sono disponibili nel pacchetto Advanced separato.'
-      ),
+      'title' => __('Polylang, reCAPTCHA and CF7 integration implementations are available in the separate Advanced package.', 'custom-auth-suite'),
     ];
     $items[] = [
       'severity' => 'preview',
       'step' => 'advanced_security',
       'availability_plan' => 'premium',
-      'title' => $T(
-        'Passkeys, device intelligence and advanced operational tools are available in the separate Premium package.',
-        'Passkey, device intelligence e strumenti operativi avanzati sono disponibili nel pacchetto Premium separato.'
-      ),
+      'title' => __('Passkeys, device intelligence and advanced operational tools are available in the separate Premium package.', 'custom-auth-suite'),
     ];
     $items[] = [
       'severity' => 'preview',
       'step' => 'review',
       'availability_plan' => 'advanced',
-      'title' => $T(
-        'Settings transfer is available in the separate Advanced package.',
-        'Il trasferimento impostazioni è disponibile nel pacchetto Advanced separato.'
-      ),
+      'title' => __('Settings transfer is available in the separate Advanced package.', 'custom-auth-suite'),
     ];
     return $items;
   }
@@ -1352,19 +1272,19 @@ if (!function_exists('custausu_wizard_render_step_alerts')) {
 
     $html .= custausu_wizard_render_alert_box(
       'error',
-      $T('Required fixes', 'Correzioni richieste'),
+      __('Required fixes', 'custom-auth-suite'),
       $items['error'] ?? []
     );
 
     $html .= custausu_wizard_render_alert_box(
       'warn',
-      $T('Recommended review', 'Verifiche consigliate'),
+      __('Recommended review', 'custom-auth-suite'),
       $items['warn'] ?? []
     );
 
     $html .= custausu_wizard_render_alert_box(
       'preview',
-      $T('Advanced/Premium previews', 'Anteprime Advanced/Premium'),
+      __('Advanced/Premium previews', 'custom-auth-suite'),
       $items['preview'] ?? []
     );
 
@@ -1396,6 +1316,10 @@ if (!function_exists('custausu_wizard_normalize_path_for_compare')) {
 
 if (!function_exists('custausu_wizard_collect_protected_paths_for_compare')) {
   function custausu_wizard_collect_protected_paths_for_compare(array $opt): array {
+    // Health owns the unified legacy + typed Protected Paths normalization.
+    if (function_exists('custausu_admin_health_check_collect_protected_paths')) {
+      return custausu_admin_health_check_collect_protected_paths($opt);
+    }
     $raw = (string)($opt['protected_paths'] ?? '');
     $tokens = preg_split('/(?:\r\n|\r|\n|[\t ,;]+)/', $raw);
     $paths = [];
@@ -1456,14 +1380,14 @@ if (!function_exists('custausu_wizard_collect_field_alerts')) {
     $opt = get_option('custausu_global_settings', []);
     $opt = is_array($opt) ? $opt : [];
 
-    $site_locale = (string) get_option('WPLANG');
-    if ($site_locale === '') $site_locale = 'en_US';
+    $site_slug = function_exists('custausu_wordpress_site_language_slug')
+      ? custausu_wordpress_site_language_slug()
+      : 'en';
 
-    $site_slug = sanitize_key(strtolower(explode('_', $site_locale)[0] ?? 'en'));
-    if ($site_slug === '') $site_slug = 'en';
+    $default_lang = function_exists('custausu_route_storage_language')
+      ? custausu_route_storage_language($opt, $site_slug)
+      : $site_slug;
 
-    $default_lang = sanitize_key((string)($opt['routes_default_lang'] ?? ''));
-    if ($default_lang === '') $default_lang = $site_slug;
     $langs = [$default_lang];
 
     $routes_paths = (array)($opt['routes_paths'] ?? []);
@@ -1480,10 +1404,8 @@ if (!function_exists('custausu_wizard_collect_field_alerts')) {
             'target'   => 'route:' . $lng . ':' . $k,
             'step'     => 'core_setup',
             'message'  => sprintf(
-              $T(
-                'This route still needs a selected page or a path: %s (%s).',
-                'Questa route richiede ancora una pagina selezionata o un path: %s (%s).'
-              ),
+              /* translators: %1$s: Auth route key, %2$s: language code. */
+              __('This route still needs a selected page or a path: %1$s (%2$s).', 'custom-auth-suite'),
               $k,
               strtoupper($lng)
             ),
@@ -1509,10 +1431,8 @@ if (!function_exists('custausu_wizard_collect_field_alerts')) {
             'target'   => 'protected_paths',
             'step'     => 'core_setup',
             'message'  => sprintf(
-              $T(
-                'Protected Paths collide with one or more auth routes. Example collision: %s ↔ %s.',
-                'I Percorsi Protetti collidono con una o più route auth. Esempio collisione: %s ↔ %s.'
-              ),
+              /* translators: %1$s: Protected Path, %2$s: colliding Auth route path. */
+              __('Protected Paths collide with one or more auth routes. Example collision: %1$s ↔ %2$s.', 'custom-auth-suite'),
               $protected_path,
               $route_path
             ),
@@ -1526,10 +1446,8 @@ if (!function_exists('custausu_wizard_collect_field_alerts')) {
             'target'   => 'route:' . $lang . ':' . $route_key,
             'step'     => 'core_setup',
             'message'  => sprintf(
-              $T(
-                'This auth route collides with Protected Paths: %s.',
-                'Questa route auth collide con i Percorsi Protetti: %s.'
-              ),
+              /* translators: %s: Auth route path that collides with Protected Paths. */
+              __('This auth route collides with Protected Paths: %s.', 'custom-auth-suite'),
               $route_path
             ),
           ];
@@ -1552,25 +1470,20 @@ if (!function_exists('custausu_wizard_collect_field_alerts')) {
         'target'   => 'routes_logout_redirect:' . $key,
         'step'     => 'core_setup',
         'message'  => sprintf(
-          $T(
-            'Logout redirect for %s points to a protected path (%s). After logout, users may be sent back to login.',
-            'Il redirect dopo logout per %s punta a un percorso protetto (%s). Dopo il logout, gli utenti potrebbero essere rimandati al login.'
-          ),
+          /* translators: %1$s: logout redirect label or language, %2$s: protected destination path. */
+          __('Logout redirect for %1$s points to a protected path (%2$s). After logout, users may be sent back to login.', 'custom-auth-suite'),
           $label,
           $protected_path !== '' ? $protected_path : $logout_path
         ),
       ];
     }
 
-    if (trim((string)($opt['protected_paths'] ?? '')) === '') {
+    if (!custausu_wizard_collect_protected_paths_for_compare($opt)) {
       $alerts[] = [
         'severity' => 'warn',
         'target'   => 'protected_paths',
         'step'     => 'core_setup',
-        'message'  => $T(
-          'Protected paths are still empty.',
-          'I percorsi protetti sono ancora vuoti.'
-        ),
+        'message'  => __('Protected paths are still empty.', 'custom-auth-suite'),
       ];
     }
 
@@ -1628,21 +1541,15 @@ if (!function_exists('custausu_wizard_render_attention_summary')) {
 
     if (empty($items)) {
       echo '<div class="custausu-wizard-summary__head">';
-      echo '<div class="custausu-wizard-summary__title">' . esc_html($T('Setup summary', 'Riepilogo setup')) . '</div>';
+      echo '<div class="custausu-wizard-summary__title">' . esc_html(__('Setup summary', 'custom-auth-suite')) . '</div>';
       echo '<div class="custausu-wizard-summary__badges">';
-      echo wp_kses( custausu_wizard_render_badge($T('No immediate issues', 'Nessun problema immediato'), 'ok'), custausu_admin_allowed_output_html() );
+      echo wp_kses( custausu_wizard_render_badge(__('No immediate issues', 'custom-auth-suite'), 'ok'), custausu_admin_allowed_output_html() );
       echo '</div>';
       echo '</div>';
 
       echo wp_kses( custausu_wizard_render_success_box(
-        $T(
-          'The current setup appears complete and coherent.',
-          'La configurazione attuale risulta completa e coerente.'
-        ),
-        $T(
-          'No blocking errors or immediate review items were detected in the wizard.',
-          'Nel wizard non sono stati rilevati errori bloccanti né elementi che richiedano una verifica immediata.'
-        )
+        __('The current setup appears complete and coherent.', 'custom-auth-suite'),
+        __('No blocking errors or immediate review items were detected in the wizard.', 'custom-auth-suite')
       ), custausu_admin_allowed_output_html() );
 
       echo '</div>';
@@ -1650,24 +1557,27 @@ if (!function_exists('custausu_wizard_render_attention_summary')) {
     }
 
     echo '<div class="custausu-wizard-summary__head">';
-    echo '<div class="custausu-wizard-summary__title">' . esc_html($T('Setup summary', 'Riepilogo setup')) . '</div>';
+    echo '<div class="custausu-wizard-summary__title">' . esc_html(__('Setup summary', 'custom-auth-suite')) . '</div>';
     echo '<div class="custausu-wizard-summary__badges">';
 
     if ($counts['error'] > 0) {
       echo wp_kses( custausu_wizard_render_badge(
-        sprintf($T('%d required', '%d richiesti'), $counts['error']),
+        /* translators: %d: number of required wizard fixes. */
+        sprintf(__('%d required', 'custom-auth-suite'), $counts['error']),
         'error'
       ), custausu_admin_allowed_output_html() );
     }
     if ($counts['warn'] > 0) {
       echo wp_kses( custausu_wizard_render_badge(
-        sprintf($T('%d to review', '%d da rivedere'), $counts['warn']),
+        /* translators: %d: number of wizard warnings to review. */
+        sprintf(__('%d to review', 'custom-auth-suite'), $counts['warn']),
         'warn'
       ), custausu_admin_allowed_output_html() );
     }
     if ($counts['preview'] > 0) {
       echo wp_kses( custausu_wizard_render_badge(
-        sprintf($T('%d plan feature', '%d funzioni piano'), $counts['preview']),
+        /* translators: %d: number of plan-preview features. */
+        sprintf(__('%d plan feature', 'custom-auth-suite'), $counts['preview']),
         'preview'
       ), custausu_admin_allowed_output_html() );
     }
@@ -1684,7 +1594,7 @@ if (!function_exists('custausu_wizard_render_attention_summary')) {
 
       echo wp_kses( custausu_wizard_render_alert_box(
         'error',
-        $T('Blocking Auth Core issues', 'Problemi bloccanti Auth Core'),
+        __('Blocking Auth Core issues', 'custom-auth-suite'),
         $blocking_titles
       ), custausu_admin_allowed_output_html() );
     }
@@ -1714,13 +1624,13 @@ if (!function_exists('custausu_wizard_render_attention_summary')) {
 
     echo wp_kses( custausu_wizard_render_alert_box(
       'warn',
-      $T('Recommended review', 'Verifiche consigliate'),
+      __('Recommended review', 'custom-auth-suite'),
       $warn_titles
     ), custausu_admin_allowed_output_html() );
 
     echo wp_kses( custausu_wizard_render_alert_box(
       'preview',
-      $T('Advanced/Premium previews', 'Anteprime Advanced/Premium'),
+      __('Advanced/Premium previews', 'custom-auth-suite'),
       $locked_titles
     ), custausu_admin_allowed_output_html() );
 
@@ -1728,7 +1638,8 @@ if (!function_exists('custausu_wizard_render_attention_summary')) {
       echo '<div class="custausu-wizard-summary__actions">';
       foreach ($step_actions as $step => $label) {
         echo '<a class="button" href="' . esc_url(custausu_wizard_step_action_url($step)) . '">'
-          . esc_html(sprintf($T('Open: %s', 'Apri: %s'), $label))
+          /* translators: %s: wizard section/action label. */
+          . esc_html(sprintf(__('Open: %s', 'custom-auth-suite'), $label))
           . '</a>';
       }
       echo '</div>';
@@ -1794,13 +1705,10 @@ if (!function_exists('custausu_wizard_render_panel')) {
 
     echo '<div class="custausu-module-card__text">';
     echo '<h2 class="custausu-wizard-panel__title custausu-module-card__title">'
-      . esc_html($T('CAS Wizard', 'CAS Wizard'))
+      . esc_html(__('CAS Wizard', 'custom-auth-suite'))
       . '</h2>';
     echo '<p class="custausu-wizard-panel__desc custausu-module-card__desc">'
-      . esc_html($T(
-        'Configure or refine Custom Auth Suite with a guided setup. You can reopen the wizard at any time.',
-        'Configura o rifinisci Custom Auth Suite con una procedura guidata. Puoi riaprire il wizard in qualsiasi momento.'
-      ))
+      . esc_html(__('Configure or refine Custom Auth Suite with a guided setup. You can reopen the wizard at any time.', 'custom-auth-suite'))
       . '</p>';
     echo '</div>';
 
@@ -1813,7 +1721,8 @@ if (!function_exists('custausu_wizard_render_panel')) {
 
       echo '<div class="custausu-wizard-panel__badges custausu-module-card__badges">';
       echo wp_kses( custausu_wizard_render_badge(
-        sprintf($T('Plan: %s', 'Piano: %s'), custausu_wizard_plan_label($plan, $T)),
+        /* translators: %s: current CAS plan label. */
+        sprintf(__('Plan: %s', 'custom-auth-suite'), custausu_wizard_plan_label($plan, $T)),
         $plan === 'premium' ? 'premium' : ($plan === 'advanced' ? 'advanced' : 'free')
       ), custausu_admin_allowed_output_html() );
       echo '</div>';
@@ -1830,10 +1739,7 @@ if (!function_exists('custausu_wizard_render_panel')) {
     echo '<div class="custausu-wizard-panel__body">';
     if (custausu_wizard_readonly_request_param('custausu_wizard_blocked', 'get') !== '') {
       echo '<div class="custausu-wizard-blocking-banner">';
-      echo esc_html($T(
-        'Finish wizard is currently disabled because blocking Auth Core errors are still present in Routes & Templates.',
-        'Il termine del wizard è attualmente disabilitato perché sono ancora presenti errori bloccanti di Auth Core in Percorsi e Template.'
-      ));
+      echo esc_html(__('Finish wizard is currently disabled because blocking Auth Core errors are still present in Routes & Templates.', 'custom-auth-suite'));
       echo '</div>';
     }
 
@@ -1843,7 +1749,7 @@ if (!function_exists('custausu_wizard_render_panel')) {
 
     echo '<div>';
     echo '<div class="custausu-wizard-panel__eyebrow">'
-      . esc_html($T('Current step', 'Step corrente'))
+      . esc_html(__('Current step', 'custom-auth-suite'))
       . '</div>';
     echo '<h3 class="custausu-wizard-panel__step-title">'
       . esc_html(custausu_wizard_step_title($current, $T))
@@ -2081,15 +1987,13 @@ if (!function_exists('custausu_wizard_render_admin_welcome_notice')) {
       echo '<div class="notice notice-error custausu-admin-setup-notice custausu-admin-setup-notice--error">';
       echo '<p><strong>Custom Auth Suite:</strong> ';
       echo esc_html(sprintf(
-        $T(
-          'CAS detected %d Auth route configuration issue(s). Check Routes & Templates.',
-          'CAS ha rilevato %d problema/i di configurazione delle route Auth. Controlla Percorsi e Template.'
-        ),
+        /* translators: %d: number of Auth route configuration issues. */
+        __('CAS detected %d Auth route configuration issue(s). Check Routes & Templates.', 'custom-auth-suite'),
         count($route_issues)
       ));
       echo '</p>';
       echo '<p><a class="button button-primary" href="' . esc_url($settings_url . '#custausu-section-routes-templates') . '">';
-      echo esc_html($T('Check configuration', 'Controlla configurazione'));
+      echo esc_html(__('Check configuration', 'custom-auth-suite'));
       echo '</a></p>';
       echo '</div>';
       return;
@@ -2110,13 +2014,10 @@ if (!function_exists('custausu_wizard_render_admin_welcome_notice')) {
 
     echo '<div class="notice notice-info custausu-admin-setup-notice custausu-admin-setup-notice--welcome">';
     echo '<p><strong>Custom Auth Suite:</strong> ';
-    echo esc_html($T(
-      'Welcome to Custom Auth Suite™! Configure the plugin now; it is important to do it as soon as possible.',
-      'Benvenuto in Custom Auth Suite™! Configura subito il plugin: è importante farlo il prima possibile.'
-    ));
+    echo esc_html(__('Welcome to Custom Auth Suite™! Configure the plugin now; it is important to do it as soon as possible.', 'custom-auth-suite'));
     echo '</p>';
     echo '<p><a class="button button-primary" href="' . esc_url($settings_url) . '">';
-    echo esc_html($T('Configure now', 'Configura ora'));
+    echo esc_html(__('Configure now', 'custom-auth-suite'));
     echo '</a></p>';
     echo '</div>';
   }
@@ -2191,17 +2092,15 @@ if (!function_exists('custausu_wizard_render_admin_blocking_notice')) {
     echo '<div class="notice notice-error custausu-admin-setup-notice custausu-admin-setup-notice--error">';
     echo '<p><strong>Custom Auth Suite:</strong> ';
     echo esc_html(sprintf(
-      $T(
-        'CAS detected %d blocking Auth Core configuration error(s). Review Routes & Templates and Protected Paths.',
-        'CAS ha rilevato %d errore/i bloccanti di configurazione Auth Core. Controlla Percorsi e Template e i Percorsi Protetti.'
-      ),
+      /* translators: %d: number of blocking Auth Core configuration errors. */
+      __('CAS detected %d blocking Auth Core configuration error(s). Review Routes & Templates and Protected Paths.', 'custom-auth-suite'),
       $count
     ));
     echo '</p>';
 
     echo '<p>';
     echo '<a class="button button-primary" href="' . esc_url($url) . '">'
-      . esc_html($T('Review configuration', 'Controlla configurazione'))
+      . esc_html(__('Review configuration', 'custom-auth-suite'))
       . '</a>';
     echo '</p>';
     echo '</div>';
@@ -2233,19 +2132,16 @@ if (!function_exists('custausu_admin_render_top_panel')) {
       $html .= custausu_admin_module_icon_html('custausu-wizard-icon.png', 'custausu-module-card__icon--wizard');
 
       $html .= '<div class="custausu-module-card__text">';
-      $html .= '<h2 class="custausu-module-card__title">' . esc_html($T('CAS Wizard', 'CAS Wizard')) . '</h2>';
-      $html .= '<p class="custausu-module-card__desc">' . esc_html($T(
-        'The guided setup is currently hidden. Reopen it when you want to review or adjust the configuration.',
-        'La configurazione guidata è attualmente nascosta. Riaprila quando vuoi rivedere o rifinire la configurazione.'
-      )) . '</p>';
+      $html .= '<h2 class="custausu-module-card__title">' . esc_html(__('CAS Wizard', 'custom-auth-suite')) . '</h2>';
+      $html .= '<p class="custausu-module-card__desc">' . esc_html(__('The guided setup is currently hidden. Reopen it when you want to review or adjust the configuration.', 'custom-auth-suite')) . '</p>';
       $html .= '</div>';
 
       $html .= '</div>';
 
       $html .= '<div class="custausu-module-card__side">';
-      $html .= '<span class="custausu-badge custausu-badge--ok">' . esc_html($T('Wizard hidden', 'Wizard nascosto')) . '</span>';
+      $html .= '<span class="custausu-badge custausu-badge--ok">' . esc_html(__('Wizard hidden', 'custom-auth-suite')) . '</span>';
       $html .= '<a class="button button-primary custausu-module-card__button" href="' . esc_url($resume_url) . '">'
-        . esc_html($T('Reopen wizard', 'Riapri wizard'))
+        . esc_html(__('Reopen wizard', 'custom-auth-suite'))
         . '</a>';
       $html .= '</div>';
 

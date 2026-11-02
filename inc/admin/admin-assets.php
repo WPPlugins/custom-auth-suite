@@ -40,6 +40,10 @@ if (!function_exists('custausu_admin_enqueue_assets')) {
 
     wp_enqueue_editor();
 
+    if (function_exists('wp_enqueue_media')) {
+      wp_enqueue_media();
+    }
+
     $custausu_admin_css = CUSTAUSU_PLUGIN_DIR . 'inc/css/custausu-admin.css';
 
     wp_enqueue_style(
@@ -47,6 +51,29 @@ if (!function_exists('custausu_admin_enqueue_assets')) {
       CUSTAUSU_PLUGIN_URL . 'inc/css/custausu-admin.css',
       [],
       file_exists($custausu_admin_css) ? (string) filemtime($custausu_admin_css) : CUSTAUSU_VERSION
+    );
+
+    // Per-blog Media Library image ID picker for Auth page background settings.
+    $custausu_bg_js = CUSTAUSU_PLUGIN_DIR . 'inc/assets/js/custausu-admin-auth-background.js';
+    wp_enqueue_script(
+      'custausu-admin-auth-background',
+      CUSTAUSU_PLUGIN_URL . 'inc/assets/js/custausu-admin-auth-background.js',
+      ['media-views'],
+      is_readable($custausu_bg_js) ? (string) filemtime($custausu_bg_js) : CUSTAUSU_VERSION,
+      true
+    );
+    wp_localize_script('custausu-admin-auth-background', 'CUSTAUSU_AUTH_BACKGROUND', [
+      'media_unavailable' => __('Media library not available.', 'custom-auth-suite'),
+      'select_image' => __('Select image…', 'custom-auth-suite'),
+    ]);
+
+    $custausu_alpha_js = CUSTAUSU_PLUGIN_DIR . 'inc/assets/js/custausu-admin-auth-alpha.js';
+    wp_enqueue_script(
+      'custausu-admin-auth-alpha',
+      CUSTAUSU_PLUGIN_URL . 'inc/assets/js/custausu-admin-auth-alpha.js',
+      [],
+      is_readable($custausu_alpha_js) ? (string) filemtime($custausu_alpha_js) : CUSTAUSU_VERSION,
+      true
     );
 
     wp_enqueue_script(
@@ -78,15 +105,15 @@ if (!function_exists('custausu_admin_enqueue_assets')) {
       'ajax_url'            => admin_url('admin-ajax.php'),
       'nonce'               => wp_create_nonce('custausu_health_check'),
 
-      'run_label'           => $T('Run check', 'Esegui controllo'),
-      'running_label'       => $T('Checking...', 'Controllo in corso...'),
-      'error_label'         => $T('Health check failed', 'Controllo stato fallito'),
-      'network_error_label' => $T('Network error', 'Errore di rete'),
+      'run_label'           => __('Run check', 'custom-auth-suite'),
+      'running_label'       => __('Checking...', 'custom-auth-suite'),
+      'error_label'         => __('Health check failed', 'custom-auth-suite'),
+      'network_error_label' => __('Network error', 'custom-auth-suite'),
 
 
-      'export_report_loading_label' => $T('Preparing report...', 'Preparazione report...'),
-      'export_report_done_label'    => $T('Report downloaded.', 'Report scaricato.'),
-      'export_report_error_label'   => $T('Export failed. Please try again.', 'Export non riuscito. Riprova.'),
+      'export_report_loading_label' => __('Preparing report...', 'custom-auth-suite'),
+      'export_report_done_label'    => __('Report downloaded.', 'custom-auth-suite'),
+      'export_report_error_label'   => __('Export failed. Please try again.', 'custom-auth-suite'),
     ]);
 
     wp_enqueue_script(
@@ -101,14 +128,16 @@ if (!function_exists('custausu_admin_enqueue_assets')) {
       'ajax_url'              => admin_url('admin-ajax.php'),
       'nonce'                 => wp_create_nonce('custausu_send_test_email'),
       'site_name'             => get_bloginfo('name'),
+      'site_fallback'         => __('Site', 'custom-auth-suite'),
       'home_url'              => home_url('/'),
       'profile_url'           => custausu_profile_login_url(),
-      'msg_insert_test_email' => $T('Insert a test email', 'Inserisci una email di test'),
-      'msg_sending'           => $T('Sending...', 'Invio...'),
-      'msg_sent'              => $T('✅ Test email sent!', '✅ Test email inviata!'),
-      'msg_error_prefix'      => $T('❌ Error: ', '❌ Errore: '),
-      'msg_network_error'     => $T('❌ Network error', '❌ Errore di rete'),
-      'msg_send_test'         => $T('Send test', 'Invia test'),
+      'msg_insert_test_email' => __('Insert a test email', 'custom-auth-suite'),
+      'msg_sending'           => __('Sending...', 'custom-auth-suite'),
+      'msg_sent'              => __('✅ Test email sent!', 'custom-auth-suite'),
+      'msg_error_prefix'      => __('❌ Error: ', 'custom-auth-suite'),
+      'msg_unknown'           => __('unknown', 'custom-auth-suite'),
+      'msg_network_error'     => __('❌ Network error', 'custom-auth-suite'),
+      'msg_send_test'         => __('Send test', 'custom-auth-suite'),
     ]);
 
     wp_enqueue_script(
@@ -117,6 +146,14 @@ if (!function_exists('custausu_admin_enqueue_assets')) {
       [],
       '1.0.0',
       true
+    );
+
+    wp_localize_script(
+      'custausu-admin-copy-buttons',
+      'CUSTAUSU_ADMIN_COPY_BUTTONS',
+      [
+        'copied' => __('Copied!', 'custom-auth-suite'),
+      ]
     );
 
     wp_enqueue_script(
@@ -128,23 +165,29 @@ if (!function_exists('custausu_admin_enqueue_assets')) {
     );
 
     wp_localize_script('custausu-admin-reset', 'CUSTAUSU_ADMIN_RESET', [
-      'confirm_text' => $T(
-        'Warning: this will delete all CAS settings currently saved in custausu_global_settings. Do you want to continue?',
-        'Attenzione: questa azione eliminerà tutte le impostazioni CAS attualmente salvate in custausu_global_settings. Vuoi continuare?'
-      ),
+      'confirm_text' => __('Warning: this will delete all CAS settings currently saved in custausu_global_settings. Do you want to continue?', 'custom-auth-suite'),
     ]);
 
+    // CAS R19: stable per-content asset version; retain native WP enqueue.
+    $custausu_save_state_js_path = CUSTAUSU_PLUGIN_DIR . 'inc/assets/js/custausu-admin-save-state.js';
+    $custausu_save_state_js_ver = '1.0.0';
+    if (is_readable($custausu_save_state_js_path)) {
+      $custausu_save_state_js_hash = hash_file('sha256', $custausu_save_state_js_path);
+      if (is_string($custausu_save_state_js_hash) && $custausu_save_state_js_hash !== '') {
+        $custausu_save_state_js_ver = substr($custausu_save_state_js_hash, 0, 12);
+      }
+    }
     wp_enqueue_script(
       'custausu-admin-save-state',
       CUSTAUSU_PLUGIN_URL . 'inc/assets/js/custausu-admin-save-state.js',
       [],
-      '1.0.0',
+      $custausu_save_state_js_ver,
       true
     );
 
     wp_localize_script('custausu-admin-save-state', 'CUSTAUSU_ADMIN_SAVE_STATE', [
-      'clean_label' => $T('Save settings','Salva impostazioni'),
-      'dirty_label' => $T('Save changes','Salva modifiche'),
+      'clean_label' => __('Save settings', 'custom-auth-suite'),
+      'dirty_label' => __('Save changes', 'custom-auth-suite'),
     ]);
 
     wp_enqueue_script(
@@ -177,10 +220,7 @@ if (!function_exists('custausu_admin_enqueue_assets')) {
     );
 
     wp_localize_script('custausu-doctor-warning-ack', 'CUSTAUSU_DOCTOR_WARNING_ACK', [
-      'confirm_text' => $T(
-        'Confirm only after you reviewed the plugin warning and applied the recommended compatibility measures. Continue?',
-        'Conferma solo dopo aver verificato il warning del plugin e applicato le misure di compatibilità raccomandate. Continuare?'
-      ),
+      'confirm_text' => __('Confirm only after you reviewed the plugin warning and applied the recommended compatibility measures. Continue?', 'custom-auth-suite'),
     ]);
 
     $custausu_mobile_field_popup_js = CUSTAUSU_PLUGIN_DIR . 'inc/assets/js/custausu-admin-mobile-field-popup.js';
@@ -191,6 +231,13 @@ if (!function_exists('custausu_admin_enqueue_assets')) {
       file_exists($custausu_mobile_field_popup_js) ? (string) filemtime($custausu_mobile_field_popup_js) : CUSTAUSU_VERSION,
       true
     );
+
+    wp_localize_script('custausu-admin-mobile-field-popup', 'CUSTAUSU_ADMIN_MOBILE_FIELD_POPUP', [
+      'edit_field' => __('Edit field', 'custom-auth-suite'),
+      'done'       => __('Done', 'custom-auth-suite'),
+      'sync_hint'  => __('Value is synced automatically with the original field.', 'custom-auth-suite'),
+    ]);
+
 
   }
 }

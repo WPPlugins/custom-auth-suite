@@ -60,7 +60,7 @@ Password Reset Link Confirm Template
 
 .reset-confirm-wrapper h2 {
 
-    color: #222 !important;
+    color: #222;
 
     margin-bottom: 25px;
 
@@ -166,7 +166,7 @@ Lost Password Template
 
 .lostpassword-container h2 {
 
-    color: #222 !important;
+    color: #222;
 
     text-align: center;
 
@@ -304,7 +304,7 @@ Lost Password Template
     }
 
     .register-container h2 {
-        color: #222 !important;
+        color: #222;
         text-align: center;
         margin-bottom: 25px;
         font-weight: 600;
@@ -352,6 +352,20 @@ Lost Password Template
     .register-container p {
         text-align: center;
         margin-top: 20px;
+    }
+
+    /* Registration-only password guidance and validation typography. */
+    .register-container .custausu-reg-password-hint {
+        font-size: calc(var(--custausu-auth-body-font-size, 1em) * 0.85);
+        line-height: 1.45;
+        margin-top: 12px;
+    }
+
+    .register-container .errors p {
+        font-size: 0.90em;
+        line-height: 1.45;
+        color: #444;
+        margin: 0.5em 0;
     }
 
     .register-container a {
@@ -419,14 +433,14 @@ Lost Password Template
     }
     
     .login-container h2 {
-        color: #222 !important;
+        color: #222;
         text-align: center;
         margin-bottom: 25px;
         font-weight: 600;
     }
     .login-container h4 {
         font-size: 0.9em;
-        color: #777!important;
+        color: #777;
         text-align: center;
         margin-bottom: 25px;
         font-weight: 200;
@@ -652,3 +666,15 @@ Lost Password Template
   margin: 0 auto 25px;
 }
 
+
+
+/* CAS Auth canvas: avoid form-height-dependent page backgrounds in block
+ * theme shells and Kadence classic wrappers. Scoped to actual CAS pages only.
+ * Login/Recovery fill at least the viewport; longer Registration may scroll.
+ * Background-image painting remains in auth-background.php (one layer only).
+ */
+body.custausu-auth-template--block-theme > .wp-site-blocks,
+body.custausu-auth-template--classic-theme > #wrapper.wp-site-blocks {
+    min-height: 100vh;
+    min-height: 100dvh;
+}

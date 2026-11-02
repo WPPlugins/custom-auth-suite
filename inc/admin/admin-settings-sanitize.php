@@ -91,6 +91,15 @@ if (!function_exists('custausu_admin_sanitize_global_settings_array')) {
     $keep = function(string $k, $fallback = null) use ($val, $prev) {
       return array_key_exists($k, $val) ? $val[$k] : ($prev[$k] ?? $fallback);
     };
+
+    // Registration password policy: site scoped in custausu_global_settings.
+    // Hidden 0 + checked 1 controls are always rendered in Free as well.
+    $custausu_reg_pw_bool = static function (string $key) use ($keep): int {
+      $value = $keep($key, 0);
+      return is_scalar($value) && (string) $value === '1' ? 1 : 0;
+    };
+    $reg_pw_require_15 = $custausu_reg_pw_bool('register_password_require_15');
+    $reg_pw_allow_weak = $custausu_reg_pw_bool('register_password_allow_weak');
     // ===== i18n =====
     $site_slug = custausu_admin_settings_site_slug();
 
@@ -136,7 +145,25 @@ if (!function_exists('custausu_admin_sanitize_global_settings_array')) {
     $prot_raw = (string)($keep('protected_paths', ''));
     $protected_paths = [];
 
+    // Remove only the explicitly selected legacy protected-path entries.
+    // The old editor is absent: when protected_paths is not in POST, keep
+    // prior rules except the explicit one-time removal markers. The WordPress
+    // Options API protects this save with its standard capability + nonce.
+    // These markers are intentionally never persisted in the returned option.
+    $legacy_remove = [];
+    if (!array_key_exists('protected_paths', $val)
+        && isset($val['protected_paths_remove'])
+        && is_array($val['protected_paths_remove'])) {
+      foreach (array_slice($val['protected_paths_remove'], 0, 500) as $requested) {
+        if (!is_string($requested) || strlen($requested) > 2048) continue;
+        $legacy_remove[$requested] = true;
+      }
+    }
+
     foreach (custausu_admin_settings_split_paths_list($prot_raw) as $p) {
+      // Exact-match removal before any sanitizer normalizes other rules.
+      // No substring, language translation or implicit migration.
+      if (isset($legacy_remove[$p])) continue;
       $p = wp_strip_all_tags((string) $p);
       $p = trim($p);
 
@@ -163,6 +190,71 @@ if (!function_exists('custausu_admin_sanitize_global_settings_array')) {
     }
 
     $protected_paths = array_values(array_unique($protected_paths));
+
+    // Typed rules are additive. Preserve dormant language keys on every save.
+    // Only a language whose inputs were rendered/submitted may be replaced.
+    // The hidden _present marker allows an intentionally emptied multi-select.
+    $raw_page_ids = $keep('protected_page_ids', []);
+    $raw_dirs = $keep('protected_directory_paths', []);
+    $previous_pages = isset($prev['protected_page_ids']) && is_array($prev['protected_page_ids'])
+      ? $prev['protected_page_ids'] : [];
+    $previous_dirs = isset($prev['protected_directory_paths']) && is_array($prev['protected_directory_paths'])
+      ? $prev['protected_directory_paths'] : [];
+    $typed_pages = $previous_pages;
+    $typed_dirs = $previous_dirs;
+    // The Free build never needs Polylang APIs to sanitize Protected Paths.
+    // Commercial language scope is derived from native taxonomy terms only.
+    // Share the exact Free/package guard used by the Protected Paths renderer.
+    // CUSTAUSU_EDITION is not a reliable runtime plan discriminator and may be
+    // undefined or contain an edition family rather than "advanced/premium".
+    $is_free_typed = function_exists('custausu_is_public_build')
+      && custausu_is_public_build();
+    $typed_multilang = !$is_free_typed && $polylang_enabled
+      && taxonomy_exists('language');
+    $typed_languages = [$site_slug];
+    if ($typed_multilang) {
+      $terms = get_terms(['taxonomy' => 'language', 'hide_empty' => false, 'fields' => 'slugs']);
+      $configured = is_wp_error($terms) ? [] : array_values(array_unique(array_filter(
+        array_map('sanitize_key', (array) $terms))));
+      if ($configured) {
+        $typed_languages = $configured;
+      } else {
+        $typed_multilang = false;
+      }
+    }
+    $submitted_pages = array_key_exists('protected_page_ids', $val) && is_array($val['protected_page_ids'])
+      ? $val['protected_page_ids'] : [];
+    $submitted_dirs = array_key_exists('protected_directory_paths', $val) && is_array($val['protected_directory_paths'])
+      ? $val['protected_directory_paths'] : [];
+    foreach ($typed_languages as $lng) {
+      // Never rewrite a hidden language while Polylang is unavailable,
+      // disabled, or has a temporarily reduced language configuration.
+      if (array_key_exists($lng, $submitted_pages)
+          && is_array($submitted_pages[$lng])
+          && !empty($submitted_pages[$lng]['_present'])) {
+        $ids = $submitted_pages[$lng]['ids'] ?? [];
+        $clean_ids = [];
+        foreach ((array) $ids as $page_id) {
+          $id = absint($page_id);
+          if (!$id || get_post_type($id) !== 'page') continue;
+          if ($typed_multilang && !has_term($lng, 'language', $id)) continue;
+          $clean_ids[$id] = $id;
+        }
+        $typed_pages[$lng] = array_values($clean_ids);
+      }
+      if (array_key_exists($lng, $submitted_dirs)) {
+        $raw = $submitted_dirs[$lng];
+        $clean_paths = [];
+        foreach (custausu_admin_settings_split_paths_list(is_scalar($raw) ? (string) $raw : '') as $path) {
+          $path = trim(wp_strip_all_tags((string) $path));
+          if ($path === '' || strpos($path, '://') !== false || strpos($path, '?') !== false || strpos($path, '#') !== false) continue;
+          $path = custausu_admin_settings_normalize_path($path);
+          if ($path === '/' || $path === '') continue;
+          $clean_paths[$path] = true;
+        }
+        $typed_dirs[$lng] = implode("\n", array_keys($clean_paths));
+      }
+    }
     // ===== Advanced Assets downgrade-safe dormant state =====
     // The Free package ignores submitted Assets controls. Existing Advanced
     // values are retained only so replacing Free with Advanced later does not
@@ -254,6 +346,59 @@ if (!function_exists('custausu_admin_sanitize_global_settings_array')) {
         $auth_theme[$auth_theme_size_key] = $auth_theme_size_val;
       }
     }
+
+    // Per-color opacity in percent. Missing values keep the legacy opaque behavior.
+    $auth_theme_alpha_raw = $keep('auth_theme_alpha', []);
+    $auth_theme_alpha_raw = is_array($auth_theme_alpha_raw) ? $auth_theme_alpha_raw : [];
+    $auth_theme_alpha = [];
+    foreach (['page_bg', 'box_bg', 'box_border', 'title_color', 'text_color',
+      'link_color', 'button_bg', 'button_text', 'input_border'] as $key) {
+      $candidate = $auth_theme_alpha_raw[$key] ?? 100;
+      if (is_scalar($candidate) && preg_match('/^(?:100|[0-9]{1,2})$/D', (string) $candidate)) {
+        $opacity = (int) $candidate;
+        if ($opacity < 100) {
+          $auth_theme_alpha[$key] = $opacity;
+        }
+      }
+    }
+
+    // Form size is site-scoped and restricted to supported presets.
+    $auth_form_size = function_exists('custausu_auth_form_size_sanitize')
+      ? custausu_auth_form_size_sanitize($keep('auth_form_size', 'medium')) : 'medium';
+
+    // Independent visual effects; missing legacy values remain enabled.
+    $auth_form_animation_enabled = function_exists('custausu_auth_form_effect_sanitize')
+      ? custausu_auth_form_effect_sanitize($keep('auth_form_animation_enabled', 1)) : 1;
+    $auth_form_shadow_enabled = function_exists('custausu_auth_form_effect_sanitize')
+      ? custausu_auth_form_effect_sanitize($keep('auth_form_shadow_enabled', 1)) : 1;
+
+    // Plain-text Login introductions, independently saved for each language.
+    // Keep existing unknown language keys when a partial admin form is posted.
+    $auth_login_intro_i18n = function_exists('custausu_auth_login_intro_clean_map')
+      ? custausu_auth_login_intro_clean_map($prev['auth_login_intro_i18n'] ?? []) : [];
+    $submitted_intro_map = $val['auth_login_intro_i18n'] ?? null;
+    if (is_array($submitted_intro_map)) {
+      foreach ($submitted_intro_map as $raw_lang => $raw_text) {
+        $lang = function_exists('custausu_auth_login_intro_lang_key')
+          ? custausu_auth_login_intro_lang_key($raw_lang) : '';
+        if ($lang === '' || !is_string($raw_text)) { continue; }
+        $auth_login_intro_i18n[$lang] = function_exists('custausu_auth_login_intro_sanitize')
+          ? custausu_auth_login_intro_sanitize($raw_text) : sanitize_textarea_field($raw_text);
+      }
+    } elseif (!$auth_login_intro_i18n && isset($prev['auth_login_intro'])
+              && is_string($prev['auth_login_intro'])) {
+      // A legacy scalar introduction belongs only to the default site language.
+      $lang = function_exists('custausu_auth_login_intro_default_lang')
+        ? custausu_auth_login_intro_default_lang() : 'en';
+      $auth_login_intro_i18n[$lang] = function_exists('custausu_auth_login_intro_sanitize')
+        ? custausu_auth_login_intro_sanitize($prev['auth_login_intro']) : sanitize_textarea_field($prev['auth_login_intro']);
+    }
+    $auth_login_intro_i18n = function_exists('custausu_auth_login_intro_clean_map')
+      ? custausu_auth_login_intro_clean_map($auth_login_intro_i18n) : $auth_login_intro_i18n;
+
+    $auth_background = function_exists('custausu_auth_background_normalize')
+      ? custausu_auth_background_normalize($keep('auth_background', []))
+      : [];
 
     // ===== Email Theme =====
 
@@ -537,6 +682,8 @@ if (!function_exists('custausu_admin_sanitize_global_settings_array')) {
 
 
     return [
+      'register_password_require_15' => $reg_pw_require_15,
+      'register_password_allow_weak' => $reg_pw_allow_weak,
       'polylang_enabled' => $polylang_enabled,
       'routes_default_lang' => $default_lang,
       'i18n_langs' => $langs_i18n,
@@ -546,6 +693,8 @@ if (!function_exists('custausu_admin_sanitize_global_settings_array')) {
       'debug_channels' => $debug_channels,
 
       'protected_paths' => implode("\n", $protected_paths),
+      'protected_page_ids' => $typed_pages,
+      'protected_directory_paths' => $typed_dirs,
 
       'assets_spinner_url' => $assets_spinner_url,
       'assets_logingif_url' => $assets_logingif_url,
@@ -556,6 +705,12 @@ if (!function_exists('custausu_admin_sanitize_global_settings_array')) {
       'assets_support_url' => $assets_support_url,
 
       'auth_theme' => $auth_theme,
+      'auth_theme_alpha' => $auth_theme_alpha,
+      'auth_background' => $auth_background,
+      'auth_form_size' => $auth_form_size,
+      'auth_form_animation_enabled' => $auth_form_animation_enabled,
+      'auth_form_shadow_enabled' => $auth_form_shadow_enabled,
+      'auth_login_intro_i18n' => $auth_login_intro_i18n,
       'email_theme' => $email_theme,
       'email_tpl'   => $email_tpl,
 

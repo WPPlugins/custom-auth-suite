@@ -81,7 +81,7 @@ $get_field_note_html = $field_alert_ctx['get_field_note_html'];
 $route_lang_has_alert = $field_alert_ctx['route_lang_has_alert'];
 
 echo '<div class="wrap">';
-echo '<h1><span class="dashicons dashicons-shield-alt"></span> <b>Custom Auth Suite</b> || ' . esc_html($T('Settings','Impostazioni')) . ' ||</h1>';
+echo '<h1><span class="dashicons dashicons-shield-alt"></span> <b>Custom Auth Suite</b> || ' . esc_html(__('Settings', 'custom-auth-suite')) . ' ||</h1>';
 
 if (function_exists('custausu_admin_render_procasvisuallock')) {
   echo wp_kses( custausu_admin_render_procasvisuallock($T), custausu_admin_allowed_output_html() );
@@ -166,7 +166,9 @@ echo wp_kses( custausu_admin_render_top_panel($T), custausu_admin_allowed_output
       $T,
       $opt,
       $get_field_box_class,
-      $get_field_note_html
+      $get_field_note_html,
+      $polylang_active,
+      $polylang_enabled
     ), custausu_admin_allowed_output_html() );
 
     $site_locale = (string) get_option('WPLANG');
@@ -235,12 +237,12 @@ echo wp_kses( custausu_admin_render_top_panel($T), custausu_admin_allowed_output
     ), custausu_admin_allowed_output_html() );
 
     echo '<div class="custausu-save-settings-anchor">';
-    submit_button($T('Save settings','Salva impostazioni'), 'primary custausu-save-settings-btn', 'submit', false);
+    submit_button(__('Save settings', 'custom-auth-suite'), 'primary custausu-save-settings-btn', 'submit', false);
     echo '</div>';
 
     echo '<div id="custausu-save-settings-float" class="custausu-save-settings-float">';
     echo '<button type="button" class="button button-primary custausu-save-settings-btn custausu-save-settings-btn--floating">'
-      . esc_html($T('Save settings','Salva impostazioni'))
+      . esc_html(__('Save settings', 'custom-auth-suite'))
       . '</button>';
     echo '</div>';
     echo '</form>';

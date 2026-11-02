@@ -73,61 +73,40 @@ if (!function_exists('custausu_admin_render_assets_section')) {
 
     $login_toggle = '<div class="custausu-assets-settings__login-gif-toggle">'
       . '<label><input type="checkbox" value="1" checked disabled aria-disabled="true"> '
-      . esc_html($T(
-        'Show the Login GIF/Icon on the CAS login page and the native WordPress password reset screens.',
-        'Mostra la GIF/Icona di login nella pagina Login CAS e nelle schermate native WordPress di reimpostazione della password.'
-      ))
+      . esc_html(__('Show the Login GIF/Icon on the CAS login page and the native WordPress password reset screens.', 'custom-auth-suite'))
       . '</label>'
       . '<p class="description custausu-assets-settings__description">'
-      . esc_html($T(
-        'Free always uses the built-in CAS login SVG on both the CAS login page and the native WordPress password reset screens. Advanced can replace or hide this visual.',
-        'Free usa sempre il logo SVG CAS integrato sia nella pagina Login CAS sia nelle schermate native WordPress di reimpostazione della password. Advanced può sostituire o nascondere questo elemento visuale.'
-      ))
+      . esc_html(__('Free always uses the built-in CAS login SVG on both the CAS login page and the native WordPress password reset screens. Advanced can replace or hide this visual.', 'custom-auth-suite'))
       . '</p></div>';
 
     $preview_url_row(
       'custausu_assets_logingif_url',
       'Login GIF URL',
-      $T(
-        'Advanced can replace the built-in CAS login SVG with a custom visual on the CAS login page and the native WordPress password reset screens.',
-        'Advanced può sostituire il logo SVG CAS integrato con un elemento visuale personalizzato nella pagina Login CAS e nelle schermate native WordPress di reimpostazione della password.'
-      ),
+      __('Advanced can replace the built-in CAS login SVG with a custom visual on the CAS login page and the native WordPress password reset screens.', 'custom-auth-suite'),
       $login_toggle
     );
 
     $preview_url_row(
       'custausu_assets_checkgif_url',
       'Check GIF URL',
-      $T(
-        'Advanced can replace the built-in confirmation check SVG.',
-        'Advanced può sostituire il check SVG di conferma integrato.'
-      )
+      __('Advanced can replace the built-in confirmation check SVG.', 'custom-auth-suite')
     );
 
     $preview_url_row(
       'custausu_assets_email_logo_url',
       'Email Logo URL',
-      $T(
-        'Advanced can add a custom logo to CAS service emails.',
-        'Advanced può aggiungere un logo personalizzato alle email di servizio CAS.'
-      )
+      __('Advanced can add a custom logo to CAS service emails.', 'custom-auth-suite')
     );
 
-    echo '<tr><th scope="row">' . esc_html($T('Email logo width (px)', 'Larghezza logo email (px)')) . '</th><td>';
+    echo '<tr><th scope="row">' . esc_html(__('Email logo width (px)', 'custom-auth-suite')) . '</th><td>';
     echo '<input type="number" min="30" max="600" step="1" value="180" style="width:120px;" disabled aria-disabled="true">';
-    echo '<p class="description custausu-assets-settings__description">' . esc_html($T(
-      'Used only when an Advanced custom email logo is configured.',
-      'Usata soltanto quando è configurato un logo email personalizzato Advanced.'
-    )) . '</p>';
+    echo '<p class="description custausu-assets-settings__description">' . esc_html(__('Used only when an Advanced custom email logo is configured.', 'custom-auth-suite')) . '</p>';
     echo '</td></tr>';
 
     $preview_url_row(
       'custausu_assets_support_url',
-      $T('Support URL', 'URL supporto'),
-      $T(
-        'Advanced can override the {{support_url}} email token. Free resolves this token to the site home URL.',
-        'Advanced può sostituire il token email {{support_url}}. Free risolve questo token con la home del sito.'
-      )
+      __('Support URL', 'custom-auth-suite'),
+      __('Advanced can override the {{support_url}} email token. Free resolves this token to the site home URL.', 'custom-auth-suite')
     );
 
     echo '</tbody></table>';
@@ -235,59 +214,99 @@ if (!function_exists('custausu_admin_render_auth_customizer_section')) {
 
     $rows = [
       'page_bg' => [
-        $T('Page background', 'Sfondo pagina'),
-        $T('Optional. Leave empty to let the active theme control the page background.', 'Opzionale. Lascia vuoto per far controllare lo sfondo pagina al tema attivo.'),
+        __('Page background', 'custom-auth-suite'),
+        __('Optional. Leave empty to let the active theme control the page background.', 'custom-auth-suite'),
       ],
       'box_bg' => [
-        $T('Auth box background', 'Sfondo box Auth'),
-        $T('Background color for the login, registration and password recovery boxes.', 'Colore di sfondo dei box login, registrazione e recupero password.'),
+        __('Auth box background', 'custom-auth-suite'),
+        __('Background color for the login, registration and password recovery boxes.', 'custom-auth-suite'),
       ],
       'box_border' => [
-        $T('Auth box border', 'Bordo box Auth'),
-        $T('Border color for the CAS authentication boxes.', 'Colore del bordo dei box di autenticazione CAS.'),
+        __('Auth box border', 'custom-auth-suite'),
+        __('Border color for the CAS authentication boxes.', 'custom-auth-suite'),
       ],
       'title_color' => [
-        $T('Title color', 'Colore titoli'),
-        $T('Color used for the main titles inside CAS auth pages.', 'Colore usato per i titoli principali nelle pagine Auth CAS.'),
+        __('Title color', 'custom-auth-suite'),
+        __('Color used for the main titles inside CAS auth pages.', 'custom-auth-suite'),
       ],
       'text_color' => [
-        $T('Text color', 'Colore testi'),
-        $T('Base text color for labels, descriptions and messages.', 'Colore base per label, descrizioni e messaggi.'),
+        __('Text color', 'custom-auth-suite'),
+        __('Base text color for labels, descriptions and messages.', 'custom-auth-suite'),
       ],
       'link_color' => [
-        $T('Link color', 'Colore link'),
-        $T('Color for auth-page links such as Forgot Password and Create one.', 'Colore dei link delle pagine Auth, come Password dimenticata e Crea account.'),
+        __('Link color', 'custom-auth-suite'),
+        __('Color for auth-page links such as Forgot Password and Create one.', 'custom-auth-suite'),
       ],
       'button_bg' => [
-        $T('Button background', 'Sfondo pulsanti'),
-        $T('Background color for the main CAS auth buttons.', 'Colore di sfondo dei pulsanti principali delle pagine Auth CAS.'),
+        __('Button background', 'custom-auth-suite'),
+        __('Background color for the main CAS auth buttons.', 'custom-auth-suite'),
       ],
       'button_text' => [
-        $T('Button text', 'Testo pulsanti'),
-        $T('Text color for the main CAS auth buttons.', 'Colore del testo dei pulsanti principali delle pagine Auth CAS.'),
+        __('Button text', 'custom-auth-suite'),
+        __('Text color for the main CAS auth buttons.', 'custom-auth-suite'),
       ],
       'input_border' => [
-        $T('Input border', 'Bordo campi input'),
-        $T('Border color for username, email and password fields.', 'Colore del bordo dei campi username, email e password.'),
+        __('Input border', 'custom-auth-suite'),
+        __('Border color for username, email and password fields.', 'custom-auth-suite'),
       ],
     ];
 
     ob_start();
 
     echo '<table id="custausu-section-auth-customizer" class="widefat striped custausu-auth-customizer">';
-    echo '<thead class="custausu-head"><tr><th colspan="2" class="custausu-auth-customizer__head-cell"><h2 class="custausu-auth-customizer__title"><span class="dashicons dashicons-admin-customizer"></span> | ' . esc_html($T('Auth Customizer', 'Personalizzazione Auth')) . '</h2></th></tr></thead>';
+    echo '<thead class="custausu-head"><tr><th colspan="2" class="custausu-auth-customizer__head-cell"><h2 class="custausu-auth-customizer__title"><span class="dashicons dashicons-admin-customizer"></span> | ' . esc_html(__('Auth Customizer', 'custom-auth-suite')) . '</h2></th></tr></thead>';
     echo '<tbody>';
 
-    echo '<tr><th scope="row">' . esc_html($T('Auth pages palette', 'Palette pagine Auth')) . '</th><td>';
-    echo '<p class="description custausu-auth-customizer__intro">' . esc_html($T(
-      'Customize the colors and typography used by CAS login, registration, password recovery and reset confirmation pages, and by the native WordPress screens for requesting a new reset link, setting the new password and confirming the update.',
-      'Personalizza colori e tipografia usati dalle pagine CAS di login, registrazione, recupero password e conferma reset, e dalle schermate native WordPress per richiedere un nuovo link, impostare la nuova password e confermare l’aggiornamento.'
-    )) . '</p>';
-    echo '<p class="description">' . esc_html($T(
-      'Leave a field empty to keep the built-in CAS Auth fallback style. Clear all fields to return completely to the default CAS Auth design.',
-      'Lascia un campo vuoto per mantenere lo stile fallback Auth integrato in CAS. Svuota tutti i campi per tornare completamente al design Auth predefinito CAS.'
-    )) . '</p>';
+    $customizer_url = function_exists('custausu_auth_customizer_link') ? custausu_auth_customizer_link() : '';
+    if ($customizer_url !== '') {
+      echo '<tr><th scope="row">' . esc_html(__('Live preview', 'custom-auth-suite')) . '</th><td>';
+      echo '<a class="button button-secondary" href="' . esc_url($customizer_url) . '">' . esc_html(__('Open WordPress Customizer', 'custom-auth-suite')) . '</a>';
+      echo '<p class="description">' . esc_html(__('Preview the actual CAS Auth Pages and publish changes in the WordPress Customizer.', 'custom-auth-suite')) . '</p></td></tr>';
+    }
+    $form_size = function_exists('custausu_auth_form_size_sanitize')
+      ? custausu_auth_form_size_sanitize($opt['auth_form_size'] ?? 'medium') : 'medium';
+    echo '<tr><th scope="row">' . esc_html(__('Form size', 'custom-auth-suite')) . '</th><td>';
+    echo '<select name="custausu_global_settings[auth_form_size]" id="custausu-auth-form-size">';
+    foreach (['small' => __('Small', 'custom-auth-suite'), 'medium' => __('Medium', 'custom-auth-suite'), 'big' => __('Big', 'custom-auth-suite')] as $value => $label) {
+      echo '<option value="' . esc_attr($value) . '" ' . selected($form_size, $value, false) . '>' . esc_html($label) . '</option>';
+    }
+    echo '</select><p class="description">' . esc_html(__('Applies to all four CAS Auth Pages.', 'custom-auth-suite')) . '</p></td></tr>';
 
+    // Hidden false value ensures unchecked checkboxes persist as disabled.
+    foreach ([
+      'auth_form_animation_enabled' => __('Enable Auth form movement animation', 'custom-auth-suite'),
+      'auth_form_shadow_enabled' => __('Enable Auth form box shadow', 'custom-auth-suite'),
+    ] as $key => $label) {
+      $enabled = function_exists('custausu_auth_form_effect_sanitize')
+        ? custausu_auth_form_effect_sanitize($opt[$key] ?? 1) : 1;
+      $id = 'custausu-auth-effect-' . $key;
+      echo '<tr><th scope="row"><label for="' . esc_attr($id) . '">'
+        . esc_html($label) . '</label></th><td>';
+      echo '<input type="hidden" name="custausu_global_settings[' . esc_attr($key) . ']" value="0">';
+      echo '<input type="checkbox" id="' . esc_attr($id) . '" name="custausu_global_settings['
+        . esc_attr($key) . ']" value="1" ' . checked($enabled, 1, false) . '>';
+      echo '</td></tr>';
+    }
+
+    foreach ((function_exists('custausu_auth_login_intro_languages')
+        ? custausu_auth_login_intro_languages() : ['en']) as $lang) {
+      $label = __('Login introduction', 'custom-auth-suite') . ' (' . strtoupper($lang) . ')';
+      $id = 'custausu-auth-login-intro-' . $lang;
+      $login_intro = function_exists('custausu_auth_login_intro_for_lang')
+        ? custausu_auth_login_intro_for_lang($opt, $lang) : '';
+      echo '<tr><th scope="row"><label for="' . esc_attr($id) . '">' . esc_html($label) . '</label></th><td>';
+      echo '<textarea id="' . esc_attr($id) . '" rows="3" maxlength="800" class="large-text" name="custausu_global_settings[auth_login_intro_i18n][' . esc_attr($lang) . ']">'
+        . esc_textarea($login_intro) . '</textarea>';
+      echo '<p class="description">' . esc_html(__('Custom text displayed below the Login title. Leave blank for the translated default.', 'custom-auth-suite')) . '</p></td></tr>';
+    }
+
+    echo '<tr><th scope="row">' . esc_html(__('Auth pages palette', 'custom-auth-suite')) . '</th><td>';
+    echo '<p class="description custausu-auth-customizer__intro">' . esc_html(__('Customize the colors and typography used by CAS login, registration, password recovery and reset confirmation pages, and by the native WordPress screens for requesting a new reset link, setting the new password and confirming the update.', 'custom-auth-suite')) . '</p>';
+    echo '<p class="description">' . esc_html(__('Leave a field empty to keep the built-in CAS Auth fallback style. Clear all fields to return completely to the default CAS Auth design.', 'custom-auth-suite')) . '</p>';
+
+    // One responsive card per Auth color. Keep input names, data and DOM order
+    // unchanged so wpColorPicker, alpha binding and Floating Save keep working.
+    echo '<div class="custausu-auth-palette-grid">';
     foreach ($rows as $key => $meta) {
       $label = (string) $meta[0];
       $help  = (string) $meta[1];
@@ -297,33 +316,44 @@ if (!function_exists('custausu_admin_render_auth_customizer_section')) {
       echo '<div class="custausu-auth-color-row custausu-auth-customizer__option-row">';
       echo '<div class="custausu-auth-customizer__option-label">' . esc_html($label) . '</div>';
       echo '<input type="text" class="custausu-color custausu-auth-color" name="custausu_global_settings[auth_theme][' . esc_attr($key) . ']" value="' . esc_attr($val) . '" data-default-color="' . esc_attr($def) . '" placeholder="' . esc_attr($def) . '" />';
+      $alpha_raw = isset($opt['auth_theme_alpha']) && is_array($opt['auth_theme_alpha'])
+        ? ($opt['auth_theme_alpha'][$key] ?? 100) : 100;
+      $alpha = is_scalar($alpha_raw) && preg_match('/^(?:100|[0-9]{1,2})$/D', (string) $alpha_raw)
+        ? (int) $alpha_raw : 100;
+      // Keep the persisted field in this fixed DOM position. Only the visual
+      // range control moves into WordPress's color-picker holder; a movement
+      // must not reorder FormData and spuriously dirty the Floating Save.
+      echo '<input type="hidden" class="custausu-auth-alpha-value" name="custausu_global_settings[auth_theme_alpha][' . esc_attr($key) . ']" value="' . esc_attr((string) $alpha) . '">';
+      echo '<label class="custausu-auth-alpha-control">';
+      echo '<span>' . esc_html(__('Opacity', 'custom-auth-suite')) . ' <output for="custausu-auth-alpha-' . esc_attr($key) . '">' . esc_html((string) $alpha) . '%</output></span>';
+      echo '<input type="range" min="0" max="100" step="1" id="custausu-auth-alpha-' . esc_attr($key) . '" value="' . esc_attr((string) $alpha) . '">';
+      echo '<span class="custausu-auth-alpha-preview" aria-hidden="true"><span class="custausu-auth-alpha-preview-fill"></span></span>';
+      echo '</label>';
       echo '<span class="description custausu-auth-customizer__option-help">' . esc_html($help) . '</span>';
       echo '</div>';
     }
+    echo '</div>'; // .custausu-auth-palette-grid
 
     echo '<hr class="custausu-auth-customizer__divider">';
-    echo '<h3 class="custausu-auth-customizer__subheading">' . esc_html($T('Typography sizes', 'Dimensioni tipografiche')) . '</h3>';
-    echo '<p class="description">' . esc_html($T(
-      'Optional pixel sizes for CAS auth pages. Leave empty to keep the built-in CAS Auth fallback typography.',
-      'Dimensioni opzionali in pixel per le pagine Auth CAS. Lascia vuoto per mantenere la tipografia fallback integrata in CAS.'
-    )) . '</p>';
+    echo '<h3 class="custausu-auth-customizer__subheading">' . esc_html(__('Typography sizes', 'custom-auth-suite')) . '</h3>';
+    echo '<p class="description">' . esc_html(__('Optional pixel sizes for CAS auth pages. Leave empty to keep the built-in CAS Auth fallback typography.', 'custom-auth-suite')) . '</p>';
 
     $size_rows = [
       'title_font_size' => [
-        $T('Main title size', 'Dimensione titolo principale'),
-        $T('Controls headings such as Login, Create Account and Password Recovery.', 'Controlla titoli come Accedi, Crea Account e Recupero Password.'),
+        __('Main title size', 'custom-auth-suite'),
+        __('Controls headings such as Login, Create Account and Password Recovery.', 'custom-auth-suite'),
       ],
       'field_label_font_size' => [
-        $T('Field label size', 'Dimensione titoli campi'),
-        $T('Controls labels such as Username, Email and Password.', 'Controlla le label dei campi come Username, Email e Password.'),
+        __('Field label size', 'custom-auth-suite'),
+        __('Controls labels such as Username, Email and Password.', 'custom-auth-suite'),
       ],
       'body_font_size' => [
-        $T('Body text size', 'Dimensione testi descrittivi'),
-        $T('Controls descriptive texts, messages and secondary auth-page text.', 'Controlla testi descrittivi, messaggi e testi secondari delle pagine Auth.'),
+        __('Body text size', 'custom-auth-suite'),
+        __('Controls descriptive texts, messages and secondary auth-page text.', 'custom-auth-suite'),
       ],
       'button_font_size' => [
-        $T('Button text size', 'Dimensione testo pulsanti'),
-        $T('Controls the text size of the main auth action buttons.', 'Controlla la dimensione del testo dei pulsanti principali delle pagine Auth.'),
+        __('Button text size', 'custom-auth-suite'),
+        __('Controls the text size of the main auth action buttons.', 'custom-auth-suite'),
       ],
     ];
 
@@ -340,15 +370,121 @@ if (!function_exists('custausu_admin_render_auth_customizer_section')) {
       echo '</div>';
     }
 
-    echo '<p class="description custausu-auth-customizer__footer-note">' . esc_html($T(
-      'These controls are available in Free and also apply to Advanced and Premium packages.',
-      'Questi controlli sono disponibili in Free e si applicano anche ai pacchetti Advanced e Premium.'
-    )) . '</p>';
+    custausu_admin_auth_background_rows($opt);
+
+    echo '<p class="description custausu-auth-customizer__footer-note">' . esc_html(__('These controls are available in Free and also apply to Advanced and Premium packages.', 'custom-auth-suite')) . '</p>';
 
     echo '</td></tr>';
     echo '</tbody></table>';
 
     return (string) ob_get_clean();
+  }
+}
+
+
+if (!function_exists('custausu_admin_auth_background_image_field')) {
+  function custausu_admin_auth_background_image_field(string $id, string $name, int $attachment_id): void {
+    $url = $attachment_id > 0 ? wp_get_attachment_image_url($attachment_id, 'thumbnail') : '';
+    $url = is_string($url) ? $url : '';
+
+    echo '<div class="custausu-auth-bg-image">';
+    echo '<input type="hidden" id="' . esc_attr($id) . '" name="' . esc_attr($name) . '" value="' . esc_attr((string) $attachment_id) . '">';
+    echo '<img class="custausu-auth-bg-thumb" src="' . esc_url($url) . '" alt="" style="display:' . ($url !== '' ? 'block' : 'none') . '">';
+    echo '<div class="custausu-auth-bg-actions">';
+    echo '<button type="button" class="button" data-action="choose" data-target="' . esc_attr($id) . '">' . esc_html(__('Choose image', 'custom-auth-suite')) . '</button>';
+    echo '<button type="button" class="button" data-action="clear" data-target="' . esc_attr($id) . '">' . esc_html(__('Remove image', 'custom-auth-suite')) . '</button>';
+    echo '</div>';
+    echo '</div>';
+  }
+}
+
+if (!function_exists('custausu_admin_auth_background_display_fields')) {
+  function custausu_admin_auth_background_display_fields(string $name, array $display): void {
+    $defaults = function_exists('custausu_auth_background_display_defaults')
+      ? custausu_auth_background_display_defaults() : ['size' => 'cover', 'position' => 'center center', 'repeat' => 'no-repeat'];
+    $options = [
+      'size' => [
+        'cover' => __('Cover (fill area)', 'custom-auth-suite'),
+        'contain' => __('Contain (whole image)', 'custom-auth-suite'),
+        'auto' => __('Original size', 'custom-auth-suite'),
+      ],
+      'position' => [
+        'center center' => __('Center', 'custom-auth-suite'),
+        'center top' => __('Top center', 'custom-auth-suite'),
+        'center bottom' => __('Bottom center', 'custom-auth-suite'),
+        'left center' => __('Center left', 'custom-auth-suite'),
+        'right center' => __('Center right', 'custom-auth-suite'),
+        'left top' => __('Top left', 'custom-auth-suite'),
+        'right top' => __('Top right', 'custom-auth-suite'),
+        'left bottom' => __('Bottom left', 'custom-auth-suite'),
+        'right bottom' => __('Bottom right', 'custom-auth-suite'),
+      ],
+      'repeat' => [
+        'no-repeat' => __('Do not repeat', 'custom-auth-suite'),
+        'repeat' => __('Repeat image', 'custom-auth-suite'),
+        'repeat-x' => __('Repeat horizontally', 'custom-auth-suite'),
+        'repeat-y' => __('Repeat vertically', 'custom-auth-suite'),
+      ],
+    ];
+    $titles = [
+      'size' => __('Image size', 'custom-auth-suite'),
+      'position' => __('Image position', 'custom-auth-suite'),
+      'repeat' => __('Image repetition', 'custom-auth-suite'),
+    ];
+    echo '<div class="custausu-auth-bg-display-fields">';
+    foreach ($options as $key => $choices) {
+      $id = 'custausu-auth-bg-' . sanitize_html_class(str_replace(['[', ']'], '-', $name)) . '-' . $key;
+      echo '<label for="' . esc_attr($id) . '">';
+      echo '<span>' . esc_html($titles[$key]) . '</span>';
+      echo '<select id="' . esc_attr($id) . '" name="' . esc_attr($name . '[' . $key . ']') . '">';
+      foreach ($choices as $value => $label) {
+        echo '<option value="' . esc_attr($value) . '" ' . selected((string) ($display[$key] ?? $defaults[$key]), $value, false) . '>' . esc_html($label) . '</option>';
+      }
+      echo '</select></label>';
+    }
+    echo '</div>';
+  }
+}
+
+if (!function_exists('custausu_admin_auth_background_rows')) {
+  function custausu_admin_auth_background_rows(array $opt): void {
+    $bg = function_exists('custausu_auth_background_normalize')
+      ? custausu_auth_background_normalize($opt['auth_background'] ?? [])
+      : ['version' => 2, 'routes' => []];
+    $labels = [
+      'login' => __('Login', 'custom-auth-suite'),
+      'register' => __('Registration', 'custom-auth-suite'),
+      'lostpassword' => __('Password recovery', 'custom-auth-suite'),
+      'lostpassword_confirm' => __('Password recovery confirmation', 'custom-auth-suite'),
+    ];
+    echo '<div class="custausu-auth-bg-panel">';
+    echo '<h3>' . esc_html(__('Auth page background images', 'custom-auth-suite')) . '</h3>';
+    echo '<div id="custausu-auth-bg-section" class="custausu-auth-bg-settings">';
+    echo '<p class="description">' . esc_html(__('Choose an individual image for each CAS Auth page. Leave empty to use the theme background.', 'custom-auth-suite')) . '</p>';
+    echo '<input type="hidden" name="custausu_global_settings[auth_background][version]" value="2">';
+    echo '<div class="custausu-auth-bg-routes">';
+    foreach ($labels as $route => $title) {
+      $row = $bg['routes'][$route] ?? ['attachment_id' => 0, 'display' => []];
+      $image_id = (int) ($row['attachment_id'] ?? 0);
+      $field_id = 'custausu-bg-' . $route;
+      echo '<div class="custausu-auth-bg-route' . ($image_id > 0 ? '' : ' custausu-auth-bg-route--empty') . '">';
+      echo '<div class="custausu-auth-bg-route-choice"><h4>' . esc_html($title) . '</h4></div>';
+      custausu_admin_auth_background_image_field(
+        $field_id,
+        'custausu_global_settings[auth_background][routes][' . esc_attr($route) . '][attachment_id]',
+        $image_id
+      );
+      echo '<details class="custausu-auth-bg-route-display"><summary>' . esc_html(__('Image display settings', 'custom-auth-suite')) . '</summary>';
+      custausu_admin_auth_background_display_fields(
+        'custausu_global_settings[auth_background][routes][' . esc_attr($route) . '][display]',
+        $row['display'] ?? []
+      );
+      echo '</details>';
+      echo '</div>';
+    }
+    echo '</div>';
+    echo '<p class="description custausu-auth-bg-scope-note">' . esc_html(__('Background images apply only to the four CAS Auth pages. The native WordPress reset screens keep their existing CAS palette.', 'custom-auth-suite')) . '</p>';
+    echo '</div></div>';
   }
 }
 
@@ -378,15 +514,14 @@ if (!function_exists('custausu_admin_render_email_customizer_section')) {
 
     unset($polylang_active, $polylang_enabled);
 
-    $single_lang = sanitize_key((string)$default_lang);
-    if ($single_lang === '') $single_lang = sanitize_key((string)$site_slug);
+    $single_lang = sanitize_key((string)$site_slug);
     if ($single_lang === '') $single_lang = 'en';
     $langs_email = [$single_lang];
 
     $email_types = [
-      'verify_register' => $T('Verify eMail (after register)', 'Verifica eMail (dopo registrazione)'),
-      'verify_resend'   => $T('Verify eMail (admin resend)',   'Verifica eMail (reinviata da admin)'),
-      'welcome'         => $T('Welcome eMail',                 'eMail di benvenuto'),
+      'verify_register' => __('Verify eMail (after register)', 'custom-auth-suite'),
+      'verify_resend'   => __('Verify eMail (admin resend)', 'custom-auth-suite'),
+      'welcome'         => __('Welcome eMail', 'custom-auth-suite'),
     ];
 
     if (function_exists('custausu_export_subscribers_csv_box')) {
@@ -397,11 +532,11 @@ if (!function_exists('custausu_admin_render_email_customizer_section')) {
     }
 
     echo '<table id="custausu-section-email-customizer" class="widefat striped" style="margin-top:14px">';
-    echo '<thead class="custausu-head"><tr><th colspan="2" style="padding:10px 12px;"><h2 style="margin:0;font-size:18px;"><span class="dashicons dashicons-email-alt"></span> | '.esc_html($T('Email Customizer','Personalizzazione eMail')).'</h2></th></tr></thead>';
+    echo '<thead class="custausu-head"><tr><th colspan="2" style="padding:10px 12px;"><h2 style="margin:0;font-size:18px;"><span class="dashicons dashicons-email-alt"></span> | '.esc_html(__('Email Customizer', 'custom-auth-suite')).'</h2></th></tr></thead>';
     echo '<tbody>';
 
-    echo '<tr><th scope="row">'.esc_html($T('Email palette','Palette eMail')).'</th><td>';
-    echo '<p class="description" style="margin-top:0">'.esc_html($T('One palette for all system emails (verify/resend/welcome).','Unica palette per tutte le email di servizio (verifica/reinvio/benvenuto).')).'</p>';
+    echo '<tr><th scope="row">'.esc_html(__('Email palette', 'custom-auth-suite')).'</th><td>';
+    echo '<p class="description" style="margin-top:0">'.esc_html(__('One palette for all system emails (verify/resend/welcome).', 'custom-auth-suite')).'</p>';
 
     // Email Customizer picker defaults are immutable and must not inherit saved values.
     $theme_defaults = [
@@ -435,29 +570,29 @@ if (!function_exists('custausu_admin_render_email_customizer_section')) {
       echo '</div>';
     };
 
-    $colorRow('wrap_bg',     $T('Wrapper background','Sfondo wrapper'));
-    $colorRow('wrap_border', $T('Wrapper border','Bordo wrapper'));
-    $colorRow('wrap_text',   $T('Text color','Colore testo'));
-    $colorRow('h2_color',    $T('Heading (H2) color','Colore titolo (H2)'));
-    $colorRow('btn_bg',      $T('Button background','Sfondo bottone'));
-    $colorRow('btn_text',    $T('Button text','Testo bottone'));
+    $colorRow('wrap_bg',     __('Wrapper background', 'custom-auth-suite'));
+    $colorRow('wrap_border', __('Wrapper border', 'custom-auth-suite'));
+    $colorRow('wrap_text',   __('Text color', 'custom-auth-suite'));
+    $colorRow('h2_color',    __('Heading (H2) color', 'custom-auth-suite'));
+    $colorRow('btn_bg',      __('Button background', 'custom-auth-suite'));
+    $colorRow('btn_text',    __('Button text', 'custom-auth-suite'));
 
     echo '</td></tr>';
 
     echo '<tr><td colspan="2" style="padding:0;border-top:0;">';
     echo '<div class="custausu-acc-toolbar" style="display:flex;gap:8px;justify-content:flex-end;margin:10px 0 12px 0;">';
-    echo '<button type="button" class="button custausu-email-acc-expand" style="margin-left:10px;">'.esc_html($T('Expand all','Espandi tutto')).'</button>';
-    echo '<button type="button" class="button custausu-email-acc-collapse" style="margin-right:10px;">'.esc_html($T('Collapse all','Comprimi tutto')).'</button>';
+    echo '<button type="button" class="button custausu-email-acc-expand" style="margin-left:10px;">'.esc_html(__('Expand all', 'custom-auth-suite')).'</button>';
+    echo '<button type="button" class="button custausu-email-acc-collapse" style="margin-right:10px;">'.esc_html(__('Collapse all', 'custom-auth-suite')).'</button>';
     echo '</div>';
 
     foreach ($langs_email as $lng) {
       $open_attr = ($lng === $default_lang) ? 'open' : '';
       echo '<details class="custausu-acc custausu-email-acc" data-email-lang="' . esc_attr($lng) . '"' . ($open_attr !== '' ? ' ' . esc_attr($open_attr) : '') . '>';
-      echo '<summary>'.esc_html(strtoupper($lng)).' <small>'.esc_html($T('Email templates','Template eMail')).'</small></summary>';
+      echo '<summary>'.esc_html(strtoupper($lng)).' <small>'.esc_html(__('Email templates', 'custom-auth-suite')).'</small></summary>';
       echo '<div class="custausu-acc-body">';
 
       echo '<p class="description"><span style="font-size:11px;color:#333">'.esc_html(
-        $T('Edit subject and HTML body. You can use basic HTML tags (br, a, strong, em, etc.).','Modifica oggetto e corpo HTML. Puoi usare tag HTML base (br, a, strong, em, ecc.).')
+        __('Edit subject and HTML body. You can use basic HTML tags (br, a, strong, em, etc.).', 'custom-auth-suite')
       ).'</span></p>';
 
       foreach ($email_types as $type => $label) {
@@ -469,15 +604,17 @@ if (!function_exists('custausu_admin_render_email_customizer_section')) {
          * Runtime delivery already falls back through custausu_email_tpl_get(); the
          * admin UI should mirror that behavior when options are missing or empty.
          */
-        if (($sub === '' || $body === '') && function_exists('custausu_email_tpl_get')) {
-          $custausu_email_ui_fallback = custausu_email_tpl_get((string) $lng, (string) $type);
+        if (function_exists('custausu_email_tpl_get')) {
+          $custausu_email_ui_resolved = custausu_email_tpl_get((string) $lng, (string) $type);
+          $custausu_resolved_subject = (string)($custausu_email_ui_resolved['subject'] ?? '');
+          $custausu_resolved_body = (string)($custausu_email_ui_resolved['body'] ?? '');
 
-          if ($sub === '') {
-            $sub = (string)($custausu_email_ui_fallback['subject'] ?? '');
+          if ($custausu_resolved_subject !== '') {
+            $sub = $custausu_resolved_subject;
           }
 
-          if ($body === '') {
-            $body = (string)($custausu_email_ui_fallback['body'] ?? '');
+          if ($custausu_resolved_body !== '') {
+            $body = $custausu_resolved_body;
           }
         }
 
@@ -487,14 +624,14 @@ if (!function_exists('custausu_admin_render_email_customizer_section')) {
         echo '<div style="font-weight:800;margin:0 0 10px 0;">'.esc_html($label).'</div>';
 
         echo '<div style="margin:0 0 10px 0;">';
-        echo '<div style="margin:0 0 6px 0;font-weight:700">'.esc_html($T('Subject','Oggetto')).'</div>';
+        echo '<div style="margin:0 0 6px 0;font-weight:700">'.esc_html(__('Subject', 'custom-auth-suite')).'</div>';
         echo '<input data-role="subject" type="text" class="regular-text" style="width:100%;max-width:900px" name="' . esc_attr('custausu_global_settings[email_subject_' . $lng . '_' . $type . ']') . '" value="' . esc_attr($sub) . '" placeholder="">';
         echo '</div>';
 
         echo '<div class="custausu-email-grid">';
         echo '<div class="custausu-email-editor">';
 
-        echo '<div style="margin:0 0 6px 0;font-weight:700">'.esc_html($T('Body (HTML)','Corpo (HTML)')).'</div>';
+        echo '<div style="margin:0 0 6px 0;font-weight:700">'.esc_html(__('Body (HTML)', 'custom-auth-suite')).'</div>';
 
         echo '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px 0;">';
         $varsBtns = [
@@ -508,17 +645,11 @@ if (!function_exists('custausu_admin_render_email_customizer_section')) {
         }
         echo '</div>';
         echo '<p class="description" style="margin:0 0 6px 0;">'
-          . esc_html($T(
-          'Click a variable to insert it in the editor.',
-          'Clicca una variabile per inserirla nell’editor.'
-        ))
+          . esc_html(__('Click a variable to insert it in the editor.', 'custom-auth-suite'))
         . '</p>';
 
       echo '<p class="description" style="margin:0 0 10px 0;color:#b45309;font-weight:600;">'
-        . esc_html($T(
-          'Important: use CAS variables only in the HTML/Code tab of the editor, not in the Visual tab, to avoid rendering issues.',
-          'Importante: usa le variabili CAS esclusivamente nel tab HTML/Codice dell’editor, non nel tab Visuale, per evitare problemi di rendering.'
-        ))
+        . esc_html(__('Important: use CAS variables only in the HTML/Code tab of the editor, not in the Visual tab, to avoid rendering issues.', 'custom-auth-suite'))
         . '</p>';
 
         ob_start();
@@ -542,35 +673,29 @@ if (!function_exists('custausu_admin_render_email_customizer_section')) {
 
         echo '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0 0;">';
         echo '<input data-role="test_to" type="email" class="regular-text" style="max-width:340px" placeholder="test@example.com">';
-        echo '<button type="button" class="button button-primary custausu-send-test">'.esc_html($T('Send test', 'Invia test')).'</button>';
-        echo '<span class="description">'.esc_html($T('Sends a test email using demo variables.','Invia una email di test usando variabili demo.')).'</span>';
+        echo '<button type="button" class="button button-primary custausu-send-test">'.esc_html(__('Send test', 'custom-auth-suite')).'</button>';
+        echo '<span class="description">'.esc_html(__('Sends a test email using demo variables.', 'custom-auth-suite')).'</span>';
         echo '</div>';
 
         echo '<div style="margin-top:12px;">';
-        echo '<div style="font-weight:700;margin:0 0 6px 0;">'.esc_html($T('Preview','Anteprima')).'</div>';
-        echo '<div class="description" style="margin:0 0 8px 0;">'.esc_html($T('eMail preview:','Anteprima eMail:')).' <code class="custausu-email-preview-subject"></code></div>';
+        echo '<div style="font-weight:700;margin:0 0 6px 0;">'.esc_html(__('Preview', 'custom-auth-suite')).'</div>';
+        echo '<div class="description" style="margin:0 0 8px 0;">'.esc_html(__('eMail preview:', 'custom-auth-suite')).' <code class="custausu-email-preview-subject"></code></div>';
         echo '<div class="custausu-email-preview" style="background:#fff;border:1px solid rgba(0,0,0,.10);border-radius:10px;padding:12px;"></div>';
         echo '</div>';
         echo '</div>';
 
         echo '<div class="custausu-email-help">';
-        echo '<h4>'.esc_html($T('How to use variables','Come usare le variabili')).'</h4>';
+        echo '<h4>'.esc_html(__('How to use variables', 'custom-auth-suite')).'</h4>';
         echo '<div class="description" style="margin:0 0 10px 0;line-height:1.4;">'
-          . esc_html($T(
-            'To make a clickable link you must wrap variables in an <a href="..."> tag. Colors in style use palette variables.',
-            'Per avere un link cliccabile devi usare le variabili dentro un tag <a href="...">. I colori in style usano le variabili della palette.'
-          ))
+          . esc_html(__('To make a clickable link you must wrap variables in an <a href="..."> tag. Colors in style use palette variables.', 'custom-auth-suite'))
           . '</div>';
 
-        echo '<code>&lt;a href="{{support_url}}"&gt;Support&lt;/a&gt;'."\n"
-          . '&lt;a href="{{profile_url}}"&gt;Profile&lt;/a&gt;'."\n"
-          . '&lt;a href="{{verify_link}}" style="background:{{btn_bg}};color:{{btn_text}};"&gt;Verify&lt;/a&gt;</code>';
+        echo '<code>&lt;a href="{{support_url}}"&gt;' . esc_html(__('Support', 'custom-auth-suite')) . '&lt;/a&gt;'."\n"
+          . '&lt;a href="{{profile_url}}"&gt;' . esc_html(__('Profile', 'custom-auth-suite')) . '&lt;/a&gt;'."\n"
+          . '&lt;a href="{{verify_link}}" style="background:{{btn_bg}};color:{{btn_text}};"&gt;' . esc_html(__('Verify', 'custom-auth-suite')) . '&lt;/a&gt;</code>';
 
         echo '<div class="description" style="margin:10px 0 0 0;">'
-          . esc_html($T(
-            'Logo and Support URL come from Assets section. If you see styles removed after saving, ensure you are using {{h2_color}}, {{wrap_text}}, {{btn_bg}}, {{btn_text}} exactly.',
-            'Logo e Support URL arrivano dalla sezione Assets. Se dopo il salvataggio spariscono gli stili, assicurati di usare {{h2_color}}, {{wrap_text}}, {{btn_bg}}, {{btn_text}} esattamente.'
-          ))
+          . esc_html(__('Logo and Support URL come from Assets section. If you see styles removed after saving, ensure you are using {{h2_color}}, {{wrap_text}}, {{btn_bg}}, {{btn_text}} exactly.', 'custom-auth-suite'))
           . '</div>';
 
         echo '</div>';
@@ -602,41 +727,105 @@ if (!function_exists('custausu_admin_render_routes_section')) {
   ): string {
     ob_start();
 
-    $site_slug = sanitize_key((string)$site_slug);
-    if ($site_slug === '') $site_slug = 'en';
+    unset($site_slug, $polylang_active, $polylang_enabled);
 
-    $default_lang = sanitize_key((string)$default_lang);
-    if ($default_lang === '') $default_lang = $site_slug;
+    $site_slug = function_exists('custausu_wordpress_site_language_slug')
+      ? custausu_wordpress_site_language_slug()
+      : 'en';
+
+    $default_lang = function_exists('custausu_route_storage_language')
+      ? custausu_route_storage_language($opt, $site_slug)
+      : $site_slug;
 
     $routes_paths = (array)($opt['routes_paths'] ?? []);
     $routes_ids   = (array)($opt['routes_page_ids'] ?? []);
     $legal_links  = (array)($opt['legal_links'] ?? []);
     $logout_redirect = (array)($opt['routes_logout_redirect'] ?? []);
 
-    unset($polylang_active, $polylang_enabled);
-
     $langs_ui = [$default_lang];
 
     echo '<table id="custausu-section-routes-templates" class="widefat striped custausu-routes-settings">';
-    echo '<thead class="custausu-head"><tr><th colspan="2" class="custausu-routes-settings__head-cell"><h2 class="custausu-routes-settings__title"><span class="dashicons dashicons-randomize"></span> | '.esc_html($T('Routes & Templates','Percorsi e Template')).'</h2></th></tr></thead>';
+    echo '<thead class="custausu-head"><tr><th colspan="2" class="custausu-routes-settings__head-cell"><h2 class="custausu-routes-settings__title"><span class="dashicons dashicons-randomize"></span> | '.esc_html(__('Routes & Templates', 'custom-auth-suite')).'</h2></th></tr></thead>';
     echo '<tbody>';
 
-    echo '<tr><th scope="row">'.esc_html($T('Default language','Lingua predefinita')).'</th><td>';
-    echo '<select class="custausu-select custausu-routes-settings__language-select" name="custausu_global_settings[routes_default_lang]">';
+    // I18N-A2 compatibility anchor: the canonical Free builder transforms this
+    // exact legacy row during packaging. Its generated HTML is discarded;
+    // the old select is not displayed or submitted in any edition.
+    ob_start();
+    echo '<tr><th scope="row">'.esc_html(__('Site language', 'custom-auth-suite')).'</th><td>';
 
-    foreach ($langs_ui as $slug) {
-      echo '<option value="'.esc_attr($slug).'" '.selected($default_lang, $slug, false).'>'.esc_html($slug).'</option>';
+    echo '<input type="hidden" name="custausu_global_settings[routes_default_lang]" value="'.esc_attr($default_lang).'" />';
+
+    echo '<strong>'.esc_html(strtoupper($site_slug)).'</strong>';
+
+    echo '<p class="description">'.esc_html(__('This value follows Settings > General > Site Language in WordPress.', 'custom-auth-suite')).'</p>';
+
+    if ($default_lang !== $site_slug) {
+      echo '<p class="description">'.esc_html(sprintf(
+        /* translators: %s: language code of the preserved CAS Auth route namespace. */
+        __('Existing CAS Auth route namespace preserved for compatibility: %s.', 'custom-auth-suite'),
+        strtoupper($default_lang)
+      )).'</p>';
     }
 
-    echo '</select></td></tr>';
+    echo '</td></tr>';
+    ob_end_clean();
 
-    echo '<tr><th scope="row">'.esc_html($T('After logout redirect','Redirect dopo logout')).'</th><td>';
+    // Informational indicators use only the languages already resolved above.
+    // Free retains WordPress Site Language only; commercial editions retain
+    // their existing configured-language collection without new integrations.
+    // Never submit or migrate the saved routes_default_lang/Auth Routes.
+    $badge_langs = array_values(array_unique(array_filter(array_merge($langs_ui, [$site_slug]))));
+
+    echo '<tr><th scope="row">'.esc_html__('Site language', 'custom-auth-suite').'</th><td>';
+    echo '<div class="custausu-routes-settings__language-indicators" role="group"'
+      . ' aria-label="' . esc_attr__('Site language', 'custom-auth-suite') . '"'
+      . ' style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">';
+    foreach ($badge_langs as $slug) {
+      $is_site = $slug === $site_slug;
+      $badge_style = $is_site
+        ? 'display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:2px solid #008a20;border-radius:6px;background:#edfaef;color:#135e25'
+        : 'display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #c3c4c7;border-radius:6px;background:#f6f7f7';
+      echo '<span class="custausu-routes-settings__language-indicator' . ($is_site ? ' is-site-language' : '') . '"'
+        . ' style="' . esc_attr($badge_style) . '">';
+      echo '<strong>' . esc_html(strtoupper($slug)) . '</strong>';
+      if ($is_site) {
+        echo '<small>' . esc_html__('Site language', 'custom-auth-suite') . '</small>';
+      }
+      echo '</span>';
+    }
+    echo '</div>';
+    echo '<p class="description">' . esc_html__('This value follows Settings > General > Site Language in WordPress.', 'custom-auth-suite') . '</p>';
+    echo '</td></tr>';
+
+    // These two settings belong to CAS Registration in ALL5 editions, including Free.
+    // These options use only site-scoped WordPress settings in every edition.
+    $reg_require_15 = isset($opt['register_password_require_15'])
+      && is_scalar($opt['register_password_require_15'])
+      && (string) $opt['register_password_require_15'] === '1';
+    $reg_allow_weak = isset($opt['register_password_allow_weak'])
+      && is_scalar($opt['register_password_allow_weak'])
+      && (string) $opt['register_password_allow_weak'] === '1';
+    echo '<tr><th scope="row">' . esc_html__('Registration password policy', 'custom-auth-suite') . '</th><td>';
+    echo '<input type="hidden" name="custausu_global_settings[register_password_require_15]" value="0">';
+    echo '<label for="custausu-reg-pw-require-15">';
+    echo '<input type="checkbox" id="custausu-reg-pw-require-15" name="custausu_global_settings[register_password_require_15]" value="1" '
+      . checked($reg_require_15, true, false) . '> '
+      . esc_html__('Require at least 15 password characters', 'custom-auth-suite') . '</label>';
+    echo '<p class="description">' . esc_html__('Default OFF: at least 8 characters; 15 or more are recommended.', 'custom-auth-suite') . '</p>';
+    echo '<input type="hidden" name="custausu_global_settings[register_password_allow_weak]" value="0">';
+    echo '<label for="custausu-reg-pw-allow-weak">';
+    echo '<input type="checkbox" id="custausu-reg-pw-allow-weak" name="custausu_global_settings[register_password_allow_weak]" value="1" '
+      . checked($reg_allow_weak, true, false) . '> '
+      . esc_html__('Allow weak passwords with explicit user confirmation', 'custom-auth-suite') . '</label>';
+    echo '<p class="description">' . esc_html__('Default OFF. If enabled, users may bypass the selected length or predictability rule only by explicitly confirming the weak password.', 'custom-auth-suite') . '</p>';
+    echo '<p class="description">' . esc_html__('The WordPress strength meter is guidance; CAS enforces the configured rule during registration on the server.', 'custom-auth-suite') . '</p>';
+    echo '</td></tr>';
+
+    echo '<tr><th scope="row">'.esc_html(__('After logout redirect', 'custom-auth-suite')).'</th><td>';
 
     echo '<p class="description custausu-routes-settings__intro">'
-      . esc_html($T(
-        'Choose optional logout destinations. Leave fields empty to use the homepage for the detected language. Use relative paths only; external URLs are not allowed.',
-        'Scegli destinazioni logout opzionali. Lascia i campi vuoti per usare la homepage della lingua rilevata. Usa solo path relativi; gli URL esterni non sono consentiti.'
-      ))
+      . esc_html(__('Choose optional logout destinations. Leave fields empty to use the homepage for the detected language. Use relative paths only; external URLs are not allowed.', 'custom-auth-suite'))
       . '</p>';
 
     $logout_default = array_key_exists('default', $logout_redirect)
@@ -644,13 +833,10 @@ if (!function_exists('custausu_admin_render_routes_section')) {
       : '';
 
     echo '<div class="custausu-route-block custausu-routes-settings__compact-block">';
-    echo '<div class="custausu-routes-settings__block-title">'.esc_html($T('Fallback when language is unknown','Fallback se la lingua non è rilevata')).'</div>';
+    echo '<div class="custausu-routes-settings__block-title">'.esc_html(__('Fallback when language is unknown', 'custom-auth-suite')).'</div>';
     echo '<input type="text" class="regular-text" name="custausu_global_settings[routes_logout_redirect][default]" value="' . esc_attr($logout_default) . '" placeholder="">';
     echo '<p class="description custausu-routes-settings__help">'.esc_html(
-      $T(
-        'This is not the redirect for the default language. It is used only when CAS cannot detect the logout language. Leave empty to use the site homepage.',
-        'Questo non è il redirect della lingua predefinita. Viene usato solo quando CAS non riesce a rilevare la lingua del logout. Lascia vuoto per usare la homepage del sito.'
-      )
+      __('This is not the redirect for the default language. It is used only when CAS cannot detect the logout language. Leave empty to use the site homepage.', 'custom-auth-suite')
     ).'</p>';
     echo '</div>';
 
@@ -661,47 +847,38 @@ if (!function_exists('custausu_admin_render_routes_section')) {
     echo '<tr><td colspan="2" class="custausu-routes-settings__accordion-cell">';
 
     echo '<div class="custausu-acc-toolbar custausu-routes-settings__toolbar">';
-    echo '<button type="button" class="button custausu-acc-expand custausu-routes-settings__expand-button">'.esc_html($T('Expand all','Espandi tutto')).'</button>';
-    echo '<button type="button" class="button custausu-acc-collapse custausu-routes-settings__collapse-button">'.esc_html($T('Collapse all','Comprimi tutto')).'</button>';
+    echo '<button type="button" class="button custausu-acc-expand custausu-routes-settings__expand-button">'.esc_html(__('Expand all', 'custom-auth-suite')).'</button>';
+    echo '<button type="button" class="button custausu-acc-collapse custausu-routes-settings__collapse-button">'.esc_html(__('Collapse all', 'custom-auth-suite')).'</button>';
     echo '</div>';
 
     $route_labels = [
-      'login' => $T('Login page', 'Pagina login'),
-      'register' => $T('Registration page', 'Pagina registrazione'),
-      'lostpassword' => $T('Lost password page', 'Pagina recupero password'),
-      'lostpassword_confirm' => $T('Password reset confirmation page', 'Pagina conferma reset password'),
-      'landing' => $T('Landing page after Direct Login', 'Pagina di landing dopo Login Diretto'),
+      'login' => __('Login page', 'custom-auth-suite'),
+      'register' => __('Registration page', 'custom-auth-suite'),
+      'lostpassword' => __('Lost password page', 'custom-auth-suite'),
+      'lostpassword_confirm' => __('Password reset confirmation page', 'custom-auth-suite'),
+      'landing' => __('Landing page after Direct Login', 'custom-auth-suite'),
     ];
 
     $route_help = [
-      'landing' => $T(
-        'Optional but recommended. If a user logs in directly without first visiting a protected page, CAS sends them here. If left empty, CAS uses the site homepage. If the user originally requested a protected page, CAS will still redirect them automatically to that protected page after Registration/Login.',
-        'Opzionale ma consigliata. Se un utente effettua login diretto senza aver prima visitato una pagina protetta, CAS lo invia qui. Se lasci vuoto, CAS usa la homepage del sito. Se invece l’utente aveva richiesto una pagina protetta, CAS lo reindirizzerà comunque automaticamente a quella pagina protetta dopo Registrazione/Login.'
-      ),
+      'landing' => __('Optional but recommended. If a user logs in directly without first visiting a protected page, CAS sends them here. If left empty, CAS uses the site homepage. If the user originally requested a protected page, CAS will still redirect them automatically to that protected page after Registration/Login.', 'custom-auth-suite'),
     ];
 
     echo '<div class="notice notice-info inline custausu-routes-settings__setup-notice">';
     echo '<p class="custausu-routes-settings__setup-intro"><strong>'
-      . esc_html($T('Important setup:','Setup importante:'))
+      . esc_html(__('Important setup:', 'custom-auth-suite'))
       . '</strong> '
-      . esc_html($T(
-        'before configuring these routes, create the required WordPress pages and assign the correct CAS page templates to them.',
-        'prima di configurare queste route, crea le pagine WordPress necessarie e assegna a ciascuna il corretto template pagina CAS.'
-      ))
+      . esc_html(__('before configuring these routes, create the required WordPress pages and assign the correct CAS page templates to them.', 'custom-auth-suite'))
       . '</p>';
 
     echo '<ul class="custausu-routes-settings__setup-list">';
-    echo '<li>' . esc_html($T('Login page → template "Account Login"', 'Pagina login → template "Account Login"')) . '</li>';
-    echo '<li>' . esc_html($T('Registration page → template "Account Register"', 'Pagina registrazione → template "Account Register"')) . '</li>';
-    echo '<li>' . esc_html($T('Lost password page → template "Lost Password"', 'Pagina recupero password → template "Lost Password"')) . '</li>';
-    echo '<li>' . esc_html($T('Password reset confirmation page → template "Lost Password Confirm"', 'Pagina conferma reset password → template "Lost Password Confirm"')) . '</li>';
+    echo '<li>' . esc_html(__('Login page → template "Account Login"', 'custom-auth-suite')) . '</li>';
+    echo '<li>' . esc_html(__('Registration page → template "Account Register"', 'custom-auth-suite')) . '</li>';
+    echo '<li>' . esc_html(__('Lost password page → template "Lost Password"', 'custom-auth-suite')) . '</li>';
+    echo '<li>' . esc_html(__('Password reset confirmation page → template "Lost Password Confirm"', 'custom-auth-suite')) . '</li>';
     echo '</ul>';
 
     echo '<p class="custausu-routes-settings__setup-footer">'
-      . esc_html($T(
-        'Page titles and slugs may be customized. What matters is: correct CAS template assigned, and correct page or path selected below.',
-        'Titoli e slug delle pagine possono essere personalizzati. Ciò che conta è: template CAS corretto assegnato, e pagina o percorso corretto selezionato qui sotto.'
-      ))
+      . esc_html(__('Page titles and slugs may be customized. What matters is: correct CAS template assigned, and correct page or path selected below.', 'custom-auth-suite'))
       . '</p>';
     echo '</div>';
 
@@ -748,31 +925,23 @@ if (!function_exists('custausu_admin_render_routes_section')) {
     foreach ($langs as $lng) {
       $open_attr = ($lng === $default_lang || $route_lang_has_alert($lng)) ? 'open' : '';
       echo '<details class="custausu-acc" data-lang="' . esc_attr($lng) . '" data-route-alert="' . esc_attr($route_lang_has_alert($lng) ? '1' : '0') . '"' . ($open_attr !== '' ? ' ' . esc_attr($open_attr) : '') . '>';
-      echo '<summary>'.esc_html(strtoupper($lng)).' <small>'.esc_html($T('Routes & templates','Percorsi e template')).'</small></summary>';
+      echo '<summary>'.esc_html(strtoupper($lng)).' <small>'.esc_html(__('Routes & templates', 'custom-auth-suite')).'</small></summary>';
       echo '<div class="custausu-acc-body">';
-      echo '<p class="description"><span class="custausu-routes-settings__small-note">'.esc_html($T(
-        'When a WordPress page is selected, Path is optional: CAS uses that page public permalink. Use Path for a dynamic/no-ID page or as an explicit fallback.',
-        'Quando è selezionata una pagina WordPress, Percorso è facoltativo: CAS usa il permalink pubblico della pagina. Usa Percorso per una pagina dinamica/senza ID oppure come fallback esplicito.'
-      )).'</span></p>';
+      echo '<p class="description"><span class="custausu-routes-settings__small-note">'.esc_html(__('When a WordPress page is selected, Path is optional: CAS uses that page public permalink. Use Path for a dynamic/no-ID page or as an explicit fallback.', 'custom-auth-suite')).'</span></p>';
 
       $logout_path = array_key_exists($lng, $logout_redirect)
         ? (string) $logout_redirect[$lng]
         : '';
 
       echo '<div class="custausu-route-block custausu-routes-settings__logout-block">';
-      echo '<div class="custausu-routes-settings__block-title">'.esc_html(sprintf($T('After logout redirect for %s','Redirect dopo logout per %s'), strtoupper($lng))).'</div>';
+      /* translators: %s: language code for the logout redirect setting. */
+      echo '<div class="custausu-routes-settings__block-title">'.esc_html(sprintf(__('After logout redirect for %s', 'custom-auth-suite'), strtoupper($lng))).'</div>';
       echo '<p class="description custausu-routes-settings__intro">'
-        . esc_html($T(
-          'Leave empty to use the homepage for this detected language. Add a relative path only if this language needs a custom logout destination.',
-          'Lascia vuoto per usare la homepage di questa lingua rilevata. Inserisci un path relativo solo se questa lingua richiede una destinazione logout personalizzata.'
-        ))
+        . esc_html(__('Leave empty to use the homepage for this detected language. Add a relative path only if this language needs a custom logout destination.', 'custom-auth-suite'))
         . '</p>';
       echo '<input type="text" class="regular-text" name="custausu_global_settings[routes_logout_redirect][' . esc_attr($lng) . ']" value="' . esc_attr($logout_path) . '" placeholder="">';
       echo '<p class="description custausu-routes-settings__help">'.esc_html(
-        $T(
-          'Example custom path: /your-page/. Include any language prefix exactly as it appears in the public URL.',
-          'Esempio path personalizzato: /tua-pagina/. Includi qualsiasi prefisso lingua esattamente come appare nell’URL pubblico.'
-        )
+        __('Example custom path: /your-page/. Include any language prefix exactly as it appears in the public URL.', 'custom-auth-suite')
       ).'</p>';
       echo '</div>';
 
@@ -806,32 +975,23 @@ if (!function_exists('custausu_admin_render_routes_section')) {
 
           if ($pid <= 0 && trim($pth) === '') {
             echo '<div class="notice notice-info inline custausu-routes-settings__landing-notice">';
-            echo '<p class="custausu-routes-settings__notice-text">' . esc_html($T(
-              'No custom direct-login landing page configured. CAS will use the site homepage as fallback.',
-              'Nessuna landing personalizzata per il login diretto configurata. CAS userà la homepage del sito come fallback.'
-            )) . '</p>';
+            echo '<p class="custausu-routes-settings__notice-text">' . esc_html(__('No custom direct-login landing page configured. CAS will use the site homepage as fallback.', 'custom-auth-suite')) . '</p>';
             echo '</div>';
           } elseif ($custausu_landing_matches_protected_path($landing_check_path)) {
             echo '<div class="notice inline custausu-routes-settings__landing-notice custausu-routes-settings__landing-notice--protected">';
-            echo '<p class="custausu-routes-settings__notice-text"><strong>' . esc_html($T(
-              'Protected landing confirmed.',
-              'Landing protetta confermata.'
-            )) . '</strong> ' . esc_html($T(
-              'This direct-login landing destination matches, or is inside, a protected path. This is valid if you intentionally want authenticated users to land inside a protected area.',
-              'Questa destinazione di landing dopo login diretto coincide con, o si trova dentro, un percorso protetto. È valido se vuoi intenzionalmente far arrivare gli utenti autenticati dentro un’area protetta.'
-            )) . '</p>';
+            echo '<p class="custausu-routes-settings__notice-text"><strong>' . esc_html(__('Protected landing confirmed.', 'custom-auth-suite')) . '</strong> ' . esc_html(__('This direct-login landing destination matches, or is inside, a protected path. This is valid if you intentionally want authenticated users to land inside a protected area.', 'custom-auth-suite')) . '</p>';
             echo '</div>';
           }
         }
 
         echo '<div class="custausu-routes-settings__field-group">';
-        echo '<div class="custausu-routes-settings__field-label">'.esc_html($T('Page','Pagina')).'</div>';
+        echo '<div class="custausu-routes-settings__field-label">'.esc_html(__('Page', 'custom-auth-suite')).'</div>';
         echo '<div class="custausu-input-row">';
 
         if (function_exists('custausu_admin_dropdown_pages_lang')) {
           custausu_admin_dropdown_pages_lang([
             'name' => 'custausu_global_settings[routes_page_id_' . $lng . '_' . $k . ']',
-            'show_option_none'  => $T('— Select —','— Seleziona —'),
+            'show_option_none'  => __('— Select —', 'custom-auth-suite'),
             'option_none_value' => '0',
             'selected'          => $pid,
             'class'             => 'custausu-select',
@@ -842,15 +1002,12 @@ if (!function_exists('custausu_admin_render_routes_section')) {
         echo '</div>';
 
         echo '<div>';
-        echo '<div class="custausu-routes-settings__field-label">'.esc_html($T('Path','Percorso')).'</div>';
+        echo '<div class="custausu-routes-settings__field-label">'.esc_html(__('Path', 'custom-auth-suite')).'</div>';
         echo '<div class="custausu-input-row">';
         echo '<input type="text" class="regular-text custausu-routes-settings__path-input" name="' . esc_attr('custausu_global_settings[routes_path_' . $lng . '_' . $k . ']') . '" value="' . esc_attr($pth) . '">';
         echo '</div>';
         echo '<p class="description custausu-routes-settings__help">'
-          . esc_html($T(
-            'Leave empty to use the selected page public permalink. For a fallback or dynamic route, use the exact public relative path, including any language prefix already present in the public URL.',
-            'Lascia vuoto per usare il permalink pubblico della pagina selezionata. Per un fallback o una route dinamica, usa il percorso relativo pubblico esatto, includendo qualsiasi prefisso lingua già presente nell’URL pubblico.'
-          ))
+          . esc_html(__('Leave empty to use the selected page public permalink. For a fallback or dynamic route, use the exact public relative path, including any language prefix already present in the public URL.', 'custom-auth-suite'))
           . '</p>';
         echo '</div>';
 
@@ -873,24 +1030,18 @@ if (!function_exists('custausu_admin_render_routes_section')) {
         : '';
 
       echo '<div class="custausu-route-block" data-custausu-field="' . esc_attr('legal_privacy_cookies_' . $lng) . '">';
-      echo '<h4>' . esc_html($T(
-        'Privacy, Cookies and Terms link',
-        'Link Privacy, Cookies e Termini'
-      )) . '</h4>';
+      echo '<h4>' . esc_html(__('Privacy, Cookies and Terms link', 'custom-auth-suite')) . '</h4>';
 
-      echo '<p class="description custausu-routes-settings__intro">' . esc_html($T(
-        'Choose the page or path used by the registration consent link. If left empty, CAS falls back to the WordPress Privacy Policy page when available.',
-        'Scegli la pagina o il percorso usato dal link di consenso nella registrazione. Se lasci vuoto, CAS usa come fallback la pagina Privacy Policy di WordPress quando disponibile.'
-      )) . '</p>';
+      echo '<p class="description custausu-routes-settings__intro">' . esc_html(__('Choose the page or path used by the registration consent link. If left empty, CAS falls back to the WordPress Privacy Policy page when available.', 'custom-auth-suite')) . '</p>';
 
       echo '<div class="custausu-routes-settings__field-group">';
-      echo '<label><strong>' . esc_html($T('Page', 'Pagina')) . '</strong></label><br>';
+      echo '<label><strong>' . esc_html(__('Page', 'custom-auth-suite')) . '</strong></label><br>';
 
       wp_dropdown_pages([
         'name'              => esc_attr('custausu_global_settings[legal_privacy_cookies_page_id_' . $lng . ']'),
         'id'                => esc_attr('custausu-legal-privacy-cookies-page-' . $lng),
         'selected'          => absint($legal_page_id),
-        'show_option_none'  => esc_html($T('— Select —', '— Seleziona —')),
+        'show_option_none'  => esc_html(__('— Select —', 'custom-auth-suite')),
         'option_none_value' => 0,
         'post_status'       => ['publish', 'draft', 'pending', 'private', 'future'],
       ]);
@@ -898,12 +1049,9 @@ if (!function_exists('custausu_admin_render_routes_section')) {
       echo '</div>';
 
       echo '<div class="custausu-routes-settings__field-group">';
-      echo '<label><strong>' . esc_html($T('Path or URL', 'Percorso o URL')) . '</strong></label><br>';
+      echo '<label><strong>' . esc_html(__('Path or URL', 'custom-auth-suite')) . '</strong></label><br>';
       echo '<input type="text" class="regular-text custausu-routes-settings__legal-input" name="' . esc_attr('custausu_global_settings[legal_privacy_cookies_url_' . $lng . ']') . '" value="' . esc_attr($legal_url) . '" placeholder="' . esc_attr('/privacy-policy/') . '">';
-      echo '<p class="description">' . esc_html($T(
-        'Use a relative path such as /privacy-policy/ or a full https URL. If both page and path are set, the selected page has priority.',
-        'Usa un percorso relativo come /privacy-policy/ oppure un URL https completo. Se imposti sia pagina sia percorso, la pagina selezionata ha priorità.'
-      )) . '</p>';
+      echo '<p class="description">' . esc_html(__('Use a relative path such as /privacy-policy/ or a full https URL. If both page and path are set, the selected page has priority.', 'custom-auth-suite')) . '</p>';
       echo '</div>';
 
       echo '</div>';
