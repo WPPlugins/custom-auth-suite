@@ -178,45 +178,7 @@ Lost Password Template
 
 
 
-.errors-resetpsw {
 
-    color: #555;
-
-    text-align: center;
-
-    position: fixed;
-
-    top: 0;
-
-    left: 50%;
-
-    transform: translateX(-50%);
-
-    width: 100vw;
-
-    max-width: 100%;
-
-    background: rgba(0,0,0,0.08);
-
-    font-weight: 600;
-
-    padding: 14px 18px;
-
-    z-index: 999999;
-
-    text-shadow: 0 2px 3px rgba(0,0,0,0.45);
-
-    transition: opacity 1.2s ease;
-
-}
-
-.errors-resetpsw.fadeout {
-
-    opacity: 0;
-
-    pointer-events: none;
-
-}
 
 
 .errors, .reset-error {
@@ -551,7 +513,7 @@ Lost Password Template
     transform: translateY(-50%);
     background: none !important;
     border: none !important;
-    padding: 0;
+    padding: 0 !important;
     margin: 0;
     width: 24px;
     height: 24px;

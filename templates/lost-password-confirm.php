@@ -53,7 +53,7 @@ $custausu_tpl_lang = function_exists('custausu_lang') ? custausu_lang() : 'en';
   ?>
   <?php esc_html_e('Check Your eMail', 'custom-auth-suite'); ?>
 </h2>
-    <p><?php esc_html_e('Visit the link you just received to begin the password reset process.', 'custom-auth-suite'); ?></p>
+    <p><?php esc_html_e('If the account is eligible for a password reset, check your email for instructions.', 'custom-auth-suite'); ?></p>
 
     <?php
     $custausu_tpl_login_url = function_exists('custausu_route_url')

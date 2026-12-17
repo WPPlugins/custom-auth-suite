@@ -2,8 +2,8 @@
 Contributors: devdorado
 Tags: authentication, custom login, email verification, page restriction, user registration
 Requires at least: 6.4
-Tested up to: 7.1
-Stable tag: 0.9.3
+Tested up to: 7.2
+Stable tag: 0.9.4
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -41,11 +41,11 @@ CAS supports single sites and native **subdirectory/subdomain Multisite**, with 
 **Advanced and Premium are separately distributed packages, not features bundled in this Free download.**
 
 * **Advanced:** Polylang-aware multilingual Auth routing and language-specific content; reCAPTCHA Enterprise for supported authentication and Contact Form 7 flows; local CF7 Math Check; and CAS Settings Export/Import for supported configuration.
-* **Premium:** Polylang-aware multilingual Auth routing and language-specific content; reCAPTCHA Enterprise for supported Auth and Contact Form 7 flows; CF7 Math Check; CAS Settings Export/Import; WebAuthn/Passkeys for passwordless login and credential management; and configurable Debug with error/warn/info levels written to log files and feature channels for login, registration, password recovery, email, redirects, reCAPTCHA and Passkeys/WebAuthn. Browser-console diagnostics also help verify reCAPTCHA Enterprise and Math Check operation. Passkeys require HTTPS and a compatible runtime.
+* **Premium:** Polylang-aware multilingual Auth routing and language-specific content; reCAPTCHA Enterprise for supported Auth and Contact Form 7 flows; CF7 Math Check; CAS Settings Export/Import; WebAuthn/Passkeys for passwordless login and credential management; and configurable channel-specific Debug logs (error/warn/info) and browser-console diagnostics for reCAPTCHA Enterprise and Math Check. Passkeys require PHP 8.2+, HTTPS and a compatible authenticator.
 
-Commercial release notes 0.9.3 (EN / IT):
-Advanced: https://customauthsuite.com/custom-auth-suite-advanced/?release=0.9.3#cas-release-0-9-3 | https://customauthsuite.com/it/licenza-advanced-custom-auth-suite/?release=0.9.3#cas-release-0-9-3
-Premium: https://customauthsuite.com/custom-auth-suite-premium/?release=0.9.3#cas-release-0-9-3 | https://customauthsuite.com/it/licenza-premium-custom-auth-suite/?release=0.9.3#cas-release-0-9-3
+Commercial release notes 0.9.4 (EN / IT):
+Advanced: [English](https://customauthsuite.com/custom-auth-suite-advanced/?release=0.9.4#cas-release-0-9-4) | [Italiano](https://customauthsuite.com/it/licenza-advanced-custom-auth-suite/?release=0.9.4#cas-release-0-9-4)
+Premium: [English](https://customauthsuite.com/custom-auth-suite-premium/?release=0.9.4#cas-release-0-9-4) | [Italiano](https://customauthsuite.com/it/licenza-premium-custom-auth-suite/?release=0.9.4#cas-release-0-9-4)
 
 = Setup and diagnostic support =
 
@@ -73,12 +73,11 @@ CAS stores settings, verification data, Protected Paths and enabled logs. Doctor
 
 == Installation ==
 
-1. Install CAS using Plugins > Add New and activate it.
-2. Run the wizard or assign Login, Registration, Recovery and Reset Confirmation pages.
-3. Set Auth appearance and test the real-page previews.
-4. Configure email verification, password policy and Protected Paths.
-5. Test logged-in/out redirects, reset flows and email delivery.
-6. Review Doctor; enable optional remote services only if needed.
+1. Install and activate CAS.
+2. Run the wizard or assign the four Auth pages.
+3. Configure appearance, verification, password policy and Protected Paths.
+4. Test previews, redirects, password recovery and email delivery.
+5. Review Doctor; enable optional remote services only if needed.
 
 == Frequently Asked Questions ==
 
@@ -86,19 +85,19 @@ CAS stores settings, verification data, Protected Paths and enabled logs. Doctor
 Yes. Free needs no paid license; Advanced and Premium ship separately.
 
 = Is CAS Multisite compatible? =
-Yes. CAS supports subdirectory and subdomain Multisite with per-site Auth settings and protected paths, respecting WordPress network membership.
+Yes, native subdirectory and subdomain networks with per-site Auth settings and Protected Paths, respecting site membership.
 
 = Why should I use CAS? =
 CAS combines authentication pages, verification, recovery, protected paths, design and diagnostics. Remote support requires consent.
 
 = Should I update my Privacy & Cookie Policy after installing CAS? =
-Review your disclosures for Auth, verification, cookies and optional services. Visit https://customauthsuite.com/privacy-cookie-notes/ for templates and guidance available directly on the website. CAS does not generate or download site-specific policies. Adapt the material and seek legal review; it is not legal advice.
+Review disclosures for authentication, verification, cookies and optional services. See [Privacy & Cookie Notes](https://customauthsuite.com/privacy-cookie-notes/). CAS does not generate or download site-specific policies. Adapt templates and seek legal review.
 
 = Can I customize all four Auth pages? =
-Yes, with individual backgrounds and live previews in the WordPress Customizer.
+Yes, with individual backgrounds and live Customizer previews.
 
 = Can I use CAS on a multilingual site? =
-Free uses WordPress Site Language and WordPress.org language packs. Dedicated Polylang-aware Auth routes are in Advanced and Premium only.
+Free uses WordPress Site Language and language packs; Polylang-aware Auth routes are commercial only.
 
 = Does Free include reCAPTCHA Enterprise, Math Check or Passkeys? =
 No. reCAPTCHA Enterprise and Contact Form 7 Math Check are Advanced/Premium; WebAuthn/Passkeys are Premium-only.
@@ -130,17 +129,22 @@ A support case, explicit consent, a signed temporary token and manual administra
 
 == Changelog ==
 
+= 0.9.4 =
+* Corrected Customizer typography, colors, opacity and saved appearance settings.
+* Improved shared authentication errors and return-destination handling across Auth links.
+* Fixed return to the requested protected resource after successful login.
+* Improved inline password recovery messages and uniform public confirmation.
+* Corrected Doctor Protected Paths cache guidance and JSON/HTML report consistency.
+* Fixed sequential reuse of Doctor Report handoff in optional single-use mode.
+[Full release notes (EN)](https://customauthsuite.com/free-release-notes/?release=0.9.4#cas-release-0-9-4) | [IT](https://customauthsuite.com/it/note-di-rilascio-free/?release=0.9.4#cas-release-0-9-4)
+
 = 0.9.3 =
-* Added real-page Customizer previews, per-page backgrounds, opacity, form-size presets, animation and shadow controls.
-* Added CAS Registration password policy and live strength meter.
-* Expanded Protected Paths rules with page selection and directory protection.
-* Introduced WordPress Multisite support for Subdirectory and Subdomain networks, with separate per-site Auth configuration.
-* Refined email verification and authentication workflows, theme compatibility and admin feedback.
+[Full release notes (EN)](https://customauthsuite.com/free-release-notes/?release=0.9.3#cas-release-0-9-3) | [IT](https://customauthsuite.com/it/note-di-rilascio-free/?release=0.9.3#cas-release-0-9-3)
 
 = 0.9.2 =
-* Strengthened Free privacy/opt-in boundaries, Doctor and assisted-support workflows, translation and redirects; kept commercial modules out of Free.
+[Full release notes (EN)](https://customauthsuite.com/free-release-notes/?release=0.9.2#cas-release-0-9-2) | [IT](https://customauthsuite.com/it/note-di-rilascio-free/?release=0.9.2#cas-release-0-9-2)
 
 == Upgrade Notice ==
 
-= 0.9.3 =
-Review Auth appearance, Registration rules and protected page/directory paths after upgrading. Test routes, email verification and redirects before launch.
+= 0.9.4 =
+Back up before updating. Test Auth appearance, password recovery, protected paths and login redirects.

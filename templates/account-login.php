@@ -111,6 +111,9 @@ if (!function_exists('custausu_tpl_t')) {
       case '⚠️ Invalid login details. Please try again.':
         $translated = __('⚠️ Invalid login details. Please try again.', 'custom-auth-suite');
         break;
+      case 'Security check failed. Please reload the page and try again.':
+        $translated = __('Security check failed. Please reload the page and try again.', 'custom-auth-suite');
+        break;
       case 'Forgot Password?':
         $translated = __('Forgot Password?', 'custom-auth-suite');
         break;
@@ -266,7 +269,11 @@ if (function_exists('custausu_auth_template_header')) { custausu_auth_template_h
       <input type="hidden" name="custausu_login_flow" value="1">
     </form>
 
-    <?php if ('failed' === custausu_login_template_get_query_key('login')): ?>
+    <?php if ('security_failed' === custausu_login_template_get_query_key('login')): ?>
+      <div class="login-error" role="alert">
+        <?php echo esc_html(custausu_tpl_t('Security check failed. Please reload the page and try again.')); ?>
+      </div>
+    <?php elseif ('failed' === custausu_login_template_get_query_key('login')): ?>
       <div class="login-error">
         <?php echo esc_html(custausu_tpl_t('⚠️ Invalid login details. Please try again.')); ?>
       </div>

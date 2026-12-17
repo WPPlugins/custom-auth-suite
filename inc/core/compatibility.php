@@ -743,23 +743,66 @@ if (!function_exists('custausu_compatibility_collect_auth_paths')) {
 }
 
 if (!function_exists('custausu_compatibility_collect_protected_paths')) {
-  function custausu_compatibility_collect_protected_paths(): array {
+  function custausu_compatibility_collect_protected_rules(): array {
     $opt = get_option('custausu_global_settings', []);
     $opt = is_array($opt) ? $opt : [];
 
     $raw = (string)($opt['protected_paths'] ?? '');
     $tokens = preg_split('/(?:\r\n|\r|\n|[\t ,;]+)/', $raw);
-    $paths = [];
+    $rules = [];
+    $append = static function(string $path, string $match, string $source) use (&$rules): void {
+      $rules[$source . '|' . $path] = ['path' => $path, 'match' => $match, 'source' => $source];
+    };
 
     foreach ((array)$tokens as $token) {
       $token = function_exists('custausu_multisite_scope_current_site_path')
         ? custausu_multisite_scope_current_site_path((string) $token)
         : (string) $token;
       $p = custausu_compatibility_normalize_path($token);
-      if ($p !== '') $paths[] = $p;
+      if ($p !== '') $append($p, 'prefix', 'legacy');
     }
 
-    return array_values(array_unique($paths));
+    
+    $home = wp_parse_url(home_url('/'));
+    if (!is_array($home) || empty($home['host'])) return array_values($rules);
+    $port = static function(array $parts): int {
+      return (int)($parts['port'] ?? (strtolower((string)($parts['scheme'] ?? '')) === 'https' ? 443 : 80));
+    };
+    $base = '/' . trim((string)($home['path'] ?? ''), '/');
+    $pages = $opt['protected_page_ids'] ?? [];
+    foreach (is_array($pages) ? $pages : [] as $ids) {
+      foreach (is_array($ids) ? $ids : [] as $raw_id) {
+        if (!is_scalar($raw_id)) continue;
+        $id = absint($raw_id);
+        if (!$id || get_post_type($id) !== 'page') continue;
+        $url = get_permalink($id);
+        if (!is_string($url) || $url === '') continue;
+        $parts = wp_parse_url($url);
+        if (!is_array($parts) || empty($parts['host']) || !in_array(strtolower((string)($parts['scheme'] ?? '')), ['http', 'https'], true)) continue;
+        if (strtolower((string)$parts['host']) !== strtolower((string)$home['host']) || $port($parts) !== $port($home)) continue;
+        $path = '/' . trim((string)($parts['path'] ?? ''), '/');
+        if ($base !== '/' && $path !== $base && strpos($path, $base . '/') !== 0) continue;
+        $append($path === '/' ? '/' : $path . '/', 'exact', 'page_id');
+      }
+    }
+    $directories = $opt['protected_directory_paths'] ?? [];
+    foreach (is_array($directories) ? $directories : [] as $raw) {
+      if (!is_scalar($raw)) continue;
+      foreach ((array)preg_split('/[\r\n]+/', (string)$raw) as $entry) {
+        $entry = trim($entry);
+        if ($entry === '' || trim($entry, '/') === '') continue;
+        $value = function_exists('custausu_multisite_scope_current_site_path')
+          ? custausu_multisite_scope_current_site_path($entry) : $entry;
+        $path = custausu_compatibility_normalize_path($value);
+        if ($path !== '' && $path !== '/') $append($path, 'prefix', 'directory');
+      }
+    }
+
+    return array_values($rules);
+  }
+
+  function custausu_compatibility_collect_protected_paths(): array {
+    return array_values(array_unique(array_column(custausu_compatibility_collect_protected_rules(), 'path')));
   }
 }
 
@@ -777,7 +820,8 @@ if (!function_exists('custausu_compatibility_feature_runtime_available')) {
 if (!function_exists('custausu_compatibility_cache_guidance')) {
   function custausu_compatibility_cache_guidance(): array {
     $auth_paths = custausu_compatibility_collect_auth_paths();
-    $protected_paths = custausu_compatibility_collect_protected_paths();
+    $protected_rules = custausu_compatibility_collect_protected_rules();
+    $protected_paths = array_values(array_unique(array_column($protected_rules, 'path')));
     $opt = get_option('custausu_global_settings', []);
     $opt = is_array($opt) ? $opt : [];
 
@@ -819,6 +863,7 @@ if (!function_exists('custausu_compatibility_cache_guidance')) {
         'label_en' => 'Protected paths',
         'label_it' => 'Percorsi protetti',
         'items' => $protected_paths,
+        'rules' => $protected_rules,
         'reason_en' => 'Protected content should not be cached publicly after authentication checks.',
         'reason_it' => 'I contenuti protetti non devono essere messi in cache pubblica dopo i controlli auth.',
       ],

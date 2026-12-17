@@ -134,11 +134,10 @@ if (!function_exists('custausu_admin_sanitize_global_settings_array')) {
 
 
     // ===== debug =====
-    // Non-Premium packages ignore submitted Debug controls and normalize the
-    // unavailable Premium Debug settings to an inert OFF state.
-    $debug_enabled = 0;
-    $debug_levels = [];
-    $debug_channels = [];
+    // Preserve stored Debug preferences without accepting submitted controls.
+    $debug_enabled = $prev['debug_enabled'] ?? 0;
+    $debug_levels = $prev['debug_levels'] ?? [];
+    $debug_channels = $prev['debug_channels'] ?? [];
 
 
     // ===== protected paths =====
@@ -328,7 +327,10 @@ if (!function_exists('custausu_admin_sanitize_global_settings_array')) {
     ] as $auth_theme_key) {
       $auth_theme_val = $hex_optional($auth_theme_raw[$auth_theme_key] ?? '');
 
-      if ($auth_theme_val !== '') {
+      // Preserve explicitly cleared colors for multidimensional Customizer validation.
+      // Missing keys and malformed non-empty inputs retain the legacy behavior.
+      if ($auth_theme_val !== '' || (array_key_exists($auth_theme_key, $auth_theme_raw)
+          && is_string($auth_theme_raw[$auth_theme_key]) && trim($auth_theme_raw[$auth_theme_key]) === '')) {
         $auth_theme[$auth_theme_key] = $auth_theme_val;
       }
     }
@@ -342,7 +344,9 @@ if (!function_exists('custausu_admin_sanitize_global_settings_array')) {
     ] as $auth_theme_size_key) {
       $auth_theme_size_val = $px_optional($auth_theme_raw[$auth_theme_size_key] ?? '');
 
-      if ($auth_theme_size_val !== '') {
+      // An explicit blank selects CAS fallback typography; it is not an absent setting.
+      if ($auth_theme_size_val !== '' || (array_key_exists($auth_theme_size_key, $auth_theme_raw)
+          && is_string($auth_theme_raw[$auth_theme_size_key]) && trim($auth_theme_raw[$auth_theme_size_key]) === '')) {
         $auth_theme[$auth_theme_size_key] = $auth_theme_size_val;
       }
     }
@@ -353,10 +357,11 @@ if (!function_exists('custausu_admin_sanitize_global_settings_array')) {
     $auth_theme_alpha = [];
     foreach (['page_bg', 'box_bg', 'box_border', 'title_color', 'text_color',
       'link_color', 'button_bg', 'button_text', 'input_border'] as $key) {
-      $candidate = $auth_theme_alpha_raw[$key] ?? 100;
+      $candidate = array_key_exists($key, $auth_theme_alpha_raw) ? $auth_theme_alpha_raw[$key] : 100;
       if (is_scalar($candidate) && preg_match('/^(?:100|[0-9]{1,2})$/D', (string) $candidate)) {
         $opacity = (int) $candidate;
-        if ($opacity < 100) {
+        // Preserve explicit 100 for Customizer validation, but do not materialize absent defaults.
+        if (array_key_exists($key, $auth_theme_alpha_raw)) {
           $auth_theme_alpha[$key] = $opacity;
         }
       }

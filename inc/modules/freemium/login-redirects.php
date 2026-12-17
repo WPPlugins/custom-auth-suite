@@ -290,7 +290,7 @@ add_filter('authenticate', function($user, $username, $password) {
   ], 'debug');
 
   return $user;
-}, 5, 3);
+}, 25, 3);
 
 if (!function_exists('custausu_redirect_failed_login_to_custom_login')) {
   function custausu_redirect_failed_login_to_custom_login(string $username, array $error_codes = []): void {
@@ -332,7 +332,10 @@ if (!function_exists('custausu_redirect_failed_login_to_custom_login')) {
       $login_page = wp_login_url();
     }
 
-    $args = ['login' => 'failed'];
+    // Preserve the security rejection without exposing score, token or account details.
+    $security_failure = in_array('custausu_recaptcha_failed', $error_codes, true)
+      || in_array('custausu_recaptcha_missing', $error_codes, true);
+    $args = ['login' => $security_failure ? 'security_failed' : 'failed'];
 
     if ($redirect_to !== '') {
       $args['redirect_to'] = $redirect_to;
@@ -353,9 +356,10 @@ if (!function_exists('custausu_redirect_failed_login_to_custom_login')) {
   }
 }
 
-add_action('wp_login_failed', function($username) {
-  custausu_redirect_failed_login_to_custom_login((string) $username);
-});
+add_action('wp_login_failed', function($username, $error = null) {
+  $error_codes = $error instanceof WP_Error ? $error->get_error_codes() : [];
+  custausu_redirect_failed_login_to_custom_login((string) $username, $error_codes);
+}, 10, 2);
 
 add_filter('authenticate', function($user, $username, $password) {
   if (!($user instanceof WP_Error)) {

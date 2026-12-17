@@ -40,37 +40,6 @@ if (function_exists('custausu_log')) {
     ], 'debug');
 }
 
-// --- ERROR MESSAGES ---
-// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only lost-password result query arg used only to select a message.
-if (isset($_GET['lost'])) {
-    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only result query arg; value is unslashed and sanitized immediately.
-    $lost = sanitize_key(wp_unslash((string) $_GET['lost']));
-
-// Debug (no side effects)
-if (function_exists('custausu_log')) {
-    custausu_log('lostpassword', 'lost error displayed', [
-        'code' => $lost,
-        'lang' => $custausu_tpl_lang,
-    ], 'info');
-}
-    switch ($lost) {
-        case 'empty':
-            echo '<div class="errors-resetpsw">' . wp_kses_post(__('⚠️ Please enter your username or email.', 'custom-auth-suite')) . '</div>';
-            break;
-        case 'security':
-            echo '<div class="errors-resetpsw">' . wp_kses_post(__('⚠️ Security check failed.<br />Please quit browser and try again.', 'custom-auth-suite')) . '</div>';
-            break;
-        case 'notfound':
-            echo '<div class="errors-resetpsw">' . wp_kses_post(__('⚠️ Account not found.<br />Please check username/email and try again.', 'custom-auth-suite')) . '</div>';
-            break;
-        case 'inactive':
-            echo '<div class="errors-resetpsw">' . wp_kses_post(__('⚠️ Account is inactive.<br />Please contact website admin.', 'custom-auth-suite')) . '</div>';
-            break;
-        case 'error':
-            echo '<div class="errors-resetpsw">' . wp_kses_post(__('⚠️ An unexpected error occurred.<br />Please try again later.', 'custom-auth-suite')) . '</div>';
-            break;
-    }
-}
 
 ?>
 
@@ -86,6 +55,30 @@ if (function_exists('custausu_log')) {
         <?php wp_nonce_field('custom_auth_suite_lostpassword'); ?>
         <label for="user_login"><?php esc_html_e('Username or eMail', 'custom-auth-suite'); ?></label>
         <input type="text" name="user_login" id="user_login" required>
+        <?php
+// --- ERROR MESSAGES ---
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only lost-password result query arg used only to select a message.
+if (isset($_GET['lost'])) {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only result query arg; value is unslashed and sanitized immediately.
+    $lost = sanitize_key(wp_unslash((string) $_GET['lost']));
+
+// Debug (no side effects)
+if (function_exists('custausu_log')) {
+    custausu_log('lostpassword', 'lost error displayed', [
+        'code' => $lost,
+        'lang' => $custausu_tpl_lang,
+    ], 'info');
+}
+    switch ($lost) {
+        case 'empty':
+            echo '<div class="login-error" role="alert">' . wp_kses_post(__('⚠️ Please enter your username or email.', 'custom-auth-suite')) . '</div>';
+            break;
+        case 'security':
+            echo '<div class="login-error" role="alert">' . wp_kses_post(__('⚠️ Security check failed.<br />Please quit browser and try again.', 'custom-auth-suite')) . '</div>';
+            break;
+    }
+}
+        ?>
         <input type="hidden" name="current_page_lang" value="<?php echo esc_attr($custausu_tpl_lang); ?>">
         <button type="submit"><?php esc_html_e('Send Reset Link', 'custom-auth-suite'); ?></button>
     </form>

@@ -147,17 +147,13 @@ if (!function_exists('custausu_translations_dict')) {
           => '⚠️ Inserisci username o email.',
         '⚠️ Security check failed.<br />Please quit browser and try again.'
           => '⚠️ Hai fallito il controllo di sicurezza.<br />Chiudi il browser e riprova.',
-        '⚠️ Account not found.<br />Please check username/email and try again.'
-          => '⚠️ Account non trovato.<br />Controlla username/email e riprova',
-        '⚠️ Account is inactive.<br />Please contact website admin.'
-          => '⚠️ L\'account non è attivo.<br />Contatta l\'admin del sito.',
-        '⚠️ An unexpected error occurred.<br />Please try again later.'
-          => '⚠️ Si è verificato un errore.<br />Riprova più tardi.',
 
         // Template Lost Password Confirmation
         'Check Your eMail' => 'Controlla la tua eMail',
         'Visit the link you just received to begin the password reset process.'
           => 'Visita il link che hai ricevuto per reimpostare la tua password.',
+        'If the account is eligible for a password reset, check your email for instructions.'
+           => 'Se l’account è idoneo al recupero della password, controlla la tua email per le istruzioni.',
         'Back to Login' => 'Torna al Login',
 
         // Error messages

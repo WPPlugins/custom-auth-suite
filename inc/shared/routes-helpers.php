@@ -128,3 +128,26 @@ if (!function_exists('custausu_profile_login_url')) {
   }
 }
 
+
+
+// Shared redirect helper: independent of commercial language routing.
+function custausu_redirect_to_normalize(string $redirect_to, string $lang, string $context = ''): string {
+    $redirect_to = trim($redirect_to);
+    if ($redirect_to === '') return '';
+
+    // Site-specific override hook; default behavior is unchanged.
+    $out = apply_filters('custausu_redirect_to_normalize', $redirect_to, $lang, $context);
+
+    return is_string($out) ? $out : $redirect_to;
+}
+
+
+// Shared redirect helper: independent of commercial language routing.
+function custausu_url_with_redirect_to(string $base_url, string $redirect_to = ''): string {
+    $base_url = trim($base_url);
+    if ($base_url === '' || $redirect_to === '') return $base_url;
+
+    // Use rawurlencode to keep visible encoded separators such as %2F and %3A.
+    $sep = (strpos($base_url, '?') === false) ? '?' : '&';
+    return $base_url . $sep . 'redirect_to=' . rawurlencode($redirect_to);
+}

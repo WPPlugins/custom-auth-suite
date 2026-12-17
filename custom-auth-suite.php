@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Custom Auth Suite™
  * Description: Custom Auth Suite creates custom login, registration, password reset and email verification flows with protected paths and optional assisted support.
- * Version: 0.9.3
+ * Version: 0.9.4
  * Requires at least: 6.4
  * Requires PHP: 8.1
  * Author: DevDorado
@@ -19,7 +19,7 @@ if (!defined('WPINC')) { die; }
 // Plugin bootstrap
 // ================================
 if (!defined('CUSTAUSU_VERSION')) {
-  define('CUSTAUSU_VERSION', '0.9.3');
+  define('CUSTAUSU_VERSION', '0.9.4');
 
 /**
  * Migrate pre-prefix-cleanup local option names to the current custausu_* keys.
@@ -504,7 +504,7 @@ if (!function_exists('custausu_auth_theme_inline_css')) {
     }
 
     if (!empty($colors['text_color'])) {
-      $css[] = $scope . ' :where(.login-container p,.login-container h4,.login-container label,.register-container p,.register-container label,.lostpassword-container p,.lostpassword-container label,.reset-confirm-wrapper p,.reset-confirm-wrapper label,.errors,.reset-error,.errors-resetpsw) { color:' . $colors['text_color'] . '; }';
+      $css[] = $scope . ' :where(.login-container p,.login-container h4,.login-container label,.register-container p,.register-container label,.lostpassword-container p,.lostpassword-container label,.reset-confirm-wrapper p,.reset-confirm-wrapper label,.errors,.reset-error,.lostpassword-container .login-error) { color:' . $colors['text_color'] . '; }';
     }
 
     if (!empty($colors['link_color'])) {
@@ -566,7 +566,6 @@ if (!function_exists('custausu_auth_theme_inline_css')) {
       $scope . ' .register-container .errors',
       $scope . ' .errors',
       $scope . ' .reset-error',
-      $scope . ' .errors-resetpsw',
       $scope . ' .login-error',
     ]);
 
@@ -617,18 +616,6 @@ add_action('wp_enqueue_scripts', function() {
             CUSTAUSU_PLUGIN_URL . 'inc/js/custausu-login-password-toggle.js',
             [],
             is_readable($custausu_login_toggle_js) ? (string) filemtime($custausu_login_toggle_js) : CUSTAUSU_VERSION,
-            true
-        );
-    }
-
-    if (is_page_template('lost-password.php')) {
-        $custausu_lost_password_notice_js = CUSTAUSU_PLUGIN_DIR . 'inc/js/custausu-lost-password-notice.js';
-
-        wp_enqueue_script(
-            'custausu-lost-password-notice',
-            CUSTAUSU_PLUGIN_URL . 'inc/js/custausu-lost-password-notice.js',
-            [],
-            is_readable($custausu_lost_password_notice_js) ? (string) filemtime($custausu_lost_password_notice_js) : CUSTAUSU_VERSION,
             true
         );
     }

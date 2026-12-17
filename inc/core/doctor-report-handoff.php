@@ -273,6 +273,7 @@ if (!function_exists('custausu_admin_doctor_rest_report_handoff')) {
     }
 
     if ((bool) apply_filters('custausu_doctor_report_handoff_single_use', false)) {
+      delete_transient(custausu_admin_doctor_report_handoff_key($token));
     }
 
     $filename = sanitize_file_name((string) ($payload['filename'] ?? custausu_admin_doctor_report_handoff_filename()));

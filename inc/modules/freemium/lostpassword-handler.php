@@ -187,6 +187,11 @@ if (!function_exists('custausu_handle_lostpassword')) {
       exit;
     };
 
+    $complete = static function() use ($confirm_url): void {
+      wp_safe_redirect(add_query_arg('reset', 'sent', $confirm_url));
+      exit;
+    };
+
     custausu_lostpassword_log('request received', ['lang' => $current_lang], 'info');
 
     $nonce = custausu_lostpassword_post_value('_wpnonce');
@@ -218,7 +223,7 @@ if (!function_exists('custausu_handle_lostpassword')) {
       custausu_lostpassword_log('user not found', [
         'input_hash' => substr(hash('sha256', $login_input), 0, 12),
       ], 'info');
-      $fail('notfound');
+      $complete();
     }
 
     /*
@@ -250,12 +255,11 @@ if (!function_exists('custausu_handle_lostpassword')) {
 
     if (is_wp_error($reset)) {
       custausu_lostpassword_log('retrieve_password failed', $reset->get_error_codes(), 'error');
-      $fail('error');
+      $complete();
     }
 
     custausu_lostpassword_log('retrieve_password completed', ['user_id' => (int) $user->ID], 'info');
 
-    wp_safe_redirect(add_query_arg('reset', 'sent', $confirm_url));
-    exit;
+    $complete();
   }
 }

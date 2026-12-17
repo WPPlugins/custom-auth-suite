@@ -1603,7 +1603,7 @@ if (!function_exists('custausu_admin_doctor_cache_section_howto')) {
     return match ($key) {
       'auth_routes' => __('In your cache/CDN plugin, look for options such as “Never cache URLs”, “Page cache exclusions”, “Rejected URLs” or “Bypass cache”. Add these paths one per line. Login, registration and password recovery pages should remain dynamic.', 'custom-auth-suite'),
 
-      'protected_paths' => __('Add these paths to the page-cache exclusion list. Protected content should not be served from public cache after CAS checks whether a visitor is logged in.', 'custom-auth-suite'),
+      'protected_paths' => __('Exclude protected content from public page caching. Exact paths apply to the page path (including requests with query strings); prefix rules include the path and its descendants. Check your cache provider syntax before applying exclusions.', 'custom-auth-suite'),
 
       'dynamic_endpoints' => __('These endpoints should not be blocked, cached aggressively, or redirected by security/cache rules. If your hosting panel, cache/CDN layer, firewall or security plugin lets you configure REST API, AJAX or bot-protection rules, make sure these endpoints remain reachable.', 'custom-auth-suite'),
 
@@ -1615,6 +1615,29 @@ if (!function_exists('custausu_admin_doctor_cache_section_howto')) {
 }
 
 if (!function_exists('custausu_admin_doctor_render_cache_guidance_cards')) {
+  function custausu_admin_doctor_cache_typed_rules(array $section, array $paths): array {
+    if (!isset($section['rules']) || !is_array($section['rules'])) return [];
+    $groups = ['page_id' => [], 'directory' => [], 'legacy' => []];
+    $seen = [];
+    foreach ($section['rules'] as $rule) {
+      if (!is_array($rule)) return [];
+      $path = $rule['path'] ?? null;
+      $source = $rule['source'] ?? null;
+      $match = $rule['match'] ?? null;
+      if (!is_string($path) || $path === '' || $path[0] !== '/' || !is_string($source) || !isset($groups[$source])) return [];
+      if ($match !== ($source === 'page_id' ? 'exact' : 'prefix')) return [];
+      if ($path === '/' && $source !== 'page_id') return [];
+      $groups[$source][$path] = $path;
+      $seen[$path] = true;
+    }
+    $a = array_keys($seen);
+    $b = array_values(array_unique($paths));
+    sort($a, SORT_STRING);
+    sort($b, SORT_STRING);
+    if ($a !== $b) return [];
+    return array_filter($groups);
+  }
+
   function custausu_admin_doctor_render_cache_guidance_cards(array $cache_guidance, callable $T): string {
     if (empty($cache_guidance)) {
       return '<p class="custausu-doctor-empty">' . esc_html(__('No cache guidance available yet.', 'custom-auth-suite')) . '</p>';
@@ -1666,11 +1689,31 @@ echo '<details class="custausu-doctor-cache-card">';
           . esc_html(__('No paths detected yet.', 'custom-auth-suite'))
           . '</code>';
       } else {
-        echo '<div class="custausu-doctor-code-list">';
-        foreach ($paths as $path) {
-          echo '<code class="custausu-doctor-code">' . esc_html($path) . '</code>';
+        $groups = $key === 'protected_paths' ? custausu_admin_doctor_cache_typed_rules($section, $paths) : [];
+        if ($groups !== []) {
+          $labels = [
+            'page_id' => __('Protected pages — exact paths', 'custom-auth-suite'),
+            'directory' => __('Protected directories — path and descendants', 'custom-auth-suite'),
+            'legacy' => __('Existing prefix rules — path and descendants', 'custom-auth-suite'),
+          ];
+          foreach ($groups as $source => $group_paths) {
+            echo '<p><strong>' . esc_html($labels[$source]) . '</strong></p>';
+            echo '<div class="custausu-doctor-code-list">';
+            foreach ($group_paths as $path) {
+              echo '<code class="custausu-doctor-code">' . esc_html($path) . '</code>';
+            }
+            echo '</div>';
+          }
+        } else {
+          if ($key === 'protected_paths') {
+            echo '<p>' . esc_html(__('Rule types unavailable. Confirm whether each path is an exact page or a prefix before configuring exclusions.', 'custom-auth-suite')) . '</p>';
+          }
+          echo '<div class="custausu-doctor-code-list">';
+          foreach ($paths as $path) {
+            echo '<code class="custausu-doctor-code">' . esc_html($path) . '</code>';
+          }
+          echo '</div>';
         }
-        echo '</div>';
       }
 
       echo '</div>';
@@ -2733,7 +2776,7 @@ if (!function_exists('custausu_admin_doctor_report_to_readable_html')) {
     <details class="custausu-rpt-json">
       <summary>' . esc_html($txt['technical_json']) . '</summary>
       <div class="custausu-rpt-json-body">
-        <pre class="custausu-rpt-pre">' . esc_html($json) . '</pre>
+        <pre class="custausu-rpt-pre">' . htmlspecialchars($json, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', true) . '</pre>
       </div>
     </details>
 
